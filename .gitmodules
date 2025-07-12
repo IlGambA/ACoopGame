@@ -1,0 +1,3 @@
+[submodule "Plugins/uegitplugin"]
+	path = Plugins/uegitplugin
+	url = https://gitlab.com/mastergamedev-vr/student-2425/toolsprogramming/uegitplugin
