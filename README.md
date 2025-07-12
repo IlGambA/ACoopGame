@@ -14,3 +14,6 @@ then, inside Unreal Editor
  - Provider: GitLFS2
  - Check **UsesGitLFS** _your-gitlab-username_
 
+### Building
+
+ - Use MSVC 14.38
