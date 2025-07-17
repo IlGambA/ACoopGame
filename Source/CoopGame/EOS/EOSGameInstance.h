@@ -14,4 +14,17 @@ class COOPGAME_API UEOSGameInstance : public UGameInstance
 {
 	GENERATED_BODY()
 
+public:
+	UFUNCTION(BlueprintCallable)
+	void Login();
+
+protected:
+	virtual void Init() override;
+
+private:
+	class IOnlineSubsystem* onlineSubsystem;
+	TSharedPtr<class IOnlineIdentity, ESPMode::ThreadSafe> identityPtr;
+
+	void LoginCompleted(int numOfPlayers, bool bWasSuccessful, const FUniqueNetId& UserId, const FString& Error);
+
 };
