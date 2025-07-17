@@ -14,4 +14,16 @@ class COOPGAME_API ULoginMenu : public UUserWidget
 {
 	GENERATED_BODY()
 	
+protected:
+	virtual void NativeConstruct() override;
+
+	class UEOSGameInstance* GameInstance;
+
+private:
+	UPROPERTY(meta = (BindWidget))
+	class UButton* LoginBtn;
+
+	UFUNCTION()
+	void LoginBtnClicked();
+
 };
