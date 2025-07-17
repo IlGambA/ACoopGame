@@ -10,7 +10,7 @@ void UEOSGameInstance::Login()
 	if (identityPtr)
 	{
 		FOnlineAccountCredentials onlineAccountCredentials;
-		onlineAccountCredentials.Type = "acccountportal";
+		onlineAccountCredentials.Type = "AccountPortal";
 		onlineAccountCredentials.Id = "";
 		onlineAccountCredentials.Token = "";
 
