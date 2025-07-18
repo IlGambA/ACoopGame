@@ -4,6 +4,9 @@
 #include "EOSGameInstance.h"
 #include "OnlineSubsystem.h"
 #include "Interfaces/OnlineIdentityInterface.h"
+#include "Interfaces/OnlineSessionInterface.h"
+#include "OnlineSessionSettings.h"
+#include "Kismet/GameplayStatics.h"
 
 void UEOSGameInstance::Login()
 {
@@ -19,6 +22,27 @@ void UEOSGameInstance::Login()
 	}
 }
 
+void UEOSGameInstance::CreateSession()
+{
+	if (sessionPtr)
+	{
+		FOnlineSessionSettings sessionSettings;
+		sessionSettings.bAllowInvites = true;
+		sessionSettings.bIsDedicated = false;
+		sessionSettings.bIsLANMatch = false;
+		sessionSettings.bShouldAdvertise = true;
+		sessionSettings.bUseLobbiesIfAvailable = true;
+		sessionSettings.bUsesPresence = true;
+		sessionSettings.bAllowJoinInProgress = true;
+		sessionSettings.bAllowJoinViaPresence = true;
+		sessionSettings.NumPublicConnections = true;
+
+		sessionSettings.Set(FName("LobbyName"), FString("MyLobby"), EOnlineDataAdvertisementType::ViaOnlineServiceAndPing);
+
+		sessionPtr->CreateSession(0, "Session", sessionSettings);
+	}
+}
+
 void UEOSGameInstance::Init()
 {
 	Super::Init();
@@ -26,6 +50,8 @@ void UEOSGameInstance::Init()
 	identityPtr = onlineSubsystem->GetIdentityInterface();
 	identityPtr->OnLoginCompleteDelegates->AddUObject(this, &UEOSGameInstance::LoginCompleted);
 
+	sessionPtr = onlineSubsystem->GetSessionInterface();
+	sessionPtr->OnCreateSessionCompleteDelegates.AddUObject(this, &UEOSGameInstance::CreateSessionCompleted);
 }
 
 void UEOSGameInstance::LoginCompleted(int numOfPlayers, bool bWasSuccessful, const FUniqueNetId& UserId, const FString& Error)
@@ -38,4 +64,30 @@ void UEOSGameInstance::LoginCompleted(int numOfPlayers, bool bWasSuccessful, con
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Logged failed: %s"), *Error)
 	}
+}
+
+void UEOSGameInstance::CreateSessionCompleted(FName name, bool bWasSuccessful)
+{
+	if (bWasSuccessful)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Session created successfully"))
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Session created failed"))
+	}
+
+
+	if (!GameLevel.IsValid())
+	{
+		GameLevel.LoadSynchronous();
+	}
+	if (GameLevel.IsValid())
+	{
+		const FName LevelName = FName(*FPackageName::ObjectPathToPackageName(GameLevel.ToString()));
+		GetWorld()->ServerTravel(LevelName.ToString() + "?listen");
+	}
+
+	
+
 }
