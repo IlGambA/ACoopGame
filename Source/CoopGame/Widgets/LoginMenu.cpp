@@ -11,6 +11,7 @@ void ULoginMenu::NativeConstruct()
 	GameInstance = GetGameInstance<UEOSGameInstance>();
 
 	LoginBtn->OnClicked.AddDynamic(this,&ULoginMenu::LoginBtnClicked);
+	CreateSessionBtn->OnClicked.AddDynamic(this, &ULoginMenu::CreateSessionBtnClicked);
 
 }
 
@@ -19,5 +20,13 @@ void ULoginMenu::LoginBtnClicked()
 	if (GameInstance)
 	{
 		GameInstance->Login();
+	}
+}
+
+void ULoginMenu::CreateSessionBtnClicked()
+{
+	if (GameInstance)
+	{
+		GameInstance->CreateSession();
 	}
 }
