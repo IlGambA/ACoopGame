@@ -11,6 +11,7 @@ void ULoginMenu::NativeConstruct()
 	GameInstance = GetGameInstance<UEOSGameInstance>();
 
 	LoginBtn->OnClicked.AddDynamic(this,&ULoginMenu::LoginBtnClicked);
+	CreateSessionBtn->SetVisibility(ESlateVisibility::Hidden);
 	CreateSessionBtn->OnClicked.AddDynamic(this, &ULoginMenu::CreateSessionBtnClicked);
 
 }
@@ -20,6 +21,10 @@ void ULoginMenu::LoginBtnClicked()
 	if (GameInstance)
 	{
 		GameInstance->Login();
+		GameInstance->OnLoginSuccess.AddLambda([this]()
+			{
+				CreateSessionBtn->SetVisibility(ESlateVisibility::Visible);
+			});
 	}
 }
 

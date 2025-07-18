@@ -18,7 +18,7 @@ void UEOSGameInstance::Login()
 		onlineAccountCredentials.Token = "";
 
 		identityPtr->Login(0, onlineAccountCredentials);
-
+		
 	}
 }
 
@@ -48,10 +48,12 @@ void UEOSGameInstance::Init()
 	Super::Init();
 	onlineSubsystem = IOnlineSubsystem::Get();
 	identityPtr = onlineSubsystem->GetIdentityInterface();
+	identityPtr->Logout(0);
 	identityPtr->OnLoginCompleteDelegates->AddUObject(this, &UEOSGameInstance::LoginCompleted);
-
+	
 	sessionPtr = onlineSubsystem->GetSessionInterface();
 	sessionPtr->OnCreateSessionCompleteDelegates.AddUObject(this, &UEOSGameInstance::CreateSessionCompleted);
+	
 }
 
 void UEOSGameInstance::LoginCompleted(int numOfPlayers, bool bWasSuccessful, const FUniqueNetId& UserId, const FString& Error)
@@ -59,6 +61,13 @@ void UEOSGameInstance::LoginCompleted(int numOfPlayers, bool bWasSuccessful, con
 	if (bWasSuccessful)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Logged In"))
+
+
+		FString nickname;
+		GetNickname(nickname);
+
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, nickname);
+		OnLoginSuccess.Broadcast();
 	}
 	else
 	{
@@ -91,3 +100,24 @@ void UEOSGameInstance::CreateSessionCompleted(FName name, bool bWasSuccessful)
 	
 
 }
+
+void UEOSGameInstance::GetNickname(FString& OutNickname)
+{		
+	if (identityPtr.IsValid())
+	{
+		TSharedPtr<const FUniqueNetId> UserId = identityPtr->GetUniquePlayerId(0);
+		if (UserId.IsValid())
+		{
+			OutNickname = identityPtr->GetPlayerNickname(*UserId);
+		}
+		else
+		{
+			OutNickname = TEXT("Unknown");
+		}
+	}
+	else
+	{
+		OutNickname = TEXT("Unknown");
+	}
+}
+

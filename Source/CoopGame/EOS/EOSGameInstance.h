@@ -6,6 +6,8 @@
 #include "Engine/GameInstance.h"
 #include "EOSGameInstance.generated.h"
 
+DECLARE_MULTICAST_DELEGATE(FOnLoginSuccess);
+
 /**
  * 
  */
@@ -15,11 +17,17 @@ class COOPGAME_API UEOSGameInstance : public UGameInstance
 	GENERATED_BODY()
 
 public:
+	FOnLoginSuccess OnLoginSuccess;
+
 	UFUNCTION(BlueprintCallable)
 	void Login();
 
 	UFUNCTION(BlueprintCallable)
 	void CreateSession();
+
+	UFUNCTION(BlueprintCallable)
+	void GetNickname(FString& OutNickname);
+
 
 protected:
 	virtual void Init() override;
@@ -34,4 +42,5 @@ private:
 	UPROPERTY(EditDefaultsOnly)
 	TSoftObjectPtr<UWorld> GameLevel;
 
+	
 };
