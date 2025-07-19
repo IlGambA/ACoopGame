@@ -7,6 +7,7 @@
 #include "Interfaces/OnlineSessionInterface.h"
 #include "OnlineSessionSettings.h"
 #include "Kismet/GameplayStatics.h"
+#include "Online/OnlineSessionNames.h"
 
 void UEOSGameInstance::Login()
 {
@@ -43,6 +44,40 @@ void UEOSGameInstance::CreateSession()
 	}
 }
 
+void UEOSGameInstance::GetNickname(FString& OutNickname)
+{
+	if (identityPtr.IsValid())
+	{
+		TSharedPtr<const FUniqueNetId> UserId = identityPtr->GetUniquePlayerId(0);
+		if (UserId.IsValid())
+		{
+			OutNickname = identityPtr->GetPlayerNickname(*UserId);
+		}
+		else
+		{
+			OutNickname = TEXT("Unknown");
+		}
+	}
+	else
+	{
+		OutNickname = TEXT("Unknown");
+	}
+}
+
+void UEOSGameInstance::FindSession()
+{
+	if (sessionPtr)
+	{
+		sessionSearch = MakeShareable(new FOnlineSessionSearch);
+		sessionSearch->bIsLanQuery = false;
+		sessionSearch->MaxSearchResults = 100;
+		sessionSearch->QuerySettings.Set(SEARCH_LOBBIES, true, EOnlineComparisonOp::Equals);
+
+		sessionPtr->FindSessions(0, sessionSearch.ToSharedRef());
+
+	}
+}
+
 void UEOSGameInstance::Init()
 {
 	Super::Init();
@@ -53,7 +88,7 @@ void UEOSGameInstance::Init()
 	
 	sessionPtr = onlineSubsystem->GetSessionInterface();
 	sessionPtr->OnCreateSessionCompleteDelegates.AddUObject(this, &UEOSGameInstance::CreateSessionCompleted);
-	
+	sessionPtr->OnFindSessionsCompleteDelegates.AddUObject(this, &UEOSGameInstance::FindSessionCompleted);
 }
 
 void UEOSGameInstance::LoginCompleted(int numOfPlayers, bool bWasSuccessful, const FUniqueNetId& UserId, const FString& Error)
@@ -101,23 +136,10 @@ void UEOSGameInstance::CreateSessionCompleted(FName name, bool bWasSuccessful)
 
 }
 
-void UEOSGameInstance::GetNickname(FString& OutNickname)
-{		
-	if (identityPtr.IsValid())
+void UEOSGameInstance::FindSessionCompleted(bool bWasSuccessful)
+{
+	for (const FOnlineSessionSearchResult &lobbyFound : sessionSearch->SearchResults) 
 	{
-		TSharedPtr<const FUniqueNetId> UserId = identityPtr->GetUniquePlayerId(0);
-		if (UserId.IsValid())
-		{
-			OutNickname = identityPtr->GetPlayerNickname(*UserId);
-		}
-		else
-		{
-			OutNickname = TEXT("Unknown");
-		}
-	}
-	else
-	{
-		OutNickname = TEXT("Unknown");
+		UE_LOG(LogTemp, Warning, TEXT("Found session with id: %s"), *lobbyFound.GetSessionIdStr());
 	}
 }
-

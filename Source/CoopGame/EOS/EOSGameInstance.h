@@ -27,7 +27,9 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	void GetNickname(FString& OutNickname);
-
+	
+	UFUNCTION(BlueprintCallable)
+	void FindSession();
 
 protected:
 	virtual void Init() override;
@@ -38,9 +40,10 @@ private:
 	TSharedPtr<class IOnlineSession, ESPMode::ThreadSafe> sessionPtr;
 	void LoginCompleted(int numOfPlayers, bool bWasSuccessful, const FUniqueNetId& UserId, const FString& Error);
 	void CreateSessionCompleted(FName name, bool bWasSuccessful);
+	void FindSessionCompleted(bool bWasSuccessful);
 
 	UPROPERTY(EditDefaultsOnly)
 	TSoftObjectPtr<UWorld> GameLevel;
-
+	TSharedPtr<class FOnlineSessionSearch> sessionSearch;
 	
 };
