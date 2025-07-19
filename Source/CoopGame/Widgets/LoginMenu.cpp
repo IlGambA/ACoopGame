@@ -13,6 +13,7 @@ void ULoginMenu::NativeConstruct()
 	LoginBtn->OnClicked.AddDynamic(this,&ULoginMenu::LoginBtnClicked);
 	CreateSessionBtn->SetVisibility(ESlateVisibility::Hidden);
 	CreateSessionBtn->OnClicked.AddDynamic(this, &ULoginMenu::CreateSessionBtnClicked);
+	FindSessionBtn->OnClicked.AddDynamic(this, &ULoginMenu::FindSessionBtnClicked);
 
 }
 
@@ -33,5 +34,13 @@ void ULoginMenu::CreateSessionBtnClicked()
 	if (GameInstance)
 	{
 		GameInstance->CreateSession();
+	}
+}
+
+void ULoginMenu::FindSessionBtnClicked()
+{
+	if (GameInstance)
+	{
+		GameInstance->FindSession();
 	}
 }
