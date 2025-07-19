@@ -12,7 +12,7 @@ namespace EOnJoinSessionCompleteResult
 }
 
 DECLARE_MULTICAST_DELEGATE(FOnLoginSuccess);
-DECLARE_MULTICAST_DELEGATE_OneParam(FOnSessionSearchCompleted, TArray<FOnlineSessionSearchResult>/*SearchResults*/);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnSessionSearchCompleted, const TArray<FOnlineSessionSearchResult>&/*SearchResults*/);
 /**
  * 
  */

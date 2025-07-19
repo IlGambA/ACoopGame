@@ -2,4 +2,22 @@
 
 
 #include "LobbyEntry.h"
+#include"Components/Button.h"
+#include"Components/TextBlock.h"
 
+void ULobbyEntry::InitLobbyEntry(const FName& LobbyName, int EntryLobbyIndex)
+{
+	LobbyNameText->SetText(FText::FromName(LobbyName));
+	lobbyIndex = EntryLobbyIndex;
+}
+
+void ULobbyEntry::LobbyBtnClicked()
+{
+	OnLobbyEntrySelected.Broadcast(lobbyIndex);
+}
+
+void ULobbyEntry::NativeConstruct()
+{
+	Super::NativeConstruct();
+	LobbyBtn->OnClicked.AddDynamic(this, &ULobbyEntry::LobbyBtnClicked);
+}

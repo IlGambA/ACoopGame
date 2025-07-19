@@ -5,6 +5,10 @@
 #include "../EOS/EOSGameInstance.h"
 #include "Components/Button.h"
 #include "Components/EditableText.h"
+#include "Components/ScrollBox.h"
+#include "OnlineSessionSettings.h"
+#include "LobbyEntry.h"
+
 
 void ULoginMenu::NativeConstruct()
 {
@@ -22,6 +26,7 @@ void ULoginMenu::NativeConstruct()
 	
 	SessionNameText->OnTextChanged.AddDynamic(this, &ULoginMenu::SessionNameChanged);
 
+	GameInstance->SearchCompleted.AddUObject(this, &ULoginMenu::SessionSearchCompleted);
 }
 
 void ULoginMenu::LoginBtnClicked()
@@ -51,7 +56,6 @@ void ULoginMenu::FindSessionBtnClicked()
 {
 	if (GameInstance)
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, FString(TEXT("BTN CLICKED")));
 		GameInstance->FindSession();
 	}
 }
@@ -59,4 +63,24 @@ void ULoginMenu::FindSessionBtnClicked()
 void ULoginMenu::SessionNameChanged(const FText& text)
 {
 	CreateSessionBtn->SetIsEnabled(!text.IsEmpty());
+}
+
+void ULoginMenu::LobbyEntrySelected(int lobbyEntryIndex)
+{
+	SelectedLobbyEntryIndex = lobbyEntryIndex;
+}
+
+void ULoginMenu::SessionSearchCompleted(const TArray<FOnlineSessionSearchResult>& searchResults)
+{
+	LobbyListScrollBox->ClearChildren();
+	int index = 0;
+	for (const FOnlineSessionSearchResult& SearchResult : searchResults)
+	{
+		FString sessionName = GameInstance->GetSessionName(SearchResult);
+		ULobbyEntry* LobbyEntry = CreateWidget<ULobbyEntry>(LobbyListScrollBox, LobbyEntryClass);
+		LobbyEntry->InitLobbyEntry(FName(sessionName), index);		
+		LobbyListScrollBox->AddChild(LobbyEntry);
+		LobbyEntry->OnLobbyEntrySelected.AddDynamic(this, &ULoginMenu::LobbyEntrySelected);
+		++index;
+	}
 }

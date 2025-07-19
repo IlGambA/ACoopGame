@@ -30,7 +30,13 @@ private:
 	class UButton* FindSessionBtn;
 
 	UPROPERTY(meta = (BindWidget))
+	class UScrollBox* LobbyListScrollBox;
+
+	UPROPERTY(meta = (BindWidget))
 	class UEditableText* SessionNameText;
+
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<class ULobbyEntry> LobbyEntryClass;
 
 	UFUNCTION()
 	void LoginBtnClicked();
@@ -43,5 +49,12 @@ private:
 	
 	UFUNCTION()
 	void SessionNameChanged(const FText& text);
+	
+	UFUNCTION()
+	void LobbyEntrySelected(int lobbyEntryIndex);
+	
+	void SessionSearchCompleted(const TArray<FOnlineSessionSearchResult>& searchResults);
+	
+	int SelectedLobbyEntryIndex = -1;
 	
 };
