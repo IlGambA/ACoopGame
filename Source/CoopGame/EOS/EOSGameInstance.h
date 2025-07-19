@@ -6,8 +6,13 @@
 #include "Engine/GameInstance.h"
 #include "EOSGameInstance.generated.h"
 
-DECLARE_MULTICAST_DELEGATE(FOnLoginSuccess);
+namespace EOnJoinSessionCompleteResult
+{
+	enum Type;
+}
 
+DECLARE_MULTICAST_DELEGATE(FOnLoginSuccess);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnSessionSearchCompleted, TArray<FOnlineSessionSearchResult>/*SearchResults*/);
 /**
  * 
  */
@@ -18,12 +23,13 @@ class COOPGAME_API UEOSGameInstance : public UGameInstance
 
 public:
 	FOnLoginSuccess OnLoginSuccess;
+	FOnSessionSearchCompleted SearchCompleted;
 
 	UFUNCTION(BlueprintCallable)
 	void Login();
 
 	UFUNCTION(BlueprintCallable)
-	void CreateSession();
+	void CreateSession(const FName& SessionName);
 
 	UFUNCTION(BlueprintCallable)
 	void GetNickname(FString& OutNickname);
@@ -31,6 +37,8 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void FindSession();
 
+	FORCEINLINE FName GetSessionName() const { return SessionNameKey; }
+	FString GetSessionName(const FOnlineSessionSearchResult& searchResult) const;
 protected:
 	virtual void Init() override;
 
@@ -41,9 +49,11 @@ private:
 	void LoginCompleted(int numOfPlayers, bool bWasSuccessful, const FUniqueNetId& UserId, const FString& Error);
 	void CreateSessionCompleted(FName name, bool bWasSuccessful);
 	void FindSessionCompleted(bool bWasSuccessful);
+	void JoinSessionCompleted(FName SessionName, EOnJoinSessionCompleteResult::Type Result);
 
 	UPROPERTY(EditDefaultsOnly)
 	TSoftObjectPtr<UWorld> GameLevel;
 	TSharedPtr<class FOnlineSessionSearch> sessionSearch;
 	
+	const FName SessionNameKey{ "SessionNameKey" };
 };

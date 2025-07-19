@@ -23,7 +23,7 @@ void UEOSGameInstance::Login()
 	}
 }
 
-void UEOSGameInstance::CreateSession()
+void UEOSGameInstance::CreateSession(const FName& SessionName)
 {
 	if (sessionPtr)
 	{
@@ -36,9 +36,9 @@ void UEOSGameInstance::CreateSession()
 		sessionSettings.bUsesPresence = true;
 		sessionSettings.bAllowJoinInProgress = true;
 		sessionSettings.bAllowJoinViaPresence = true;
-		sessionSettings.NumPublicConnections = true;
+		sessionSettings.NumPublicConnections = 10;
 
-		sessionSettings.Set(FName("LobbyName"), FString("MyLobby"), EOnlineDataAdvertisementType::ViaOnlineServiceAndPing);
+		sessionSettings.Set(SessionNameKey, SessionName.ToString(), EOnlineDataAdvertisementType::ViaOnlineServiceAndPing);
 
 		sessionPtr->CreateSession(0, "Session", sessionSettings);
 	}
@@ -72,10 +72,16 @@ void UEOSGameInstance::FindSession()
 		sessionSearch->bIsLanQuery = false;
 		sessionSearch->MaxSearchResults = 100;
 		sessionSearch->QuerySettings.Set(SEARCH_LOBBIES, true, EOnlineComparisonOp::Equals);
-
 		sessionPtr->FindSessions(0, sessionSearch.ToSharedRef());
 
 	}
+}
+
+FString UEOSGameInstance::GetSessionName(const FOnlineSessionSearchResult& searchResult) const
+{
+	FString outVal = {"Name None"};
+	searchResult.Session.SessionSettings.Get(SessionNameKey,outVal);
+	return outVal;
 }
 
 void UEOSGameInstance::Init()
@@ -89,6 +95,7 @@ void UEOSGameInstance::Init()
 	sessionPtr = onlineSubsystem->GetSessionInterface();
 	sessionPtr->OnCreateSessionCompleteDelegates.AddUObject(this, &UEOSGameInstance::CreateSessionCompleted);
 	sessionPtr->OnFindSessionsCompleteDelegates.AddUObject(this, &UEOSGameInstance::FindSessionCompleted);
+	sessionPtr->OnJoinSessionCompleteDelegates.AddUObject(this, &UEOSGameInstance::JoinSessionCompleted);
 }
 
 void UEOSGameInstance::LoginCompleted(int numOfPlayers, bool bWasSuccessful, const FUniqueNetId& UserId, const FString& Error)
@@ -138,8 +145,23 @@ void UEOSGameInstance::CreateSessionCompleted(FName name, bool bWasSuccessful)
 
 void UEOSGameInstance::FindSessionCompleted(bool bWasSuccessful)
 {
-	for (const FOnlineSessionSearchResult &lobbyFound : sessionSearch->SearchResults) 
+	if (bWasSuccessful && sessionSearch->SearchResults.Num() > 0)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Found session with id: %s"), *lobbyFound.GetSessionIdStr());
+		for (const FOnlineSessionSearchResult& lobbyFound : sessionSearch->SearchResults)
+		{
+			FString LobbyName = GetSessionName(lobbyFound);
+			UE_LOG(LogTemp, Warning, TEXT("Found session with id: %s"), *LobbyName);
+		}
+		SearchCompleted.Broadcast(sessionSearch->SearchResults);
+	}
+}
+
+void UEOSGameInstance::JoinSessionCompleted(FName SessionName, EOnJoinSessionCompleteResult::Type Result)
+{
+	if (Result == EOnJoinSessionCompleteResult::Success)
+	{
+		FString TravelUrl;
+		sessionPtr->GetResolvedConnectString("", TravelUrl);
+		GetFirstLocalPlayerController(GetWorld())->ClientTravel(TravelUrl, ETravelType::TRAVEL_Absolute);
 	}
 }
