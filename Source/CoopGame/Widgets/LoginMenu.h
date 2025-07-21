@@ -18,6 +18,9 @@ protected:
 	virtual void NativeConstruct() override;
 
 	class UEOSGameInstance* GameInstance;
+	
+	UFUNCTION()
+	void HandleLoginSuccess();
 
 private:
 	UPROPERTY(meta = (BindWidget))
@@ -37,6 +40,10 @@ private:
 
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<class ULobbyEntry> LobbyEntryClass;
+	
+	UPROPERTY(meta = (BindWidget))
+	class UButton* JoinLobbyBtn;
+
 
 	UFUNCTION()
 	void LoginBtnClicked();
@@ -53,6 +60,10 @@ private:
 	UFUNCTION()
 	void LobbyEntrySelected(int lobbyEntryIndex);
 	
+	UFUNCTION()
+	void JoinLobbyBtnClicked();
+
+
 	void SessionSearchCompleted(const TArray<FOnlineSessionSearchResult>& searchResults);
 	
 	int SelectedLobbyEntryIndex = -1;

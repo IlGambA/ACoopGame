@@ -29,7 +29,7 @@ private:
 	UFUNCTION()
 	void LobbyBtnClicked();
 	
-	int lobbyIndex;
+	int lobbyIndex = -1;
 
 
 protected:

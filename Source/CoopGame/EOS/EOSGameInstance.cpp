@@ -9,10 +9,39 @@
 #include "Kismet/GameplayStatics.h"
 #include "Online/OnlineSessionNames.h"
 
+void UEOSGameInstance::JoinLobbyBySearchResultIndex(int index)
+{
+	if (!sessionPtr || !LoggedInUserId.IsValid())
+	{
+		UE_LOG(LogTemp, Error, TEXT("Cannot join session: User not logged in"));
+		return;
+	}
+
+	if (index < 0 || index >= sessionSearch->SearchResults.Num())
+	{
+		return;
+	}
+
+	FOnlineSessionSearchResult& searchResult = sessionSearch->SearchResults[index];
+	FString sessionName = GetSessionName(searchResult);
+
+	if (sessionPtr)
+	{
+		sessionPtr->JoinSession(0, FName(sessionName), searchResult);
+	}
+}
+
 void UEOSGameInstance::Login()
 {
 	if (identityPtr)
 	{
+		if (identityPtr->GetLoginStatus(0) == ELoginStatus::LoggedIn)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("User already logged in"));
+			OnLoginSuccess.Broadcast();
+			return;
+		}
+
 		FOnlineAccountCredentials onlineAccountCredentials;
 		onlineAccountCredentials.Type = "AccountPortal";
 		onlineAccountCredentials.Id = "";
@@ -25,6 +54,12 @@ void UEOSGameInstance::Login()
 
 void UEOSGameInstance::CreateSession(const FName& SessionName)
 {
+	if (!sessionPtr || !LoggedInUserId.IsValid())
+	{
+		UE_LOG(LogTemp, Error, TEXT("Cannot create session: User not logged in"));
+		return;
+	}
+
 	if (sessionPtr)
 	{
 		FOnlineSessionSettings sessionSettings;
@@ -40,7 +75,7 @@ void UEOSGameInstance::CreateSession(const FName& SessionName)
 
 		sessionSettings.Set(SessionNameKey, SessionName.ToString(), EOnlineDataAdvertisementType::ViaOnlineServiceAndPing);
 
-		sessionPtr->CreateSession(0, "Session", sessionSettings);
+		sessionPtr->CreateSession(*LoggedInUserId, SessionName, sessionSettings);
 	}
 }
 
@@ -66,6 +101,11 @@ void UEOSGameInstance::GetNickname(FString& OutNickname)
 
 void UEOSGameInstance::FindSession()
 {
+	if (!sessionPtr || !LoggedInUserId.IsValid())
+	{
+		UE_LOG(LogTemp, Error, TEXT("Cannot find sessions: User not logged in"));
+		return;
+	}
 	if (sessionPtr)
 	{
 		sessionSearch = MakeShareable(new FOnlineSessionSearch);
@@ -89,7 +129,6 @@ void UEOSGameInstance::Init()
 	Super::Init();
 	onlineSubsystem = IOnlineSubsystem::Get();
 	identityPtr = onlineSubsystem->GetIdentityInterface();
-	identityPtr->Logout(0);
 	identityPtr->OnLoginCompleteDelegates->AddUObject(this, &UEOSGameInstance::LoginCompleted);
 	
 	sessionPtr = onlineSubsystem->GetSessionInterface();
@@ -104,7 +143,7 @@ void UEOSGameInstance::LoginCompleted(int numOfPlayers, bool bWasSuccessful, con
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Logged In"))
 
-
+		LoggedInUserId = UserId.AsShared();
 		FString nickname;
 		GetNickname(nickname);
 
@@ -121,27 +160,33 @@ void UEOSGameInstance::CreateSessionCompleted(FName name, bool bWasSuccessful)
 {
 	if (bWasSuccessful)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Session created successfully"))
+		UE_LOG(LogTemp, Warning, TEXT("Session created successfully"));
+
+		
+		if (sessionPtr.IsValid())
+		{
+			sessionPtr->StartSession(name);
+		}
+
+		
+		if (!GameLevel.IsValid())
+		{
+			GameLevel.LoadSynchronous();
+		}
+		if (GameLevel.IsValid())
+		{
+			
+			const FString LevelPath = FPackageName::ObjectPathToPackageName(GameLevel.ToString());
+			FString TravelURL = LevelPath + TEXT("?listen?port=7777");
+			GetWorld()->ServerTravel(TravelURL);
+		}
 	}
 	else
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Session created failed"))
+		UE_LOG(LogTemp, Warning, TEXT("Session creation failed"));
 	}
-
-
-	if (!GameLevel.IsValid())
-	{
-		GameLevel.LoadSynchronous();
-	}
-	if (GameLevel.IsValid())
-	{
-		const FName LevelName = FName(*FPackageName::ObjectPathToPackageName(GameLevel.ToString()));
-		GetWorld()->ServerTravel(LevelName.ToString() + "?listen");
-	}
-
-	
-
 }
+
 
 void UEOSGameInstance::FindSessionCompleted(bool bWasSuccessful)
 {
@@ -161,7 +206,8 @@ void UEOSGameInstance::JoinSessionCompleted(FName SessionName, EOnJoinSessionCom
 	if (Result == EOnJoinSessionCompleteResult::Success)
 	{
 		FString TravelUrl;
-		sessionPtr->GetResolvedConnectString("", TravelUrl);
+		sessionPtr->GetResolvedConnectString(SessionName, TravelUrl);
+		UE_LOG(LogTemp, Warning, TEXT("Client travel to: %s"), *TravelUrl);
 		GetFirstLocalPlayerController(GetWorld())->ClientTravel(TravelUrl, ETravelType::TRAVEL_Absolute);
 	}
 }

@@ -15,18 +15,37 @@ void ULoginMenu::NativeConstruct()
 	Super::NativeConstruct();
 	GameInstance = GetGameInstance<UEOSGameInstance>();
 
-	LoginBtn->OnClicked.AddDynamic(this,&ULoginMenu::LoginBtnClicked);
-	
-	//CreateSessionBtn->SetVisibility(ESlateVisibility::Hidden);
+	LoginBtn->OnClicked.AddDynamic(this, &ULoginMenu::LoginBtnClicked);
+
 	CreateSessionBtn->OnClicked.AddDynamic(this, &ULoginMenu::CreateSessionBtnClicked);
 	CreateSessionBtn->SetIsEnabled(false);
 
-	//FindSessionBtn->SetVisibility(ESlateVisibility::Hidden);
 	FindSessionBtn->OnClicked.AddDynamic(this, &ULoginMenu::FindSessionBtnClicked);
-	
+	FindSessionBtn->SetIsEnabled(false);
+
 	SessionNameText->OnTextChanged.AddDynamic(this, &ULoginMenu::SessionNameChanged);
 
+	JoinLobbyBtn->OnClicked.AddDynamic(this, &ULoginMenu::JoinLobbyBtnClicked);
+	JoinLobbyBtn->SetIsEnabled(false);
+
 	GameInstance->SearchCompleted.AddUObject(this, &ULoginMenu::SessionSearchCompleted);
+
+	
+	if (GameInstance)
+	{
+		GameInstance->OnLoginSuccess.AddUObject(this, &ULoginMenu::HandleLoginSuccess);
+	}
+}
+
+void ULoginMenu::HandleLoginSuccess()
+{
+	UE_LOG(LogTemp, Warning, TEXT("LoginMenu: Login successful! Enabling buttons."));
+
+	SessionNameChanged(SessionNameText->GetText());
+
+	FindSessionBtn->SetIsEnabled(true);
+
+	LoginBtn->SetIsEnabled(false);
 }
 
 void ULoginMenu::LoginBtnClicked()
@@ -34,13 +53,6 @@ void ULoginMenu::LoginBtnClicked()
 	if (GameInstance)
 	{
 		GameInstance->Login();
-		/*
-		GameInstance->OnLoginSuccess.AddLambda([this]()
-			{
-				CreateSessionBtn->SetVisibility(ESlateVisibility::Visible);
-				FindSessionBtn->SetVisibility(ESlateVisibility::Visible);
-			});
-		*/
 	}
 }
 
@@ -68,6 +80,18 @@ void ULoginMenu::SessionNameChanged(const FText& text)
 void ULoginMenu::LobbyEntrySelected(int lobbyEntryIndex)
 {
 	SelectedLobbyEntryIndex = lobbyEntryIndex;
+	if (SelectedLobbyEntryIndex != -1)
+	{
+		JoinLobbyBtn->SetIsEnabled(true);
+	}
+}
+
+void ULoginMenu::JoinLobbyBtnClicked()
+{
+	if (GameInstance)
+	{
+		GameInstance->JoinLobbyBySearchResultIndex(SelectedLobbyEntryIndex);
+	}
 }
 
 void ULoginMenu::SessionSearchCompleted(const TArray<FOnlineSessionSearchResult>& searchResults)

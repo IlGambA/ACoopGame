@@ -8,7 +8,7 @@
 
 namespace EOnJoinSessionCompleteResult
 {
-	enum Type;
+	enum Type : int;
 }
 
 DECLARE_MULTICAST_DELEGATE(FOnLoginSuccess);
@@ -22,6 +22,7 @@ class COOPGAME_API UEOSGameInstance : public UGameInstance
 	GENERATED_BODY()
 
 public:
+	void JoinLobbyBySearchResultIndex(int index);
 	FOnLoginSuccess OnLoginSuccess;
 	FOnSessionSearchCompleted SearchCompleted;
 
@@ -43,6 +44,7 @@ protected:
 	virtual void Init() override;
 
 private:
+	TSharedPtr<const FUniqueNetId> LoggedInUserId;
 	class IOnlineSubsystem* onlineSubsystem;
 	TSharedPtr<class IOnlineIdentity, ESPMode::ThreadSafe> identityPtr;
 	TSharedPtr<class IOnlineSession, ESPMode::ThreadSafe> sessionPtr;
@@ -54,6 +56,6 @@ private:
 	UPROPERTY(EditDefaultsOnly)
 	TSoftObjectPtr<UWorld> GameLevel;
 	TSharedPtr<class FOnlineSessionSearch> sessionSearch;
-	
+
 	const FName SessionNameKey{ "SessionNameKey" };
 };
