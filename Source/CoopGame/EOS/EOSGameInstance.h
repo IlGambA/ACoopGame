@@ -26,20 +26,23 @@ public:
 	FOnLoginSuccess OnLoginSuccess;
 	FOnSessionSearchCompleted SearchCompleted;
 
-	UFUNCTION(BlueprintCallable)
+	UFUNCTION(BlueprintCallable, Category = "EOS")
 	void Login();
 
-	UFUNCTION(BlueprintCallable)
+	UFUNCTION(BlueprintCallable, Category = "EOS")
 	void CreateSession(const FName& SessionName);
 
-	UFUNCTION(BlueprintCallable)
-	void GetNickname(FString& OutNickname);
+	UFUNCTION(BlueprintCallable, Category = "EOS")
+	FString GetNickname();
 	
-	UFUNCTION(BlueprintCallable)
+	UFUNCTION(BlueprintCallable, Category = "EOS")
 	void FindSession();
 
 	FORCEINLINE FName GetSessionName() const { return SessionNameKey; }
 	FString GetSessionName(const FOnlineSessionSearchResult& searchResult) const;
+	FORCEINLINE FName GetCurrentLobbyName() const { return CurrentLobbyName; };
+	void LoadGameLevel();
+
 protected:
 	virtual void Init() override;
 
@@ -55,7 +58,15 @@ private:
 
 	UPROPERTY(EditDefaultsOnly)
 	TSoftObjectPtr<UWorld> GameLevel;
+
+	UPROPERTY(EditDefaultsOnly)
+	TSoftObjectPtr<UWorld> LobbyLevel;
+
 	TSharedPtr<class FOnlineSessionSearch> sessionSearch;
 
 	const FName SessionNameKey{ "SessionNameKey" };
+
+	void LoadLevelAndListen(TSoftObjectPtr<UWorld> LevelToLoad);
+
+	FName CurrentLobbyName;
 };

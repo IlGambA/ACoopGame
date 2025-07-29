@@ -23,11 +23,10 @@ void UEOSGameInstance::JoinLobbyBySearchResultIndex(int index)
 	}
 
 	FOnlineSessionSearchResult& searchResult = sessionSearch->SearchResults[index];
-	FString sessionName = GetSessionName(searchResult);
-
+	
 	if (sessionPtr)
 	{
-		sessionPtr->JoinSession(0, FName(sessionName), searchResult);
+		sessionPtr->JoinSession(0, GetCurrentLobbyName(), searchResult);
 	}
 }
 
@@ -74,28 +73,28 @@ void UEOSGameInstance::CreateSession(const FName& SessionName)
 		sessionSettings.NumPublicConnections = 10;
 
 		sessionSettings.Set(SessionNameKey, SessionName.ToString(), EOnlineDataAdvertisementType::ViaOnlineServiceAndPing);
-
+		CurrentLobbyName = SessionName;
 		sessionPtr->CreateSession(*LoggedInUserId, SessionName, sessionSettings);
 	}
 }
 
-void UEOSGameInstance::GetNickname(FString& OutNickname)
+FString UEOSGameInstance::GetNickname()
 {
 	if (identityPtr.IsValid())
 	{
 		TSharedPtr<const FUniqueNetId> UserId = identityPtr->GetUniquePlayerId(0);
 		if (UserId.IsValid())
 		{
-			OutNickname = identityPtr->GetPlayerNickname(*UserId);
+			return identityPtr->GetPlayerNickname(*UserId);
 		}
 		else
 		{
-			OutNickname = TEXT("Unknown");
+			return TEXT("Unknown");
 		}
 	}
 	else
 	{
-		OutNickname = TEXT("Unknown");
+		return TEXT("Unknown");
 	}
 }
 
@@ -124,6 +123,12 @@ FString UEOSGameInstance::GetSessionName(const FOnlineSessionSearchResult& searc
 	return outVal;
 }
 
+void UEOSGameInstance::LoadGameLevel()
+{
+
+	LoadLevelAndListen(GameLevel);
+}
+
 void UEOSGameInstance::Init()
 {
 	Super::Init();
@@ -141,18 +146,19 @@ void UEOSGameInstance::LoginCompleted(int numOfPlayers, bool bWasSuccessful, con
 {
 	if (bWasSuccessful)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Logged In"))
+		UE_LOG(LogTemp, Warning, TEXT("Login successful for user: %s"), *UserId.ToString());
 
 		LoggedInUserId = UserId.AsShared();
-		FString nickname;
-		GetNickname(nickname);
 
+		FString nickname = GetNickname();
 		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, nickname);
+
 		OnLoginSuccess.Broadcast();
 	}
 	else
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Logged failed: %s"), *Error)
+		LoggedInUserId.Reset();
 	}
 }
 
@@ -160,33 +166,14 @@ void UEOSGameInstance::CreateSessionCompleted(FName name, bool bWasSuccessful)
 {
 	if (bWasSuccessful)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Session created successfully"));
-
-		
-		if (sessionPtr.IsValid())
-		{
-			sessionPtr->StartSession(name);
-		}
-
-		
-		if (!GameLevel.IsValid())
-		{
-			GameLevel.LoadSynchronous();
-		}
-		if (GameLevel.IsValid())
-		{
-			
-			const FString LevelPath = FPackageName::ObjectPathToPackageName(GameLevel.ToString());
-			FString TravelURL = LevelPath + TEXT("?listen?port=7777");
-			GetWorld()->ServerTravel(TravelURL);
-		}
+		UE_LOG(LogTemp, Warning, TEXT("Session created successfully"));		
 	}
 	else
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Session creation failed"));
 	}
+	LoadLevelAndListen(LobbyLevel);
 }
-
 
 void UEOSGameInstance::FindSessionCompleted(bool bWasSuccessful)
 {
@@ -210,4 +197,19 @@ void UEOSGameInstance::JoinSessionCompleted(FName SessionName, EOnJoinSessionCom
 		UE_LOG(LogTemp, Warning, TEXT("Client travel to: %s"), *TravelUrl);
 		GetFirstLocalPlayerController(GetWorld())->ClientTravel(TravelUrl, ETravelType::TRAVEL_Absolute);
 	}
+}
+
+void UEOSGameInstance::LoadLevelAndListen(TSoftObjectPtr<UWorld> LevelToLoad)
+{
+	if (!LevelToLoad.IsValid())
+	{
+		LevelToLoad.LoadSynchronous();
+	}
+	if (LevelToLoad.IsValid())
+	{
+		const FString LevelPath = FPackageName::ObjectPathToPackageName(LevelToLoad.ToString());
+		FString TravelURL = LevelPath + TEXT("?listen?port=7777");
+		GetWorld()->ServerTravel(TravelURL);
+	}
+
 }
