@@ -2,7 +2,7 @@
 
 
 #include "LoginMenu.h"
-#include "../EOS/EOSGameInstance.h"
+#include "CoopGame/EOS/EOSGameInstance.h"
 #include "Components/Button.h"
 #include "Components/EditableText.h"
 #include "Components/ScrollBox.h"
@@ -45,7 +45,7 @@ void ULoginMenu::HandleLoginSuccess()
 
 	FindSessionBtn->SetIsEnabled(true);
 
-	LoginBtn->SetIsEnabled(false);
+	//LoginBtn->SetIsEnabled(false);
 }
 
 void ULoginMenu::LoginBtnClicked()

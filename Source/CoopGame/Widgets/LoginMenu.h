@@ -63,9 +63,7 @@ private:
 	UFUNCTION()
 	void JoinLobbyBtnClicked();
 
-
 	void SessionSearchCompleted(const TArray<FOnlineSessionSearchResult>& searchResults);
 	
-	int SelectedLobbyEntryIndex = -1;
-	
+	int SelectedLobbyEntryIndex = -1;	
 };
