@@ -11,6 +11,7 @@
  */
 class UTextBlock;
 class UButton;
+class ACoopPlayerController;
 
 UCLASS(Blueprintable)
 class COOPGAME_API UKeypadWidget : public UUserWidget
@@ -56,6 +57,9 @@ private:
 
 	int maxCodeNumbers;
 	TArray <int32> inputCode;
+
+	UPROPERTY()
+	ACoopPlayerController* pcRef;
 
 
 	void buttonClickedHandler(const int32);

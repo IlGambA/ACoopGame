@@ -4,10 +4,13 @@
 #include "KeypadWidget.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
+#include "../Core/CoopPlayerController.h"
 
 bool UKeypadWidget::Initialize()
 {
 	Super::Initialize();
+
+	pcRef = Cast<ACoopPlayerController>(GetOwningPlayer());
 
 	//Binding all the buttons
 
@@ -80,19 +83,19 @@ bool UKeypadWidget::Initialize()
 void UKeypadWidget::displayOnScreen(const int32 number)
 {
 	
-	if (firstSlotText && firstSlotText->Text.IsEmpty())
+	if (firstSlotText && firstSlotText->GetText().IsEmpty())
 	{
 		firstSlotText->SetText(FText::AsNumber(number));
 	}
-	else if (secondSlotText && secondSlotText->Text.IsEmpty())
+	else if (secondSlotText && secondSlotText->GetText().IsEmpty())
 	{
 		secondSlotText->SetText(FText::AsNumber(number));
 	}
-	else if (thirdSlotText && thirdSlotText->Text.IsEmpty())
+	else if (thirdSlotText && thirdSlotText->GetText().IsEmpty())
 	{
 		thirdSlotText->SetText(FText::AsNumber(number));
 	}
-	else if (fourthSlotText && fourthSlotText->Text.IsEmpty())
+	else if (fourthSlotText && fourthSlotText->GetText().IsEmpty())
 	{
 		fourthSlotText->SetText(FText::AsNumber(number));
 	}
@@ -143,6 +146,7 @@ void UKeypadWidget::buttonClickedHandler(const int32 buttonID)
 		addCodeNumber(9);
 		break;
 	case(10):
+		
 		sendCode();
 		break;
 	case(11):
@@ -155,10 +159,10 @@ void UKeypadWidget::buttonClickedHandler(const int32 buttonID)
 //Debug purpose
 void UKeypadWidget::sendCode()
 {
+	pcRef->Server_SendArrayData(inputCode);
 	for (int i = 0; i < inputCode.Num(); ++i)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("cifra: %d"), inputCode[i]);
-
 	}
 }
 
@@ -171,8 +175,6 @@ void UKeypadWidget::clear()
 		secondSlotText->SetText(FText::GetEmpty());
 		thirdSlotText->SetText(FText::GetEmpty());
 		fourthSlotText->SetText(FText::GetEmpty());
-
-
 	}
 }
 void UKeypadWidget::OnButton0Clicked()

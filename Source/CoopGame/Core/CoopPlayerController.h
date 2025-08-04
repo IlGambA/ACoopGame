@@ -31,4 +31,12 @@ protected:
 	/** [SERVER] -> [CLIENT] Riceve il messaggio dal server e lo mostra a schermo */
 	UFUNCTION(Client, Reliable)
 	void Client_ReceiveMessage(const FString& Message, const FString& SenderName);
+
+public:
+	UFUNCTION(Server, Reliable)
+	void Server_SendArrayData(const TArray<int32>& array );
+	UFUNCTION(Client, Reliable)
+	void Client_ReceiveArrayData(const TArray<int32>& array);
+
+
 };

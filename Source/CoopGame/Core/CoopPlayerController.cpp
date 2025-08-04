@@ -53,3 +53,31 @@ void ACoopPlayerController::Client_ReceiveMessage_Implementation(const FString& 
 		GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, FinalMessage);
 	}
 }
+
+void ACoopPlayerController::Server_SendArrayData_Implementation(const TArray<int32>& array)
+{
+	UWorld* world = GetWorld();
+	if (!world) return;
+
+	for (FConstPlayerControllerIterator it = world->GetPlayerControllerIterator(); it; ++it)
+	{
+		ACoopPlayerController* otherPC = Cast<ACoopPlayerController>(it->Get());
+
+		if (otherPC && otherPC != this)
+		{
+			otherPC->Client_ReceiveArrayData(array);
+		}
+	}
+}
+void ACoopPlayerController::Client_ReceiveArrayData_Implementation(const TArray<int32>& array)
+{
+	if (GEngine)
+	{
+		for (int i : array)
+		{
+			const FString arrayOutput = FString::Printf(TEXT("Input player 1: %d"), i);
+			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, arrayOutput);
+		}
+	}
+	
+}
