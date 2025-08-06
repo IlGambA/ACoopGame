@@ -113,57 +113,33 @@ void UKeypadWidget::addCodeNumber(const int32 number)
 //Centralizing buttons functions
 void UKeypadWidget::buttonClickedHandler(const int32 buttonID)
 {
-	switch (buttonID)
+	if (buttonID < 10)
 	{
-	case(0):
-		addCodeNumber(0);
-		break;
-	case(1):
-		addCodeNumber(1);
-		break;
-	case(2):
-		addCodeNumber(2);
-		break;
-	case(3):
-		addCodeNumber(3);
-		break;
-	case(4):
-		addCodeNumber(4);
-		break;
-	case(5):
-		addCodeNumber(5);
-		break;
-	case(6):
-		addCodeNumber(6);
-		break;
-	case(7):
-		addCodeNumber(7);
-		break;
-	case(8):
-		addCodeNumber(8);
-		break;
-	case(9):
-		addCodeNumber(9);
-		break;
-	case(10):
-		
-		sendCode();
-		break;
-	case(11):
-		clear();
-		break;
-	default:
-		break;
+		addCodeNumber(buttonID);
+
 	}
+	else if (buttonID == 10)
+	{
+		sendCode();
+	}
+	else if (buttonID == 11)
+	{
+		clear();
+	}
+
 }
-//Debug purpose
 void UKeypadWidget::sendCode()
 {
-	pcRef->Server_SendArrayData(inputCode);
-	for (int i = 0; i < inputCode.Num(); ++i)
+	if (inputCode.Num() == maxCodeNumbers) //checking if all digits are inserted
 	{
-		UE_LOG(LogTemp, Warning, TEXT("cifra: %d"), inputCode[i]);
+		pcRef->Server_SendArrayData(inputCode);
+		//Debug purpose
+		for (int i = 0; i < inputCode.Num(); ++i)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("cifra: %d"), inputCode[i]);
+		}
 	}
+	
 }
 
 void UKeypadWidget::clear()
