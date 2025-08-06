@@ -15,15 +15,24 @@ class COOPGAME_API AGameplayGameMode : public AGameModeBase
 	GENERATED_BODY()
 public:
 	AGameplayGameMode();
+	TArray<int32> puzzleCodeSolution;
 protected:
 
 	virtual UClass* GetDefaultPawnClassForController_Implementation(AController* InController) override;
 
 	virtual AActor* FindPlayerStart_Implementation(AController* Player, const FString& IncomingName = TEXT("")) override;
 
+	virtual void BeginPlay() override;
+
 	UPROPERTY(EditDefaultsOnly, Category = "Character Spawns", meta = (DisplayName = "Hacker Data Asset"))
 	class UCharacterDefinition* HackerCharacterDefinition;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Character Spawns", meta = (DisplayName = "Agent Data Asset"))
 	class UCharacterDefinition* AgentCharacterDefinition;
+
+
+private:
+	int32 solutionMaxNumbers;
+	void codeGeneration();
+	void debugShowCode();
 };
