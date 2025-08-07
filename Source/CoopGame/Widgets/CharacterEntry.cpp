@@ -4,7 +4,7 @@
 #include "CharacterEntry.h"
 #include "Components/TextBlock.h"
 #include "Components/Image.h"
-#include "CoopGame\Characters\CharacterDefinition.h"
+#include "CoopGame/Characters/CharacterDefinition.h"
 
 void UCharacterEntry::SetCharacterSelected(bool bIsSelected)
 {
