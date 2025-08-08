@@ -19,6 +19,9 @@ class COOPGAME_API AGameplayGameMode : public AGameModeBase
 public:
 	AGameplayGameMode();
 	virtual ~AGameplayGameMode();
+
+	KeycodePuzzle* codePuzzleRef;
+
 protected:
 
 	virtual UClass* GetDefaultPawnClassForController_Implementation(AController* InController) override;
@@ -35,5 +38,4 @@ protected:
 
 
 private:
-	KeycodePuzzle* codePuzzleRef;
 };

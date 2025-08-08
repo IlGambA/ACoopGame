@@ -15,7 +15,7 @@ public:
 
 	void codeGeneration();
 	void debugShowCode();
-	bool checkSolution(const TArray<int>& , const TArray<int>& array);
+	bool checkSolution(const TArray<int32>& , const TArray<int32>& array);
 	TArray<int32> puzzleCodeSolution;
 
 private:

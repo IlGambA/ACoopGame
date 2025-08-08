@@ -132,7 +132,7 @@ void UKeypadWidget::sendCode()
 {
 	if (inputCode.Num() == maxCodeNumbers) //checking if all digits are inserted
 	{
-		pcRef->Server_SendArrayData(inputCode);
+		pcRef->Server_SendCodeData(inputCode);
 		//Debug purpose
 		for (int i = 0; i < inputCode.Num(); ++i)
 		{

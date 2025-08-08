@@ -30,15 +30,19 @@ void KeycodePuzzle::debugShowCode()
 
 	}
 }
-bool KeycodePuzzle::checkSolution(const TArray<int>& input , const TArray<int>& solution)
+bool KeycodePuzzle::checkSolution(const TArray<int32>& input , const TArray<int32>& solution)
 {
 	if (input.Num() != solution.Num())
-		return false;
-
-	for (int32 i = 0; i < input.Num(); ++i)
 	{
-		if (input[i] == solution[i])
-			return true;
+		return false;
 	}
-	return false;
+
+	for (int i = 0; i < input.Num(); ++i)
+	{
+		if (input[i] != solution[i])
+		{
+			return false;
+		}
+	}
+	return true;
 }
