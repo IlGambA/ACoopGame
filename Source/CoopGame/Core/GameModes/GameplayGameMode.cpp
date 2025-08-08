@@ -6,39 +6,25 @@
 #include "EngineUtils.h"
 #include "CoopGame/Core/CoopPlayerState.h"
 #include "CoopGame/Characters/CharacterDefinition.h"
+#include "../Puzzle/KeycodePuzzle.h"
+
 
 AGameplayGameMode::AGameplayGameMode()
 {
 	bUseSeamlessTravel = true;
-	solutionMaxNumbers = 4;
+	codePuzzleRef = new KeycodePuzzle;
 }
 void AGameplayGameMode::BeginPlay()
 {
 	Super::BeginPlay();
-
-	codeGeneration();
-	debugShowCode();
-}
-void AGameplayGameMode::codeGeneration()
-{
-	for (int i = 0; i < solutionMaxNumbers; ++i)
+	if (codePuzzleRef)
 	{
-		puzzleCodeSolution.Add(FMath::RandRange(0, 9));
+		codePuzzleRef->codeGeneration();
+		codePuzzleRef->debugShowCode();
 	}
+	
 }
 
-void AGameplayGameMode::debugShowCode()
-{
-	if (GEngine)
-	{
-		for (int i = 0; i<puzzleCodeSolution.Num(); ++i)
-		{ 
-			const FString message = FString::Printf(TEXT("Digit number %d is: %d"), i, puzzleCodeSolution[i]);
-			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, message);
-		}
-		
-	}
-}
 
 UClass* AGameplayGameMode::GetDefaultPawnClassForController_Implementation(AController* InController)
 {
@@ -105,4 +91,9 @@ AActor* AGameplayGameMode::FindPlayerStart_Implementation(AController* Player, c
 
 	UE_LOG(LogGameMode, Error, TEXT("FindPlayerStart: Could not find a PlayerStart with tag '%s' in the level! Check your map setup."), *TargetTag.ToString());
 	return Super::FindPlayerStart_Implementation(Player, IncomingName);
+}
+AGameplayGameMode::~AGameplayGameMode()
+{
+	delete codePuzzleRef;
+	codePuzzleRef = nullptr;
 }
