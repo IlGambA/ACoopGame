@@ -6,55 +6,41 @@
 #include "CoopGame/Core/CoopPlayerState.h"
 #include "CoopGame/Core/CoopGameState.h"
 #include "CoopGame/Characters/CharacterDefinition.h"
+#include "../Puzzle/KeycodePuzzle.h"
+
 
 AGameplayGameMode::AGameplayGameMode()
 {
 	bUseSeamlessTravel = true;
-	solutionMaxNumbers = 4;
+	CodePuzzleRef = new KeycodePuzzle;
 }
 
 void AGameplayGameMode::BeginPlay()
 {
 	Super::BeginPlay();
-
-	codeGeneration();
-	debugShowCode();
-}
-
-void AGameplayGameMode::codeGeneration()
-{
-	for (int i = 0; i < solutionMaxNumbers; ++i)
+	if (CodePuzzleRef)
 	{
-		puzzleCodeSolution.Add(FMath::RandRange(0, 9));
+		CodePuzzleRef->CodeGeneration();
+		CodePuzzleRef->DebugShowCode();
 	}
+	
 }
 
-void AGameplayGameMode::debugShowCode()
-{
-	if (GEngine)
-	{
-		for (int i = 0; i < puzzleCodeSolution.Num(); ++i)
-		{
-			const FString message = FString::Printf(TEXT("Digit number %d is: %d"), i, puzzleCodeSolution[i]);
-			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, message);
-		}
-	}
-}
 
 UClass* AGameplayGameMode::GetDefaultPawnClassForController_Implementation(AController* InController)
 {
-	if (ACoopPlayerState* playerState = InController->GetPlayerState<ACoopPlayerState>())
+	if (ACoopPlayerState* PlayerState = InController->GetPlayerState<ACoopPlayerState>())
 	{
 		// Prova a ripristinare la selezione del personaggio se non è presente
-		if (!playerState->GetCurrentSelectedCharacter())
+		if (!PlayerState->GetCurrentSelectedCharacter())
 		{
 			if (ACoopGameState* CoopGS = GetGameState<ACoopGameState>())
 			{
-				CoopGS->RestorePlayerCharacterSelection(playerState);
+				CoopGS->RestorePlayerCharacterSelection(PlayerState);
 			}
 		}
 
-		UClass* PickedClass = playerState->GetPickedCharacterClass();
+		UClass* PickedClass = PlayerState->GetPickedCharacterClass();
 
 		if (PickedClass)
 		{
@@ -128,4 +114,9 @@ AActor* AGameplayGameMode::FindPlayerStart_Implementation(AController* Player, c
 
 	UE_LOG(LogGameMode, Error, TEXT("FindPlayerStart: Could not find a PlayerStart with tag '%s' in the level! Check your map setup."), *TargetTag.ToString());
 	return Super::FindPlayerStart_Implementation(Player, IncomingName);
+}
+AGameplayGameMode::~AGameplayGameMode()
+{
+	delete CodePuzzleRef;
+	CodePuzzleRef = nullptr;
 }

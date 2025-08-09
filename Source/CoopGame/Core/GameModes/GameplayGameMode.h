@@ -9,13 +9,19 @@
 /**
  * 
  */
+
+class KeycodePuzzle;
+
 UCLASS()
 class COOPGAME_API AGameplayGameMode : public AGameModeBase
 {
 	GENERATED_BODY()
 public:
 	AGameplayGameMode();
-	TArray<int32> puzzleCodeSolution;
+	virtual ~AGameplayGameMode();
+
+	KeycodePuzzle* CodePuzzleRef;
+
 protected:
 
 	virtual UClass* GetDefaultPawnClassForController_Implementation(AController* InController) override;
@@ -32,7 +38,4 @@ protected:
 
 
 private:
-	int32 solutionMaxNumbers;
-	void codeGeneration();
-	void debugShowCode();
 };
