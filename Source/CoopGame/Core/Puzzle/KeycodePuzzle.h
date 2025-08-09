@@ -13,12 +13,12 @@ public:
 	KeycodePuzzle();
 	~KeycodePuzzle();
 
-	void codeGeneration();
-	void debugShowCode();
-	bool checkSolution(const TArray<int32>& , const TArray<int32>& array);
-	TArray<int32> puzzleCodeSolution;
+	void CodeGeneration();
+	void DebugShowCode();
+	bool CheckSolution(const TArray<int32>& , const TArray<int32>& array);
+	TArray<int32> PuzzleCodeSolution;
 
 private:
-	int32 solutionMaxNumbers = 4;
+	int32 SolutionMaxNumbers = 4;
 
 };

@@ -22,51 +22,51 @@ protected:
 
 private:
 	UPROPERTY(meta = (BindWidget))
-	UTextBlock* firstSlotText;
+	UTextBlock* FirstSlotText;
 	UPROPERTY(meta = (BindWidget))
-	UTextBlock* secondSlotText;
+	UTextBlock* SecondSlotText;
 	UPROPERTY(meta = (BindWidget))
-	UTextBlock* thirdSlotText;
+	UTextBlock* ThirdSlotText;
 	UPROPERTY(meta = (BindWidget))
-	UTextBlock* fourthSlotText;
+	UTextBlock* FourthSlotText;
 
 	UPROPERTY(meta = (BindWidget))
-	UButton* keyButton1;
+	UButton* KeyButton1;
 	UPROPERTY(meta = (BindWidget))
-	UButton* keyButton2;
+	UButton* KeyButton2;
 	UPROPERTY(meta = (BindWidget))
-	UButton* keyButton3;
+	UButton* KeyButton3;
 	UPROPERTY(meta = (BindWidget))
-	UButton* keyButton4;
+	UButton* KeyButton4;
 	UPROPERTY(meta = (BindWidget))
-	UButton* keyButton5;
+	UButton* KeyButton5;
 	UPROPERTY(meta = (BindWidget))
-	UButton* keyButton6;
+	UButton* KeyButton6;
 	UPROPERTY(meta = (BindWidget))
-	UButton* keyButton7;
+	UButton* KeyButton7;
 	UPROPERTY(meta = (BindWidget))
-	UButton* keyButton8;
+	UButton* KeyButton8;
 	UPROPERTY(meta = (BindWidget))
-	UButton* keyButton9;
+	UButton* KeyButton9;
 	UPROPERTY(meta = (BindWidget))
-	UButton* keyButton0;
+	UButton* KeyButton0;
 	UPROPERTY(meta = (BindWidget))
-	UButton* keyButtonCancel;
+	UButton* KeyButtonCancel;
 	UPROPERTY(meta = (BindWidget))
-	UButton* keyButtonEnter;
+	UButton* KeyButtonEnter;
 
-	int maxCodeNumbers;
-	TArray <int32> inputCode;
+	int MaxCodeNumbers;
+	TArray <int32> InputCode;
 
 	UPROPERTY()
-	ACoopPlayerController* pcRef;
+	ACoopPlayerController* PcRef;
 
 
-	void buttonClickedHandler(const int32);
-	void addCodeNumber(const int32);
-	void displayOnScreen(int32);
-	void clear();
-	void sendCode();
+	void ButtonClickedHandler(const int32);
+	void AddCodeNumber(const int32);
+	void DisplayOnScreen(int32);
+	void ClearCode();
+	void SendCode();
 
 
 	UFUNCTION()

@@ -12,16 +12,16 @@
 AGameplayGameMode::AGameplayGameMode()
 {
 	bUseSeamlessTravel = true;
-	codePuzzleRef = new KeycodePuzzle;
+	CodePuzzleRef = new KeycodePuzzle;
 }
 
 void AGameplayGameMode::BeginPlay()
 {
 	Super::BeginPlay();
-	if (codePuzzleRef)
+	if (CodePuzzleRef)
 	{
-		codePuzzleRef->codeGeneration();
-		codePuzzleRef->debugShowCode();
+		CodePuzzleRef->CodeGeneration();
+		CodePuzzleRef->DebugShowCode();
 	}
 	
 }
@@ -29,18 +29,18 @@ void AGameplayGameMode::BeginPlay()
 
 UClass* AGameplayGameMode::GetDefaultPawnClassForController_Implementation(AController* InController)
 {
-	if (ACoopPlayerState* playerState = InController->GetPlayerState<ACoopPlayerState>())
+	if (ACoopPlayerState* PlayerState = InController->GetPlayerState<ACoopPlayerState>())
 	{
 		// Prova a ripristinare la selezione del personaggio se non è presente
-		if (!playerState->GetCurrentSelectedCharacter())
+		if (!PlayerState->GetCurrentSelectedCharacter())
 		{
 			if (ACoopGameState* CoopGS = GetGameState<ACoopGameState>())
 			{
-				CoopGS->RestorePlayerCharacterSelection(playerState);
+				CoopGS->RestorePlayerCharacterSelection(PlayerState);
 			}
 		}
 
-		UClass* PickedClass = playerState->GetPickedCharacterClass();
+		UClass* PickedClass = PlayerState->GetPickedCharacterClass();
 
 		if (PickedClass)
 		{
@@ -117,6 +117,6 @@ AActor* AGameplayGameMode::FindPlayerStart_Implementation(AController* Player, c
 }
 AGameplayGameMode::~AGameplayGameMode()
 {
-	delete codePuzzleRef;
-	codePuzzleRef = nullptr;
+	delete CodePuzzleRef;
+	CodePuzzleRef = nullptr;
 }

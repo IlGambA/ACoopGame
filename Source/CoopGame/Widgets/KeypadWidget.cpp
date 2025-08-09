@@ -10,206 +10,206 @@ bool UKeypadWidget::Initialize()
 {
 	Super::Initialize();
 
-	pcRef = Cast<ACoopPlayerController>(GetOwningPlayer());
+	PcRef = Cast<ACoopPlayerController>(GetOwningPlayer());
 
 	//Binding all the buttons
 
-	if (keyButton0)
+	if (KeyButton0)
 	{
-		keyButton0->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton0Clicked);
+		KeyButton0->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton0Clicked);
 
 	}
-	if (keyButton1)
+	if (KeyButton1)
 	{
-		keyButton1->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton1Clicked);
+		KeyButton1->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton1Clicked);
 
 	}
-	if (keyButton2)
+	if (KeyButton2)
 	{
-		keyButton2->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton2Clicked);
+		KeyButton2->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton2Clicked);
 
 	}
-	if (keyButton3)
+	if (KeyButton3)
 	{
-		keyButton3->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton3Clicked);
+		KeyButton3->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton3Clicked);
 
 	}
-	if (keyButton4)
+	if (KeyButton4)
 	{
-		keyButton4->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton4Clicked);
+		KeyButton4->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton4Clicked);
 
 	}
-	if (keyButton5)
+	if (KeyButton5)
 	{
-		keyButton5->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton5Clicked);
+		KeyButton5->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton5Clicked);
 
 	}
-	if (keyButton6)
+	if (KeyButton6)
 	{
-		keyButton6->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton6Clicked);
+		KeyButton6->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton6Clicked);
 
 	}
-	if (keyButton7)
+	if (KeyButton7)
 	{
-		keyButton7->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton7Clicked);
+		KeyButton7->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton7Clicked);
 
 	}
-	if (keyButton8)
+	if (KeyButton8)
 	{
-		keyButton8->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton8Clicked);
+		KeyButton8->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton8Clicked);
 
 	}
-	if (keyButton9)
+	if (KeyButton9)
 	{
-		keyButton9->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton9Clicked);
+		KeyButton9->OnClicked.AddDynamic(this, &UKeypadWidget::OnButton9Clicked);
 
 	}
-	if (keyButtonEnter)
+	if (KeyButtonEnter)
 	{
-		keyButtonEnter->OnClicked.AddDynamic(this, &UKeypadWidget::OnButtonEnterClicked);
+		KeyButtonEnter->OnClicked.AddDynamic(this, &UKeypadWidget::OnButtonEnterClicked);
 
 	}
-	if (keyButtonCancel)
+	if (KeyButtonCancel)
 	{
-		keyButtonCancel->OnClicked.AddDynamic(this, &UKeypadWidget::OnButtonCancelClicked);
+		KeyButtonCancel->OnClicked.AddDynamic(this, &UKeypadWidget::OnButtonCancelClicked);
 
 	}
-	maxCodeNumbers = 4;
+	MaxCodeNumbers = 4;
 	
 
 	return true;
 	
 }
-void UKeypadWidget::displayOnScreen(const int32 number)
+void UKeypadWidget::DisplayOnScreen(const int32 number)
 {
 	
-	if (firstSlotText && firstSlotText->GetText().IsEmpty())
+	if (FirstSlotText && FirstSlotText->GetText().IsEmpty())
 	{
-		firstSlotText->SetText(FText::AsNumber(number));
+		FirstSlotText->SetText(FText::AsNumber(number));
 	}
-	else if (secondSlotText && secondSlotText->GetText().IsEmpty())
+	else if (SecondSlotText && SecondSlotText->GetText().IsEmpty())
 	{
-		secondSlotText->SetText(FText::AsNumber(number));
+		SecondSlotText->SetText(FText::AsNumber(number));
 	}
-	else if (thirdSlotText && thirdSlotText->GetText().IsEmpty())
+	else if (ThirdSlotText && ThirdSlotText->GetText().IsEmpty())
 	{
-		thirdSlotText->SetText(FText::AsNumber(number));
+		ThirdSlotText->SetText(FText::AsNumber(number));
 	}
-	else if (fourthSlotText && fourthSlotText->GetText().IsEmpty())
+	else if (FourthSlotText && FourthSlotText->GetText().IsEmpty())
 	{
-		fourthSlotText->SetText(FText::AsNumber(number));
+		FourthSlotText->SetText(FText::AsNumber(number));
 	}
 
 }
 //adding input numbers to a TArray
-void UKeypadWidget::addCodeNumber(const int32 number)
+void UKeypadWidget::AddCodeNumber(const int32 number)
 {
-	if (inputCode.Num() < maxCodeNumbers)
+	if (InputCode.Num() < MaxCodeNumbers)
 	{
-		inputCode.Add(number);
-		displayOnScreen(number);
+		InputCode.Add(number);
+		DisplayOnScreen(number);
 	}
 }
 //Centralizing buttons functions
-void UKeypadWidget::buttonClickedHandler(const int32 buttonID)
+void UKeypadWidget::ButtonClickedHandler(const int32 buttonID)
 {
 	if (buttonID < 10)
 	{
-		addCodeNumber(buttonID);
+		AddCodeNumber(buttonID);
 
 	}
 	else if (buttonID == 10)
 	{
-		sendCode();
+		SendCode();
 	}
 	else if (buttonID == 11)
 	{
-		clear();
+		ClearCode();
 	}
 
 }
-void UKeypadWidget::sendCode()
+void UKeypadWidget::SendCode()
 {
-	if (inputCode.Num() == maxCodeNumbers) //checking if all digits are inserted
+	if (InputCode.Num() == MaxCodeNumbers) //checking if all digits are inserted
 	{
-		pcRef->Server_SendCodeData(inputCode);
+		PcRef->Server_SendCodeData(InputCode);
 		//Debug purpose
-		for (int i = 0; i < inputCode.Num(); ++i)
+		for (int i = 0; i < InputCode.Num(); ++i)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("cifra: %d"), inputCode[i]);
+			UE_LOG(LogTemp, Warning, TEXT("cifra: %d"), InputCode[i]);
 		}
 	}
 	
 }
 
-void UKeypadWidget::clear()
+void UKeypadWidget::ClearCode()
 {
-	inputCode.Empty();
-	if (firstSlotText)
+	InputCode.Empty();
+	if (FirstSlotText)
 	{
-		firstSlotText->SetText(FText::GetEmpty());
-		secondSlotText->SetText(FText::GetEmpty());
-		thirdSlotText->SetText(FText::GetEmpty());
-		fourthSlotText->SetText(FText::GetEmpty());
+		FirstSlotText->SetText(FText::GetEmpty());
+		SecondSlotText->SetText(FText::GetEmpty());
+		ThirdSlotText->SetText(FText::GetEmpty());
+		FourthSlotText->SetText(FText::GetEmpty());
 	}
 }
 void UKeypadWidget::OnButton0Clicked()
 {
-	buttonClickedHandler(0);
+	ButtonClickedHandler(0);
 }
 void UKeypadWidget::OnButton1Clicked()
 {
-	buttonClickedHandler(1);
+	ButtonClickedHandler(1);
 
 }
 void UKeypadWidget::OnButton2Clicked()
 {
-	buttonClickedHandler(2);
+	ButtonClickedHandler(2);
 
 }
 void UKeypadWidget::OnButton3Clicked()
 {
-	buttonClickedHandler(3);
+	ButtonClickedHandler(3);
 
 }
 void UKeypadWidget::OnButton4Clicked()
 {
-	buttonClickedHandler(4);
+	ButtonClickedHandler(4);
 
 }
 void UKeypadWidget::OnButton5Clicked()
 {
-	buttonClickedHandler(5);
+	ButtonClickedHandler(5);
 
 }
 void UKeypadWidget::OnButton6Clicked()
 {
-	buttonClickedHandler(6);
+	ButtonClickedHandler(6);
 
 }
 void UKeypadWidget::OnButton7Clicked()
 {
-	buttonClickedHandler(7);
+	ButtonClickedHandler(7);
 
 }
 void UKeypadWidget::OnButton8Clicked()
 {
-	buttonClickedHandler(8);
+	ButtonClickedHandler(8);
 
 }
 void UKeypadWidget::OnButton9Clicked()
 {
-	buttonClickedHandler(9);
+	ButtonClickedHandler(9);
 
 }
 void UKeypadWidget::OnButtonEnterClicked()
 {
-	buttonClickedHandler(10);
+	ButtonClickedHandler(10);
 
 }
 void UKeypadWidget::OnButtonCancelClicked()
 {
-	buttonClickedHandler(11);
+	ButtonClickedHandler(11);
 
 }
  

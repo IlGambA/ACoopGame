@@ -10,27 +10,27 @@ KeycodePuzzle::KeycodePuzzle()
 KeycodePuzzle::~KeycodePuzzle()
 {
 }
-void KeycodePuzzle::codeGeneration()
+void KeycodePuzzle::CodeGeneration()
 {
-	for (int i = 0; i < solutionMaxNumbers; ++i)
+	for (int i = 0; i < SolutionMaxNumbers; ++i)
 	{
-		puzzleCodeSolution.Add(FMath::RandRange(0, 9));
+		PuzzleCodeSolution.Add(FMath::RandRange(0, 9));
 	}
 }
 
-void KeycodePuzzle::debugShowCode()
+void KeycodePuzzle::DebugShowCode()
 {
 	if (GEngine)
 	{
-		for (int i = 0; i < puzzleCodeSolution.Num(); ++i)
+		for (int i = 0; i < PuzzleCodeSolution.Num(); ++i)
 		{
-			const FString message = FString::Printf(TEXT("Digit number %d is: %d"), i, puzzleCodeSolution[i]);
+			const FString message = FString::Printf(TEXT("Digit number %d is: %d"), i, PuzzleCodeSolution[i]);
 			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, message);
 		}
 
 	}
 }
-bool KeycodePuzzle::checkSolution(const TArray<int32>& input , const TArray<int32>& solution)
+bool KeycodePuzzle::CheckSolution(const TArray<int32>& input , const TArray<int32>& solution)
 {
 	if (input.Num() != solution.Num())
 	{

@@ -88,7 +88,7 @@ void ACoopPlayerController::Server_CheckSentCode_Implementation(const TArray<int
 {
 	AGameplayGameMode* gameModeRef = Cast<AGameplayGameMode>(GetWorld()->GetAuthGameMode());
 	
-	bool result = gameModeRef->codePuzzleRef->checkSolution(array, gameModeRef->codePuzzleRef->puzzleCodeSolution); //getting puzzle code generated from gameMode (cambiare la location di checkSolution? metterlo direttamente nel gamemode?)
+	bool result = gameModeRef->CodePuzzleRef->CheckSolution(array, gameModeRef->CodePuzzleRef->PuzzleCodeSolution); //getting puzzle code generated from gameMode (cambiare la location di checkSolution? metterlo direttamente nel gamemode?)
 		if (result)
 		{
 			Multicast_ShowDebugMessage(TEXT("Door Unlocked")); //Placeholder for unlock door function

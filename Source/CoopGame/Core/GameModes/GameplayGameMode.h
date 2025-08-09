@@ -20,7 +20,7 @@ public:
 	AGameplayGameMode();
 	virtual ~AGameplayGameMode();
 
-	KeycodePuzzle* codePuzzleRef;
+	KeycodePuzzle* CodePuzzleRef;
 
 protected:
 
