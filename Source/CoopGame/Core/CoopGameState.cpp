@@ -1,9 +1,10 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "CoopGameState.h"
 #include "Net/UnrealNetwork.h"
 #include "CoopGame/Characters/CharacterDefinition.h"
+#include "CoopGame/Core/CoopPlayerState.h"
+#include "GameFramework/PlayerState.h"
 
 void ACoopGameState::SetSessionName(const FName& newSessionName)
 {
@@ -20,20 +21,65 @@ bool ACoopGameState::IsCharacterSelected(const UCharacterDefinition* characterTo
 	return SelectedCharacters.Contains(characterToCheck);
 }
 
-void ACoopGameState::UpdateCharacterSelection(const UCharacterDefinition* selected, const UCharacterDefinition* deselected)
+void ACoopGameState::UpdateCharacterSelection(const UCharacterDefinition* selected, const UCharacterDefinition* deselected, APlayerState* Player)
 {
 	if (!HasAuthority()) return;
 
-	if (selected != nullptr)
+	// Se c'è una deselezione, rimuovila
+	if (deselected != nullptr)
 	{
-		SelectedCharacters.Add(selected);
-	}
-	if(deselected)
-	{
+		PlayerCharacterSelections.Remove(Player);
 		SelectedCharacters.Remove(deselected);
 	}
 
-	NetMulticast_UpdatedCharacterSelection(selected,deselected);
+	// Se c'è una selezione, aggiungila
+	if (selected != nullptr)
+	{
+		// Prima rimuovi eventuali selezioni precedenti del giocatore
+		const UCharacterDefinition* const* PreviousSelection = PlayerCharacterSelections.Find(Player);
+		if (PreviousSelection)
+		{
+			SelectedCharacters.Remove(*PreviousSelection);
+		}
+
+		PlayerCharacterSelections.Add(Player, selected);
+		SelectedCharacters.Add(selected);
+	}
+
+	NetMulticast_UpdatedCharacterSelection(selected, deselected);
+}
+
+bool ACoopGameState::CanStartGame() const
+{
+	// Controlla se ci sono abbastanza giocatori e se ognuno ha selezionato un personaggio
+	return PlayerArray.Num() >= MaxPlayers && PlayerCharacterSelections.Num() >= MaxPlayers;
+}
+
+const UCharacterDefinition* ACoopGameState::GetCharacterSelectedByPlayer(APlayerState* Player) const
+{
+	const UCharacterDefinition* const* FoundCharacter = PlayerCharacterSelections.Find(Player);
+	return FoundCharacter ? *FoundCharacter : nullptr;
+}
+
+void ACoopGameState::RestorePlayerCharacterSelection(APlayerState* Player)
+{
+	// Trova la selezione del personaggio per questo giocatore
+	const UCharacterDefinition* SelectedCharacter = GetCharacterSelectedByPlayer(Player);
+
+	if (SelectedCharacter)
+	{
+		// Ripristina la selezione nel PlayerState se non è già impostata
+		if (ACoopPlayerState* CoopPS = Cast<ACoopPlayerState>(Player))
+		{
+			if (!CoopPS->GetCurrentSelectedCharacter())
+			{
+				// Usa una funzione diretta invece di RPC per evitare problemi di autorità
+				CoopPS->SetCurrentSelectedCharacter(SelectedCharacter);
+				UE_LOG(LogTemp, Warning, TEXT("RestorePlayerCharacterSelection: Restored character '%s' for player %s"),
+					*SelectedCharacter->CharacterName.ToString(), *Player->GetPlayerName());
+			}
+		}
+	}
 }
 
 void ACoopGameState::OnRep_SessionName()
