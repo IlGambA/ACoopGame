@@ -12,6 +12,7 @@
 AGameplayGameMode::AGameplayGameMode()
 {
 	bUseSeamlessTravel = true;
+	CodePuzzleRef = new KeycodePuzzle;
 }
 
 void AGameplayGameMode::BeginPlay()
@@ -20,9 +21,10 @@ void AGameplayGameMode::BeginPlay()
 	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
 	if (CodePuzzleRef && GameStateRef)
 	{
-		GameStateRef->PuzzleSolution = CodePuzzleRef->CodeGeneration();
+		GameStateRef->PuzzleSolution =  CodePuzzleRef->CodeGeneration();
 		CodePuzzleRef->DebugShowCode();
 	}
+	
 }
 
 

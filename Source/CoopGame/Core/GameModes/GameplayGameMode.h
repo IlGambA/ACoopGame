@@ -3,7 +3,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "CoopGame/Core/Puzzle/KeycodePuzzle.h"
 #include "GameFramework/GameModeBase.h"
 #include "GameplayGameMode.generated.h"
 
@@ -12,8 +11,6 @@
  */
 
 class KeycodePuzzle;
-
-
 UCLASS()
 
 class COOPGAME_API AGameplayGameMode : public AGameModeBase
@@ -23,7 +20,6 @@ public:
 	AGameplayGameMode();
 	virtual ~AGameplayGameMode() override;
 	KeycodePuzzle* CodePuzzleRef;
-
 protected:
 
 	virtual UClass* GetDefaultPawnClassForController_Implementation(AController* InController) override;
@@ -39,7 +35,5 @@ protected:
 	class UCharacterDefinition* AgentCharacterDefinition;
 
 
-
 private:
-	
 };

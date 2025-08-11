@@ -6,17 +6,6 @@
 #include "CoopGame/Core/CoopPlayerState.h"
 #include "GameFramework/PlayerState.h"
 
-ACoopGameState::ACoopGameState()
-{
-
-}
-
-void ACoopGameState::BeginPlay()
-{
-	Super::BeginPlay();
-}
-
-
 void ACoopGameState::SetSessionName(const FName& newSessionName)
 {
 	SessionName = newSessionName;
@@ -107,5 +96,5 @@ void ACoopGameState::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>&
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME_CONDITION_NOTIFY(ACoopGameState, SessionName, COND_None, REPNOTIFY_Always);
-	DOREPLIFETIME(ACoopGameState, PuzzleSolution);
+	DOREPLIFETIME(ACoopGameState, PuzzleSolution); 
 }
