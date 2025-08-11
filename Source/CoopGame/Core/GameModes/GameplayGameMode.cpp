@@ -17,6 +17,7 @@ void AGameplayGameMode::BeginPlay()
 	Super::BeginPlay();
 
 	codeGeneration();
+	CurrentPuzzle = EPuzzleType::RoomTemperatureIQ;
 	debugShowCode();
 }
 void AGameplayGameMode::codeGeneration()

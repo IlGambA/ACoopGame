@@ -2,8 +2,11 @@
 
 
 #include "CoopPlayerController.h"
+
+#include "CoopGame/Widgets/DigitDisplayWidget.h"
 #include "Engine/Engine.h"
 #include "GameFramework/PlayerState.h"
+#include "GameModes/GameplayGameMode.h"
 
 
 void ACoopPlayerController::Say(const FString& Message)
@@ -71,13 +74,37 @@ void ACoopPlayerController::Server_SendArrayData_Implementation(const TArray<int
 }
 void ACoopPlayerController::Client_ReceiveArrayData_Implementation(const TArray<int32>& array)
 {
-	if (GEngine)
+	AGameplayGameMode* GM = GetWorld() ? GetWorld()->GetAuthGameMode<AGameplayGameMode>() : nullptr;
+	if (!GM) return;
+	
+	if (GM->CurrentPuzzle == EPuzzleType::RoomTemperatureIQ && DigitDisplayWidgetRef)
 	{
-		for (int i : array)
+		if (array.Num() == 4)
 		{
-			const FString arrayOutput = FString::Printf(TEXT("Input player 1: %d"), i);
-			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, arrayOutput);
+			FString Guess;
+			for (int32 Num : array)
+			{
+				Guess.AppendInt(Num);
+			}
+	
+			DigitDisplayWidgetRef->SetDigits(Guess, GM->puzzleCodeSolution); 
 		}
 	}
-	
+	else
+	{
+		if (GEngine)
+		{
+			for (int i : array)
+			{
+				const FString arrayOutput = FString::Printf(TEXT("Input player 1: %d"), i);
+				GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, arrayOutput);
+			}
+		}
+	}
 }
+
+void ACoopPlayerController::SetActiveDigitDisplay(UDigitDisplayWidget* Widget)
+{
+	DigitDisplayWidgetRef = Widget;
+}
+

@@ -6,9 +6,14 @@
 #include "Components/Border.h"
 #include "Components/TextBlock.h"
 
-void UDigitDisplayWidget::SetDigits(const FString& Guess, const FString& Secret)
+void UDigitDisplayWidget::NativeConstruct()
 {
-	if (Guess.Len() != 4 || Secret.Len() != 4)
+	Super::NativeConstruct();
+}
+
+void UDigitDisplayWidget::SetDigits(const FString& Guess, const TArray<int32>& Secret)
+{
+	if (Guess.Len() != 4 || Secret.Num() != 4)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Guess or Secret is not 4 characters long."));
 		return;
@@ -46,6 +51,7 @@ void UDigitDisplayWidget::SetDigits(const FString& Guess, const FString& Secret)
 	}
 }
 
+
 void UDigitDisplayWidget::SetDigitVisual(int32 Index, TCHAR DigitChar, const FLinearColor& BackgroundColor)
 {
 	UTextBlock* TextBlock = nullptr;
@@ -53,10 +59,10 @@ void UDigitDisplayWidget::SetDigitVisual(int32 Index, TCHAR DigitChar, const FLi
 
 	switch (Index)
 	{
-	case 0: TextBlock = DigitText1; Border = DigitBorder1; break;
-	case 1: TextBlock = DigitText2; Border = DigitBorder2; break;
-	case 2: TextBlock = DigitText3; Border = DigitBorder3; break;
-	case 3: TextBlock = DigitText4; Border = DigitBorder4; break;
+	case 0: TextBlock = DigitText1; break;
+	case 1: TextBlock = DigitText2; break;
+	case 2: TextBlock = DigitText3; break;
+	case 3: TextBlock = DigitText4; break;
 	default: return;
 	}
 

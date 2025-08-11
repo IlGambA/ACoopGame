@@ -9,13 +9,28 @@
 /**
  * 
  */
+
+UENUM(BlueprintType)
+enum class EPuzzleType : uint8
+{
+	None        UMETA(DisplayName="None"),
+	RoomTemperatureIQ UMETA(DisplayName="RoomTemperatureIQ Puzzle"),
+	LaserRun UMETA(DisplayName="LaserRun Puzzle"),
+	SafePath  UMETA(DisplayName="SafePath Puzzle")
+};
+
 UCLASS()
+
 class COOPGAME_API AGameplayGameMode : public AGameModeBase
 {
 	GENERATED_BODY()
 public:
 	AGameplayGameMode();
 	TArray<int32> puzzleCodeSolution;
+
+	UPROPERTY(BlueprintReadWrite, Category="Puzzles")
+	EPuzzleType CurrentPuzzle = EPuzzleType::None;
+	
 protected:
 
 	virtual UClass* GetDefaultPawnClassForController_Implementation(AController* InController) override;
@@ -29,6 +44,7 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Character Spawns", meta = (DisplayName = "Agent Data Asset"))
 	class UCharacterDefinition* AgentCharacterDefinition;
+
 
 
 private:
