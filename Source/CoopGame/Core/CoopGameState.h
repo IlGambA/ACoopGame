@@ -27,7 +27,8 @@ public:
 	void SetSessionName(const FName& newSessionName);
 	const TArray<UCharacterDefinition*>& GetCharacters() const;
 	bool IsCharacterSelected(const UCharacterDefinition* characterToCheck) const;
-
+	UPROPERTY(Replicated)
+	TArray<int32> PuzzleSolution;
 	// Funzione modificata per includere il PlayerState
 	void UpdateCharacterSelection(const UCharacterDefinition* selected, const UCharacterDefinition* deselected, class APlayerState* Player);
 

@@ -10,12 +10,13 @@ KeycodePuzzle::KeycodePuzzle()
 KeycodePuzzle::~KeycodePuzzle()
 {
 }
-void KeycodePuzzle::CodeGeneration()
+TArray<int32> KeycodePuzzle::CodeGeneration()
 {
 	for (int i = 0; i < SolutionMaxNumbers; ++i)
 	{
 		PuzzleCodeSolution.Add(FMath::RandRange(0, 9));
 	}
+	return PuzzleCodeSolution;
 }
 
 void KeycodePuzzle::DebugShowCode()

@@ -6,6 +6,7 @@
 #include "GameFramework/PlayerState.h"
 #include "../Core/GameModes/GameplayGameMode.h"
 #include "../Core/Puzzle/KeycodePuzzle.h"
+#include "../Core/CoopGameState.h"
 
 
 void ACoopPlayerController::Say(const FString& Message)
@@ -74,6 +75,8 @@ void ACoopPlayerController::Server_SendCodeData_Implementation(const TArray<int3
 }
 void ACoopPlayerController::Client_ReceiveCodeData_Implementation(const TArray<int32>& array)
 {
+	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
+	UE_LOG(LogTemp, Warning, TEXT(" Array size Client: %d"), GameStateRef->PuzzleSolution.Num());
 	if (GEngine)
 	{
 		for (int i : array)
@@ -86,9 +89,11 @@ void ACoopPlayerController::Client_ReceiveCodeData_Implementation(const TArray<i
 }
 void ACoopPlayerController::Server_CheckSentCode_Implementation(const TArray<int32>& array)
 {
-	AGameplayGameMode* gameModeRef = Cast<AGameplayGameMode>(GetWorld()->GetAuthGameMode());
-	
-	bool result = gameModeRef->CodePuzzleRef->CheckSolution(array, gameModeRef->CodePuzzleRef->PuzzleCodeSolution); //getting puzzle code generated from gameMode (cambiare la location di checkSolution? metterlo direttamente nel gamemode?)
+	AGameplayGameMode* GameModeRef = Cast<AGameplayGameMode>(GetWorld()->GetAuthGameMode());
+	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
+	UE_LOG(LogTemp, Warning, TEXT(" Array size Server: %d"), GameStateRef->PuzzleSolution.Num());
+
+	bool result = GameModeRef->CodePuzzleRef->CheckSolution(array, GameStateRef->PuzzleSolution); //getting puzzle code generated from gameMode (cambiare la location di checkSolution? metterlo direttamente nel gamemode?)
 		if (result)
 		{
 			Multicast_ShowDebugMessage(TEXT("Door Unlocked")); //Placeholder for unlock door function

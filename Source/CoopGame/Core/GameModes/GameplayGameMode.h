@@ -11,7 +11,6 @@
  */
 
 class KeycodePuzzle;
-
 UCLASS()
 class COOPGAME_API AGameplayGameMode : public AGameModeBase
 {
@@ -21,7 +20,6 @@ public:
 	virtual ~AGameplayGameMode();
 
 	KeycodePuzzle* CodePuzzleRef;
-
 protected:
 
 	virtual UClass* GetDefaultPawnClassForController_Implementation(AController* InController) override;
