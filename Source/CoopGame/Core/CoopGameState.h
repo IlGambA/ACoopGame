@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameStateBase.h"
+#include "Puzzle/KeycodePuzzle.h"
 #include "CoopGameState.generated.h"
 
 class UCharacterDefinition;
@@ -15,18 +16,32 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCharacterSelectionReplicated, co
 /**
  *
  */
+
+UENUM(BlueprintType)
+enum class EPuzzleType : uint8
+{
+	None        UMETA(DisplayName="None"),
+	RoomTemperatureIQ UMETA(DisplayName="RoomTemperatureIQ Puzzle"),
+	LaserRun UMETA(DisplayName="LaserRun Puzzle"),
+	SafePath  UMETA(DisplayName="SafePath Puzzle")
+};
+
 UCLASS()
 class COOPGAME_API ACoopGameState : public AGameStateBase
 {
 	GENERATED_BODY()
 
 public:
+	ACoopGameState();
 	FOnSessionNameReplicated OnSessionNameReplicated;
 	FOnCharacterSelectionReplicated OnCharacterSelectionReplicated;
 	FORCEINLINE FName GetSessionName() const { return SessionName; };
 	void SetSessionName(const FName& newSessionName);
 	const TArray<UCharacterDefinition*>& GetCharacters() const;
 	bool IsCharacterSelected(const UCharacterDefinition* characterToCheck) const;
+
+	UPROPERTY(Replicated)
+	TArray<int32> PuzzleSolution; // Test solution for the KeycodePuzzle
 
 	// Funzione modificata per includere il PlayerState
 	void UpdateCharacterSelection(const UCharacterDefinition* selected, const UCharacterDefinition* deselected, class APlayerState* Player);
@@ -70,4 +85,5 @@ private:
 protected:
 	/** Returns properties that are replicated for the lifetime of the actor channel */
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void BeginPlay() override;
 };

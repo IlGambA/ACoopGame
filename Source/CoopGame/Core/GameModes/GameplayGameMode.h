@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "CoopGame/Core/Puzzle/KeycodePuzzle.h"
 #include "GameFramework/GameModeBase.h"
 #include "GameplayGameMode.generated.h"
 
@@ -13,15 +14,6 @@
 class KeycodePuzzle;
 
 
-UENUM(BlueprintType)
-enum class EPuzzleType : uint8
-{
-	None        UMETA(DisplayName="None"),
-	RoomTemperatureIQ UMETA(DisplayName="RoomTemperatureIQ Puzzle"),
-	LaserRun UMETA(DisplayName="LaserRun Puzzle"),
-	SafePath  UMETA(DisplayName="SafePath Puzzle")
-};
-
 UCLASS()
 
 class COOPGAME_API AGameplayGameMode : public AGameModeBase
@@ -29,8 +21,7 @@ class COOPGAME_API AGameplayGameMode : public AGameModeBase
 	GENERATED_BODY()
 public:
 	AGameplayGameMode();
-	virtual ~AGameplayGameMode();
-
+	virtual ~AGameplayGameMode() override;
 	KeycodePuzzle* CodePuzzleRef;
 
 protected:
@@ -48,5 +39,7 @@ protected:
 	class UCharacterDefinition* AgentCharacterDefinition;
 
 
+
 private:
+	
 };

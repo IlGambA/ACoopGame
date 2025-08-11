@@ -15,9 +15,24 @@ void UDigitDisplayWidget::NativeConstruct()
 
 void UDigitDisplayWidget::SetDigits(const TArray<int32>& Guess, const TArray<int32>& Secret)
 {
+	ACoopPlayerController* PcRef = Cast<ACoopPlayerController>(GetOwningPlayer());
+	// print pcref
+	if (PcRef)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Hacker PC: %s"), *PcRef->GetName());
+	}
+
+	UE_LOG(LogTemp, Warning, TEXT("Guess Num: %d, Secret Num: %d"),
+	Guess.Num(), Secret.Num());
+
 
 	// log guess and secret arrays
-	UE_LOG(LogTemp, Log, TEXT("Guess: %s"), *FString::JoinBy(Guess, TEXT(", "), [](int32 Num) { return FString::FromInt(Num); }));
+	FString arrayOutput = TEXT("Guess: ");
+	for (int32 i = 0; i < Guess.Num(); i++)
+	{
+		arrayOutput += FString::FromInt(Guess[i]);
+	}
+	GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, arrayOutput);
 	
 	if (Guess.Num() != 4 || Secret.Num() != 4)
 	{
@@ -58,27 +73,38 @@ void UDigitDisplayWidget::SetDigits(const TArray<int32>& Guess, const TArray<int
 }
 
 
-void UDigitDisplayWidget::SetDigitVisual(int32 Index, TCHAR DigitChar, const FLinearColor& BackgroundColor)
+void UDigitDisplayWidget::SetDigitVisual(int32 Index, int32 DigitChar, const FLinearColor& BackgroundColor)
 {
 	UEditableTextBox* TextBlock = nullptr;
-	UBorder* Border = nullptr;
 
 	switch (Index)
 	{
-	case 0: TextBlock = Digit1; break;
-	case 1: TextBlock = Digit2; break;
-	case 2: TextBlock = Digit3; break;
-	case 3: TextBlock = Digit4; break;
+	case 0:
+		{
+			TextBlock = Digit1;
+			break;
+		}
+	case 1:
+		{
+			TextBlock = Digit2;
+			break;
+		}
+	case 2:
+		{
+			TextBlock = Digit3;
+			break;
+		}
+	case 3:
+		{
+			TextBlock = Digit4;
+			break;
+		}
 	default: return;
 	}
 
 	if (TextBlock)
 	{
-		TextBlock->SetText(FText::FromString(FString::Chr(DigitChar)));
+		TextBlock->SetText(FText::FromString(FString::FromInt(DigitChar)));
 	}
-
-	if (Border)
-	{
-		Border->SetBrushColor(BackgroundColor);
-	}
+	
 }

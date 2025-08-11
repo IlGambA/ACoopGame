@@ -13,7 +13,7 @@ public:
 	KeycodePuzzle();
 	~KeycodePuzzle();
 
-	void CodeGeneration();
+	TArray<int32> CodeGeneration();
 	void DebugShowCode();
 	bool CheckSolution(const TArray<int32>& , const TArray<int32>& array);
 	TArray<int32> PuzzleCodeSolution;

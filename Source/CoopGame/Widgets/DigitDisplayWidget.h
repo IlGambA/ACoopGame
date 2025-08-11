@@ -49,5 +49,5 @@ protected:
 	// UBorder* DigitBorder4;
 
 private:
-	void SetDigitVisual(int32 Index, TCHAR DigitChar, const FLinearColor& BackgroundColor);
+	void SetDigitVisual(int32 Index, int32 DigitChar, const FLinearColor& BackgroundColor);
 };
