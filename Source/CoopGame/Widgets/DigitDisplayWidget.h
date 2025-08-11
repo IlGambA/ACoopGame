@@ -4,7 +4,8 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
-#include "Components/TextBlock.h"
+#include "Components/EditableTextBox.h"
+#include "CoopGame/Core/CoopPlayerController.h"
 #include "DigitDisplayWidget.generated.h"
 
 /**
@@ -18,22 +19,22 @@ class COOPGAME_API UDigitDisplayWidget : public UUserWidget
 
 public:
 	UFUNCTION(BlueprintCallable)
-	void SetDigits(const FString& Guess, const TArray<int32>& Secret);
+	void SetDigits(const TArray<int32>& Guess, const TArray<int32>& Secret);
 
 protected:
 	virtual void NativeConstruct() override;
 	
 	UPROPERTY(meta = (BindWidget))
-	UTextBlock* DigitText1;
+	UEditableTextBox* Digit1;
 
 	UPROPERTY(meta = (BindWidget))
-	UTextBlock* DigitText2;
+	UEditableTextBox* Digit2;
 
 	UPROPERTY(meta = (BindWidget))
-	UTextBlock* DigitText3;
+	UEditableTextBox* Digit3;
 
 	UPROPERTY(meta = (BindWidget))
-	UTextBlock* DigitText4;
+	UEditableTextBox* Digit4;
 	
 	// UPROPERTY(meta = (BindWidget))
 	// UBorder* DigitBorder1;

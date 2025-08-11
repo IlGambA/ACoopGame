@@ -10,6 +10,9 @@
  * 
  */
 
+class KeycodePuzzle;
+
+
 UENUM(BlueprintType)
 enum class EPuzzleType : uint8
 {
@@ -26,11 +29,10 @@ class COOPGAME_API AGameplayGameMode : public AGameModeBase
 	GENERATED_BODY()
 public:
 	AGameplayGameMode();
-	TArray<int32> puzzleCodeSolution;
+	virtual ~AGameplayGameMode();
 
-	UPROPERTY(BlueprintReadWrite, Category="Puzzles")
-	EPuzzleType CurrentPuzzle = EPuzzleType::None;
-	
+	KeycodePuzzle* CodePuzzleRef;
+
 protected:
 
 	virtual UClass* GetDefaultPawnClassForController_Implementation(AController* InController) override;
@@ -46,9 +48,5 @@ protected:
 	class UCharacterDefinition* AgentCharacterDefinition;
 
 
-
 private:
-	int32 solutionMaxNumbers;
-	void codeGeneration();
-	void debugShowCode();
 };

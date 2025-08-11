@@ -2,18 +2,24 @@
 
 
 #include "../Widgets/DigitDisplayWidget.h"
-
 #include "Components/Border.h"
-#include "Components/TextBlock.h"
 
 void UDigitDisplayWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
+	if (ACoopPlayerController* PC = Cast<ACoopPlayerController>(GetOwningPlayer()))
+	{
+		PC->SetActiveDigitDisplay(this);
+	}
 }
 
-void UDigitDisplayWidget::SetDigits(const FString& Guess, const TArray<int32>& Secret)
+void UDigitDisplayWidget::SetDigits(const TArray<int32>& Guess, const TArray<int32>& Secret)
 {
-	if (Guess.Len() != 4 || Secret.Num() != 4)
+
+	// log guess and secret arrays
+	UE_LOG(LogTemp, Log, TEXT("Guess: %s"), *FString::JoinBy(Guess, TEXT(", "), [](int32 Num) { return FString::FromInt(Num); }));
+	
+	if (Guess.Num() != 4 || Secret.Num() != 4)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Guess or Secret is not 4 characters long."));
 		return;
@@ -54,15 +60,15 @@ void UDigitDisplayWidget::SetDigits(const FString& Guess, const TArray<int32>& S
 
 void UDigitDisplayWidget::SetDigitVisual(int32 Index, TCHAR DigitChar, const FLinearColor& BackgroundColor)
 {
-	UTextBlock* TextBlock = nullptr;
+	UEditableTextBox* TextBlock = nullptr;
 	UBorder* Border = nullptr;
 
 	switch (Index)
 	{
-	case 0: TextBlock = DigitText1; break;
-	case 1: TextBlock = DigitText2; break;
-	case 2: TextBlock = DigitText3; break;
-	case 3: TextBlock = DigitText4; break;
+	case 0: TextBlock = Digit1; break;
+	case 1: TextBlock = Digit2; break;
+	case 2: TextBlock = Digit3; break;
+	case 3: TextBlock = Digit4; break;
 	default: return;
 	}
 

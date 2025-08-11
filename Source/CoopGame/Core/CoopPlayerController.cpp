@@ -2,11 +2,11 @@
 
 
 #include "CoopPlayerController.h"
-
-#include "CoopGame/Widgets/DigitDisplayWidget.h"
 #include "Engine/Engine.h"
 #include "GameFramework/PlayerState.h"
-#include "GameModes/GameplayGameMode.h"
+#include "../Core/GameModes/GameplayGameMode.h"
+#include "CoopGame/Widgets/DigitDisplayWidget.h"
+#include "../Core/Puzzle/KeycodePuzzle.h"
 
 
 void ACoopPlayerController::Say(const FString& Message)
@@ -57,7 +57,7 @@ void ACoopPlayerController::Client_ReceiveMessage_Implementation(const FString& 
 	}
 }
 
-void ACoopPlayerController::Server_SendArrayData_Implementation(const TArray<int32>& array)
+void ACoopPlayerController::Server_SendCodeData_Implementation(const TArray<int32>& array)
 {
 	UWorld* world = GetWorld();
 	if (!world) return;
@@ -68,38 +68,54 @@ void ACoopPlayerController::Server_SendArrayData_Implementation(const TArray<int
 
 		if (otherPC && otherPC != this)
 		{
-			otherPC->Client_ReceiveArrayData(array);
+			otherPC->Client_ReceiveCodeData(array);
 		}
 	}
+	Server_CheckSentCode(array);
 }
-void ACoopPlayerController::Client_ReceiveArrayData_Implementation(const TArray<int32>& array)
+void ACoopPlayerController::Client_ReceiveCodeData_Implementation(const TArray<int32>& array)
 {
-	AGameplayGameMode* GM = GetWorld() ? GetWorld()->GetAuthGameMode<AGameplayGameMode>() : nullptr;
-	if (!GM) return;
+	AGameplayGameMode* gameModeRef = Cast<AGameplayGameMode>(GetWorld()->GetAuthGameMode());
+	TArray<int32> test = {1,2,3,4};
 	
-	if (GM->CurrentPuzzle == EPuzzleType::RoomTemperatureIQ && DigitDisplayWidgetRef)
+	if (GEngine)
 	{
-		if (array.Num() == 4)
+		
+		if (!DigitDisplayWidgetRef && !IsValid(DigitDisplayWidgetRef))
 		{
-			FString Guess;
-			for (int32 Num : array)
-			{
-				Guess.AppendInt(Num);
-			}
-	
-			DigitDisplayWidgetRef->SetDigits(Guess, GM->puzzleCodeSolution); 
+			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("DigitDisplayWidgetRef not Instantiated"));
+		}
+		else
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("DigitDisplayWidgetRef valid"));
+			DigitDisplayWidgetRef->SetDigits(array, test);
+		}
+		
+		for (int i : array)
+		{
+			const FString arrayOutput = FString::Printf(TEXT("Input player 1: %d"), i);
+			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, arrayOutput);
 		}
 	}
-	else
-	{
-		if (GEngine)
+	
+}
+void ACoopPlayerController::Server_CheckSentCode_Implementation(const TArray<int32>& array)
+{
+	AGameplayGameMode* gameModeRef = Cast<AGameplayGameMode>(GetWorld()->GetAuthGameMode());
+	
+	bool result = gameModeRef->CodePuzzleRef->CheckSolution(array, gameModeRef->CodePuzzleRef->PuzzleCodeSolution); //getting puzzle code generated from gameMode (cambiare la location di checkSolution? metterlo direttamente nel gamemode?)
+		if (result)
 		{
-			for (int i : array)
-			{
-				const FString arrayOutput = FString::Printf(TEXT("Input player 1: %d"), i);
-				GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, arrayOutput);
-			}
+			Multicast_ShowDebugMessage(TEXT("Door Unlocked")); //Placeholder for unlock door function
 		}
+	
+}
+
+void ACoopPlayerController::Multicast_ShowDebugMessage_Implementation(const FString& Message)
+{
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, Message);
 	}
 }
 
@@ -107,4 +123,3 @@ void ACoopPlayerController::SetActiveDigitDisplay(UDigitDisplayWidget* Widget)
 {
 	DigitDisplayWidgetRef = Widget;
 }
-
