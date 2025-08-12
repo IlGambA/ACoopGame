@@ -21,14 +21,14 @@ TArray<int32> KeycodePuzzle::CodeGeneration()
 
 void KeycodePuzzle::DebugShowCode()
 {
+	FString message = "puzzle code solution: ";
 	if (GEngine)
 	{
 		for (int i = 0; i < PuzzleCodeSolution.Num(); ++i)
 		{
-			const FString message = FString::Printf(TEXT("Digit number %d is: %d"), i, PuzzleCodeSolution[i]);
-			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, message);
+			message += FString::Printf(TEXT("%d"), PuzzleCodeSolution[i]);
 		}
-
+		GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, message);
 	}
 }
 bool KeycodePuzzle::CheckSolution(const TArray<int32>& input , const TArray<int32>& solution)

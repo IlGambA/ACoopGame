@@ -51,7 +51,7 @@ public:
 	void SetActiveDigitDisplay(UDigitDisplayWidget* Widget);
 
 	//Debug for code checking
-	UFUNCTION(Client, Reliable)
+	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_ShowDebugMessage(const FString& Message);
 
 

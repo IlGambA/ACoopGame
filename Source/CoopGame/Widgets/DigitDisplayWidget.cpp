@@ -10,11 +10,28 @@ void UDigitDisplayWidget::NativeConstruct()
 	if (ACoopPlayerController* PC = Cast<ACoopPlayerController>(GetOwningPlayer()))
 	{
 		PC->SetActiveDigitDisplay(this);
+		LastGuess = "";
+		PreviousGuess = "";
 	}
 }
 
 void UDigitDisplayWidget::SetDigits(const TArray<int32>& Guess, const TArray<int32>& Secret)
 {
+
+	FString CurrentGuess;
+	for (int32 Digit : Guess)
+	{
+		CurrentGuess += FString::FromInt(Digit);
+	}
+
+	PreviousGuess = LastGuess;
+	LastGuess = CurrentGuess;
+
+	if (HistoryText)
+	{
+		HistoryText->SetText(FText::FromString(PreviousGuess + TEXT("\n") + LastGuess));
+	}
+	
 	ACoopPlayerController* PcRef = Cast<ACoopPlayerController>(GetOwningPlayer());
 	// print pcref
 	if (PcRef)
@@ -60,7 +77,7 @@ void UDigitDisplayWidget::SetDigits(const TArray<int32>& Guess, const TArray<int
 		{
 			if (i != j && BackgroundColors[j] != FLinearColor::Green && Guess[i] == Secret[j])
 			{
-				BackgroundColors[i] = FLinearColor(1.0f, 0.5f, 0.0f, 1.0f);
+				BackgroundColors[i] = FLinearColor(1.0f, 0.5f, 0.0f, 0.8f);
 				break;
 			}
 		}
@@ -75,36 +92,26 @@ void UDigitDisplayWidget::SetDigits(const TArray<int32>& Guess, const TArray<int
 
 void UDigitDisplayWidget::SetDigitVisual(int32 Index, int32 DigitChar, const FLinearColor& BackgroundColor)
 {
-	UEditableTextBox* TextBlock = nullptr;
+	UTextBlock* TextBlock = nullptr;
+	UBorder* Border = nullptr;
 
 	switch (Index)
 	{
-	case 0:
-		{
-			TextBlock = Digit1;
-			break;
-		}
-	case 1:
-		{
-			TextBlock = Digit2;
-			break;
-		}
-	case 2:
-		{
-			TextBlock = Digit3;
-			break;
-		}
-	case 3:
-		{
-			TextBlock = Digit4;
-			break;
-		}
+	case 0: TextBlock = Digit1; Border = DigitBorder1; break;
+	case 1: TextBlock = Digit2; Border = DigitBorder2; break;
+	case 2: TextBlock = Digit3; Border = DigitBorder3; break;
+	case 3: TextBlock = Digit4; Border = DigitBorder4; break;
 	default: return;
 	}
 
 	if (TextBlock)
 	{
-		TextBlock->SetText(FText::FromString(FString::FromInt(DigitChar)));
+		TextBlock->SetText(FText::AsNumber(DigitChar));
 	}
-	
+
+	if (Border)
+	{
+		Border->Background.TintColor = BackgroundColor;
+	}
 }
+

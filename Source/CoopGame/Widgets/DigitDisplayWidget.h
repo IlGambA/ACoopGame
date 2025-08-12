@@ -4,7 +4,8 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
-#include "Components/EditableTextBox.h"
+#include "Components/Border.h"
+#include "Components/TextBlock.h"
 #include "CoopGame/Core/CoopPlayerController.h"
 #include "DigitDisplayWidget.generated.h"
 
@@ -20,33 +21,38 @@ class COOPGAME_API UDigitDisplayWidget : public UUserWidget
 public:
 	UFUNCTION(BlueprintCallable)
 	void SetDigits(const TArray<int32>& Guess, const TArray<int32>& Secret);
-
 protected:
 	virtual void NativeConstruct() override;
 	
 	UPROPERTY(meta = (BindWidget))
-	UEditableTextBox* Digit1;
+	UTextBlock* Digit1;
 
 	UPROPERTY(meta = (BindWidget))
-	UEditableTextBox* Digit2;
+	UTextBlock* Digit2;
 
 	UPROPERTY(meta = (BindWidget))
-	UEditableTextBox* Digit3;
+	UTextBlock* Digit3;
 
 	UPROPERTY(meta = (BindWidget))
-	UEditableTextBox* Digit4;
+	UTextBlock* Digit4;
 	
-	// UPROPERTY(meta = (BindWidget))
-	// UBorder* DigitBorder1;
-	//
-	// UPROPERTY(meta = (BindWidget))
-	// UBorder* DigitBorder2;
-	//
-	// UPROPERTY(meta = (BindWidget))
-	// UBorder* DigitBorder3;
-	//
-	// UPROPERTY(meta = (BindWidget))
-	// UBorder* DigitBorder4;
+	UPROPERTY(meta = (BindWidget))
+	UBorder* DigitBorder1;
+	
+	UPROPERTY(meta = (BindWidget))
+	UBorder* DigitBorder2;
+	
+	UPROPERTY(meta = (BindWidget))
+	UBorder* DigitBorder3;
+	
+	UPROPERTY(meta = (BindWidget))
+	UBorder* DigitBorder4;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* HistoryText;
+
+	FString LastGuess;
+	FString PreviousGuess;
 
 private:
 	void SetDigitVisual(int32 Index, int32 DigitChar, const FLinearColor& BackgroundColor);
