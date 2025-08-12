@@ -11,17 +11,15 @@
  */
 
 class KeycodePuzzle;
-
 UCLASS()
+
 class COOPGAME_API AGameplayGameMode : public AGameModeBase
 {
 	GENERATED_BODY()
 public:
 	AGameplayGameMode();
-	virtual ~AGameplayGameMode();
-
+	virtual ~AGameplayGameMode() override;
 	KeycodePuzzle* CodePuzzleRef;
-
 protected:
 
 	virtual UClass* GetDefaultPawnClassForController_Implementation(AController* InController) override;

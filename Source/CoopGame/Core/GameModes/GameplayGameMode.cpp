@@ -18,9 +18,10 @@ AGameplayGameMode::AGameplayGameMode()
 void AGameplayGameMode::BeginPlay()
 {
 	Super::BeginPlay();
-	if (CodePuzzleRef)
+	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
+	if (CodePuzzleRef && GameStateRef)
 	{
-		CodePuzzleRef->CodeGeneration();
+		GameStateRef->PuzzleSolution =  CodePuzzleRef->CodeGeneration();
 		CodePuzzleRef->DebugShowCode();
 	}
 	
@@ -31,7 +32,7 @@ UClass* AGameplayGameMode::GetDefaultPawnClassForController_Implementation(ACont
 {
 	if (ACoopPlayerState* PlayerState = InController->GetPlayerState<ACoopPlayerState>())
 	{
-		// Prova a ripristinare la selezione del personaggio se non è presente
+		// Prova a ripristinare la selezione del personaggio se non ï¿½ presente
 		if (!PlayerState->GetCurrentSelectedCharacter())
 		{
 			if (ACoopGameState* CoopGS = GetGameState<ACoopGameState>())
@@ -67,7 +68,7 @@ AActor* AGameplayGameMode::FindPlayerStart_Implementation(AController* Player, c
 		return Super::FindPlayerStart_Implementation(Player, IncomingName);
 	}
 
-	// Prova a ripristinare la selezione del personaggio se non è presente
+	// Prova a ripristinare la selezione del personaggio se non ï¿½ presente
 	if (!CoopPS->GetCurrentSelectedCharacter())
 	{
 		if (ACoopGameState* CoopGS = GetGameState<ACoopGameState>())
