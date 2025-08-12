@@ -26,40 +26,19 @@ void UDigitDisplayWidget::SetDigits(const TArray<int32>& Guess, const TArray<int
 
 	PreviousGuess = LastGuess;
 	LastGuess = CurrentGuess;
-
-	if (HistoryText)
-	{
-		HistoryText->SetText(FText::FromString(PreviousGuess + TEXT("\n") + LastGuess));
-	}
-	
-	ACoopPlayerController* PcRef = Cast<ACoopPlayerController>(GetOwningPlayer());
-	// print pcref
-	if (PcRef)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Hacker PC: %s"), *PcRef->GetName());
-	}
-
-	UE_LOG(LogTemp, Warning, TEXT("Guess Num: %d, Secret Num: %d"),
-	Guess.Num(), Secret.Num());
-
-
-	// log guess and secret arrays
-	FString arrayOutput = TEXT("Guess: ");
-	for (int32 i = 0; i < Guess.Num(); i++)
-	{
-		arrayOutput += FString::FromInt(Guess[i]);
-	}
-	GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, arrayOutput);
+	HistoryText->SetText(FText::FromString(PreviousGuess + TEXT("\n") + LastGuess));
 	
 	if (Guess.Num() != 4 || Secret.Num() != 4)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Guess or Secret is not 4 characters long."));
 		return;
 	}
-
+	
+	// Initialize background colors to red
 	TArray<FLinearColor> BackgroundColors;
 	BackgroundColors.Init(FLinearColor::Red, 4);
-	
+
+	// Set green background for correct digits
 	for (int32 i = 0; i < 4; i++)
 	{
 		if (Guess[i] == Secret[i])
@@ -70,9 +49,8 @@ void UDigitDisplayWidget::SetDigits(const TArray<int32>& Guess, const TArray<int
 	
 	for (int32 i = 0; i < 4; i++)
 	{
-		if (BackgroundColors[i] == FLinearColor::Green)
-			continue; 
-
+		if (BackgroundColors[i] == FLinearColor::Green) continue;
+		// Check for correct digits in the wrong position
 		for (int32 j = 0; j < 4; j++)
 		{
 			if (i != j && BackgroundColors[j] != FLinearColor::Green && Guess[i] == Secret[j])
