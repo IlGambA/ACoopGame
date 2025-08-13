@@ -19,7 +19,7 @@ void AAgentPlayerController::Server_CheckSentCode_Implementation(const TArray<in
 	
 }
 
-void AAgentPlayerController::Server_SendCodeData_Implementation(const TArray<int32>& array)
+void AAgentPlayerController::SendKeypadCode_Implementation(const TArray<int32>& array)
 {
 	UWorld* world = GetWorld();
 	if (!world) return;
