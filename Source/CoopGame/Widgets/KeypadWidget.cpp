@@ -4,7 +4,7 @@
 #include "KeypadWidget.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
-#include "../Core/CoopPlayerController.h"
+#include "../Core/PlayerControllers/CoopPlayerController.h"
 
 bool UKeypadWidget::Initialize()
 {

@@ -4,10 +4,10 @@
 #include "CoopPlayerController.h"
 #include "Engine/Engine.h"
 #include "GameFramework/PlayerState.h"
-#include "../Core/GameModes/GameplayGameMode.h"
+#include "../GameModes/GameplayGameMode.h"
 #include "CoopGame/Widgets/DigitDisplayWidget.h"
-#include "../Core/Puzzle/KeycodePuzzle.h"
-#include "../Core/CoopGameState.h"
+#include "../Puzzle/KeycodePuzzle.h"
+#include "../CoopGameState.h"
 
 
 void ACoopPlayerController::Say(const FString& Message)

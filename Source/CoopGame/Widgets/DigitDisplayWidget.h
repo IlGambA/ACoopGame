@@ -6,7 +6,7 @@
 #include "Blueprint/UserWidget.h"
 #include "Components/Border.h"
 #include "Components/TextBlock.h"
-#include "CoopGame/Core/CoopPlayerController.h"
+#include "CoopGame/Core/PlayerControllers/CoopPlayerController.h"
 #include "DigitDisplayWidget.generated.h"
 
 /**
