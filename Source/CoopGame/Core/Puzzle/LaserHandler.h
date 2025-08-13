@@ -6,6 +6,8 @@
 #include "GameFramework/Actor.h"
 #include "LaserHandler.generated.h"
 
+
+class UBoxComponent;
 UCLASS()
 class COOPGAME_API ALaserHandler : public AActor
 {
@@ -22,5 +24,19 @@ protected:
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
+private:
+	UPROPERTY(EditAnywhere)
+	UBoxComponent* Collider;
 
+	UPROPERTY(EditAnywhere)
+	bool bIsReal;
+
+	UFUNCTION()
+	void OnBeginOverlap(
+		UPrimitiveComponent* OverlappedComp,
+		AActor* OtherActor,
+		UPrimitiveComponent* OtherComp,
+		int32 OtherBodyIndex,
+		bool bFromSweep,
+		const FHitResult& SweepResult);
 };
