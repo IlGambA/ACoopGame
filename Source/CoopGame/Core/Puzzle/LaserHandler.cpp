@@ -3,11 +3,14 @@
 
 #include "LaserHandler.h"
 #include "Components/BoxComponent.h"
+#include "RespawnPoint.h"
+#include "Kismet/GameplayStatics.h"
+
 // Sets default values
 ALaserHandler::ALaserHandler()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;
 	Collider = CreateDefaultSubobject<UBoxComponent>(TEXT("Collider"));
 	RootComponent = Collider;
 }
@@ -16,15 +19,12 @@ ALaserHandler::ALaserHandler()
 void ALaserHandler::BeginPlay()
 {
 	Super::BeginPlay();
+	RespawnPointRef = Cast<ARespawnPoint>(UGameplayStatics::GetActorOfClass(this, ARespawnPoint::StaticClass()));
 	Collider->OnComponentBeginOverlap.AddDynamic(this, &ALaserHandler::OnBeginOverlap);
+	
 }
 
 // Called every frame
-void ALaserHandler::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-
-}
 void ALaserHandler::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 	AActor* OtherActor,
 	UPrimitiveComponent* OtherComp,
@@ -32,10 +32,10 @@ void ALaserHandler::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 	bool bFromSweep,
 	const FHitResult& SweepResult)
 {
-	if (GEngine && bIsReal)
+	if (GEngine && bIsReal && OtherActor && RespawnPointRef)
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, "Hit");
-
+		OtherActor->SetActorLocation(RespawnPointRef->RespawnPosition, false);
 	}
 }
 

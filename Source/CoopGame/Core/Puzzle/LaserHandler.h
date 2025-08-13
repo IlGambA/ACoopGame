@@ -8,6 +8,7 @@
 
 
 class UBoxComponent;
+class ARespawnPoint;
 UCLASS()
 class COOPGAME_API ALaserHandler : public AActor
 {
@@ -27,6 +28,9 @@ public:
 private:
 	UPROPERTY(EditAnywhere)
 	UBoxComponent* Collider;
+
+	UPROPERTY()
+	ARespawnPoint* RespawnPointRef;
 
 	UPROPERTY(EditAnywhere)
 	bool bIsReal;
