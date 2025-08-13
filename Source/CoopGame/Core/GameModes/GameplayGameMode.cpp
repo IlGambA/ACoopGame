@@ -7,6 +7,8 @@
 #include "CoopGame/Core/CoopGameState.h"
 #include "CoopGame/Characters/CharacterDefinition.h"
 #include "../Puzzle/KeycodePuzzle.h"
+#include "CoopGame/Core/CoopPlayerController.h"
+#include "Kismet/GameplayStatics.h"
 
 
 AGameplayGameMode::AGameplayGameMode()
@@ -30,6 +32,7 @@ void AGameplayGameMode::BeginPlay()
 
 UClass* AGameplayGameMode::GetDefaultPawnClassForController_Implementation(AController* InController)
 {
+	UE_LOG( LogGameMode, Log, TEXT("GetDefaultPawnClassForController: Called for controller %s."), *InController->GetName());
 	if (ACoopPlayerState* PlayerState = InController->GetPlayerState<ACoopPlayerState>())
 	{
 		// Prova a ripristinare la selezione del personaggio se non � presente
@@ -61,6 +64,7 @@ UClass* AGameplayGameMode::GetDefaultPawnClassForController_Implementation(ACont
 
 AActor* AGameplayGameMode::FindPlayerStart_Implementation(AController* Player, const FString& IncomingName)
 {
+	UE_LOG( LogGameMode, Log, TEXT("FindPlayerStart: Called for player %s with incoming name '%s'."), *Player->GetName(), *IncomingName);
 	ACoopPlayerState* CoopPS = Player ? Player->GetPlayerState<ACoopPlayerState>() : nullptr;
 	if (!CoopPS)
 	{
@@ -116,6 +120,37 @@ AActor* AGameplayGameMode::FindPlayerStart_Implementation(AController* Player, c
 	UE_LOG(LogGameMode, Error, TEXT("FindPlayerStart: Could not find a PlayerStart with tag '%s' in the level! Check your map setup."), *TargetTag.ToString());
 	return Super::FindPlayerStart_Implementation(Player, IncomingName);
 }
+
+APlayerController* AGameplayGameMode::SpawnPlayerControllerCommon(ENetRole InRemoteRole, FVector const& SpawnLocation,FRotator const& SpawnRotation, TSubclassOf<APlayerController> InPlayerControllerClass)
+{
+	UE_LOG( LogGameMode, Log, TEXT("SpawnPlayerController: Spawning player controller COMMON %s: "),  *Cast<ACoopPlayerState>(UGameplayStatics::GetPlayerState(GetWorld(), 0))->GetCurrentSelectedCharacter()->CharacterName.ToString());
+	
+	return Super::SpawnPlayerControllerCommon(InRemoteRole, SpawnLocation, SpawnRotation, InPlayerControllerClass);
+}
+
+APlayerController* AGameplayGameMode::Login(UPlayer* NewPlayer, ENetRole InRemoteRole,const FString& Portal, const FString& Options,const FUniqueNetIdRepl& UniqueId, FString& ErrorMessage)
+{
+	UE_LOG( LogGameMode, Log, TEXT("LOGIN : Spawning player controller with options '%s'."), *Options);
+	UClass* ControllerToSpawn = PlayerControllerClass;
+
+	FString CharacterName;
+	FParse::Value(*Options, TEXT("Character="), CharacterName);
+
+	if (CharacterName.Equals(TEXT("Hacker"), ESearchCase::IgnoreCase))
+	{
+		//ControllerToSpawn = ACoopBrainPlayerController::StaticClass();
+	}
+	else if (CharacterName.Equals(TEXT("Agent"), ESearchCase::IgnoreCase))
+	{
+		//ControllerToSpawn = ACoopMusclePlayerController::StaticClass();
+	}
+
+	PlayerControllerClass = ACoopPlayerController::StaticClass();
+
+	return Super::Login(NewPlayer, InRemoteRole, Portal, Options, UniqueId, ErrorMessage);
+}
+
+
 AGameplayGameMode::~AGameplayGameMode()
 {
 	delete CodePuzzleRef;
