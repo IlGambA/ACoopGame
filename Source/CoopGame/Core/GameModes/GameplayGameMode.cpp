@@ -128,29 +128,6 @@ APlayerController* AGameplayGameMode::SpawnPlayerControllerCommon(ENetRole InRem
 	return Super::SpawnPlayerControllerCommon(InRemoteRole, SpawnLocation, SpawnRotation, InPlayerControllerClass);
 }
 
-APlayerController* AGameplayGameMode::Login(UPlayer* NewPlayer, ENetRole InRemoteRole,const FString& Portal, const FString& Options,const FUniqueNetIdRepl& UniqueId, FString& ErrorMessage)
-{
-	UE_LOG( LogGameMode, Log, TEXT("LOGIN : Spawning player controller with options '%s'."), *Options);
-	UClass* ControllerToSpawn = PlayerControllerClass;
-
-	FString CharacterName;
-	FParse::Value(*Options, TEXT("Character="), CharacterName);
-
-	if (CharacterName.Equals(TEXT("Hacker"), ESearchCase::IgnoreCase))
-	{
-		//ControllerToSpawn = ACoopBrainPlayerController::StaticClass();
-	}
-	else if (CharacterName.Equals(TEXT("Agent"), ESearchCase::IgnoreCase))
-	{
-		//ControllerToSpawn = ACoopMusclePlayerController::StaticClass();
-	}
-
-	PlayerControllerClass = ACoopPlayerController::StaticClass();
-
-	return Super::Login(NewPlayer, InRemoteRole, Portal, Options, UniqueId, ErrorMessage);
-}
-
-
 AGameplayGameMode::~AGameplayGameMode()
 {
 	delete CodePuzzleRef;
