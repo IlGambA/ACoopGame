@@ -15,6 +15,16 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCharacterSelectionReplicated, co
 /**
  *
  */
+
+UENUM(BlueprintType)
+enum class EPuzzleType : uint8
+{
+	None        UMETA(DisplayName="None"),
+	RoomTemperatureIQ UMETA(DisplayName="RoomTemperatureIQ Puzzle"),
+	LaserRun UMETA(DisplayName="LaserRun Puzzle"),
+	SafePath  UMETA(DisplayName="SafePath Puzzle")
+};
+
 UCLASS()
 class COOPGAME_API ACoopGameState : public AGameStateBase
 {
@@ -27,7 +37,8 @@ public:
 	void SetSessionName(const FName& newSessionName);
 	const TArray<UCharacterDefinition*>& GetCharacters() const;
 	bool IsCharacterSelected(const UCharacterDefinition* characterToCheck) const;
-
+	UPROPERTY(Replicated)
+	TArray<int32> PuzzleSolution;
 	// Funzione modificata per includere il PlayerState
 	void UpdateCharacterSelection(const UCharacterDefinition* selected, const UCharacterDefinition* deselected, class APlayerState* Player);
 

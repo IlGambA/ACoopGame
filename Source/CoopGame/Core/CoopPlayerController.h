@@ -6,6 +6,8 @@
 #include "GameFramework/PlayerController.h"
 #include "CoopPlayerController.generated.h"
 
+class UDigitDisplayWidget;
+
 /**
  * 
  */
@@ -19,8 +21,12 @@ public:
 	void Say(const FString& Message);
 
 protected:
-	virtual void OnRep_PlayerState() override;
+
+	UPROPERTY()
+	UDigitDisplayWidget* DigitDisplayWidgetRef;
 	
+	virtual void OnRep_PlayerState() override;
+
 	UFUNCTION(BlueprintImplementableEvent, meta = (DisplayName = "OnRep_PlayerState"))
 	void BP_OnRep_PlayerState();
 
@@ -31,6 +37,7 @@ protected:
 	/** [SERVER] -> [CLIENT] Riceve il messaggio dal server e lo mostra a schermo */
 	UFUNCTION(Client, Reliable)
 	void Client_ReceiveMessage(const FString& Message, const FString& SenderName);
+	
 
 public:
 	UFUNCTION(Server, Reliable)
@@ -39,6 +46,9 @@ public:
 	void Client_ReceiveCodeData(const TArray<int32>& array);
 	UFUNCTION(Server, Reliable)
 	void Server_CheckSentCode(const TArray<int32>& array);
+	
+	UFUNCTION()
+	void SetActiveDigitDisplay(UDigitDisplayWidget* Widget);
 
 	//Debug for code checking
 	UFUNCTION(NetMulticast, Reliable)

@@ -25,14 +25,14 @@ void ACoopGameState::UpdateCharacterSelection(const UCharacterDefinition* select
 {
 	if (!HasAuthority()) return;
 
-	// Se c'è una deselezione, rimuovila
+	// Se c'ï¿½ una deselezione, rimuovila
 	if (deselected != nullptr)
 	{
 		PlayerCharacterSelections.Remove(Player);
 		SelectedCharacters.Remove(deselected);
 	}
 
-	// Se c'è una selezione, aggiungila
+	// Se c'ï¿½ una selezione, aggiungila
 	if (selected != nullptr)
 	{
 		// Prima rimuovi eventuali selezioni precedenti del giocatore
@@ -68,12 +68,12 @@ void ACoopGameState::RestorePlayerCharacterSelection(APlayerState* Player)
 
 	if (SelectedCharacter)
 	{
-		// Ripristina la selezione nel PlayerState se non è già impostata
+		// Ripristina la selezione nel PlayerState se non ï¿½ giï¿½ impostata
 		if (ACoopPlayerState* CoopPS = Cast<ACoopPlayerState>(Player))
 		{
 			if (!CoopPS->GetCurrentSelectedCharacter())
 			{
-				// Usa una funzione diretta invece di RPC per evitare problemi di autorità
+				// Usa una funzione diretta invece di RPC per evitare problemi di autoritï¿½
 				CoopPS->SetCurrentSelectedCharacter(SelectedCharacter);
 				UE_LOG(LogTemp, Warning, TEXT("RestorePlayerCharacterSelection: Restored character '%s' for player %s"),
 					*SelectedCharacter->CharacterName.ToString(), *Player->GetPlayerName());
@@ -96,4 +96,5 @@ void ACoopGameState::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>&
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME_CONDITION_NOTIFY(ACoopGameState, SessionName, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME(ACoopGameState, PuzzleSolution); 
 }
