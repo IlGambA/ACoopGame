@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "CoopPlayerController.h"
+#include "CoopGame/Widgets/DigitDisplayWidget.h"
 #include "HackerPlayerController.generated.h"
 
 /**
@@ -14,4 +15,14 @@ class COOPGAME_API AHackerPlayerController : public ACoopPlayerController
 {
 	GENERATED_BODY()
 	
+public:
+	UFUNCTION(Client, Reliable)
+	void ReceiveKeypadCode(const TArray<int32>& array);
+	
+	UFUNCTION()
+	void SetActiveDigitDisplay(UDigitDisplayWidget* Widget);
+
+protected:
+	UPROPERTY()
+	UDigitDisplayWidget* DigitDisplayWidgetRef;
 };

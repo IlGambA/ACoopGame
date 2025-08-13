@@ -4,13 +4,12 @@
 #include "KeypadWidget.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
-#include "../Core/PlayerControllers/CoopPlayerController.h"
 
 bool UKeypadWidget::Initialize()
 {
 	Super::Initialize();
 
-	PcRef = Cast<ACoopPlayerController>(GetOwningPlayer());
+	PcRef = Cast<AAgentPlayerController>(GetOwningPlayer());
 
 	//Binding all the buttons
 

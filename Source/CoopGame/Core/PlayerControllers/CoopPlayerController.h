@@ -3,6 +3,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "CoopGame/Core/CoopGameState.h"
+#include "CoopGame/Core/GameModes/GameplayGameMode.h"
+#include "GameFramework/PlayerState.h"
 #include "GameFramework/PlayerController.h"
 #include "CoopPlayerController.generated.h"
 
@@ -21,10 +24,6 @@ public:
 	void Say(const FString& Message);
 
 protected:
-
-	UPROPERTY()
-	UDigitDisplayWidget* DigitDisplayWidgetRef;
-	
 	virtual void OnRep_PlayerState() override;
 
 	UFUNCTION(BlueprintImplementableEvent, meta = (DisplayName = "OnRep_PlayerState"))
@@ -40,15 +39,6 @@ protected:
 	
 
 public:
-	UFUNCTION(Server, Reliable)
-	void Server_SendCodeData(const TArray<int32>& array );
-	UFUNCTION(Client, Reliable)
-	void Client_ReceiveCodeData(const TArray<int32>& array);
-	UFUNCTION(Server, Reliable)
-	void Server_CheckSentCode(const TArray<int32>& array);
-	
-	UFUNCTION()
-	void SetActiveDigitDisplay(UDigitDisplayWidget* Widget);
 
 	//Debug for code checking
 	UFUNCTION(NetMulticast, Reliable)

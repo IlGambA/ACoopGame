@@ -3,10 +3,7 @@
 
 #include "CoopPlayerController.h"
 #include "Engine/Engine.h"
-#include "GameFramework/PlayerState.h"
-#include "../GameModes/GameplayGameMode.h"
 #include "CoopGame/Widgets/DigitDisplayWidget.h"
-#include "../Puzzle/KeycodePuzzle.h"
 #include "../CoopGameState.h"
 
 
@@ -58,55 +55,7 @@ void ACoopPlayerController::Client_ReceiveMessage_Implementation(const FString& 
 	}
 }
 
-void ACoopPlayerController::Server_SendCodeData_Implementation(const TArray<int32>& array)
-{
-	UWorld* world = GetWorld();
-	if (!world) return;
 
-	for (FConstPlayerControllerIterator it = world->GetPlayerControllerIterator(); it; ++it)
-	{
-		ACoopPlayerController* otherPC = Cast<ACoopPlayerController>(it->Get());
-
-		if (otherPC && otherPC != this)
-		{
-			otherPC->Client_ReceiveCodeData(array);
-		}
-	}
-	Server_CheckSentCode(array);
-}
-void ACoopPlayerController::Client_ReceiveCodeData_Implementation(const TArray<int32>& array)
-{
-	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
-	UE_LOG(LogTemp, Warning, TEXT(" Array size Client: %d"), GameStateRef->PuzzleSolution.Num());
-	if (GEngine)
-	{
-		
-		if (!DigitDisplayWidgetRef && !IsValid(DigitDisplayWidgetRef))
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("DigitDisplayWidgetRef not Instantiated"));
-			return;
-		}
-
-		UE_LOG(LogTemp, Warning, TEXT("DigitDisplayWidgetRef is %s"), 
-			DigitDisplayWidgetRef ? TEXT("VALID") : TEXT("NULL"));
-		
-		DigitDisplayWidgetRef->SetDigits(array, GameStateRef->PuzzleSolution);
-	}
-}
-
-void ACoopPlayerController::Server_CheckSentCode_Implementation(const TArray<int32>& array)
-{
-	AGameplayGameMode* GameModeRef = Cast<AGameplayGameMode>(GetWorld()->GetAuthGameMode());
-	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
-	UE_LOG(LogTemp, Warning, TEXT(" Array size Server: %d"), GameStateRef->PuzzleSolution.Num());
-
-	bool result = GameModeRef->CodePuzzleRef->CheckSolution(array, GameStateRef->PuzzleSolution); //getting puzzle code generated from gameMode (cambiare la location di checkSolution? metterlo direttamente nel gamemode?)
-	if (result)
-	{
-		Multicast_ShowDebugMessage(TEXT("Door Unlocked")); //Placeholder for unlock door function
-	}
-	
-}
 
 void ACoopPlayerController::Multicast_ShowDebugMessage_Implementation(const FString& Message)
 {
@@ -114,9 +63,4 @@ void ACoopPlayerController::Multicast_ShowDebugMessage_Implementation(const FStr
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, Message);
 	}
-}
-
-void ACoopPlayerController::SetActiveDigitDisplay(UDigitDisplayWidget* Widget)
-{
-	DigitDisplayWidgetRef = Widget;
 }
