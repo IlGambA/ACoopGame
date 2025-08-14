@@ -20,7 +20,11 @@ void ALaserHandler::BeginPlay()
 {
 	Super::BeginPlay();
 	RespawnPointRef = Cast<ARespawnPoint>(UGameplayStatics::GetActorOfClass(this, ARespawnPoint::StaticClass()));
-	Collider->OnComponentBeginOverlap.AddDynamic(this, &ALaserHandler::OnBeginOverlap);
+	if (Collider)
+	{
+		Collider->OnComponentBeginOverlap.AddDynamic(this, &ALaserHandler::OnBeginOverlap);
+
+	}
 	
 }
 
