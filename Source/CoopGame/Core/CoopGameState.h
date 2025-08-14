@@ -6,6 +6,8 @@
 #include "GameFramework/GameStateBase.h"
 #include "CoopGameState.generated.h"
 
+class AAgentPlayerController;
+class AHackerPlayerController;
 class UCharacterDefinition;
 class FLifetimeProperty;
 
@@ -36,7 +38,12 @@ public:
 	FORCEINLINE FName GetSessionName() const { return SessionName; };
 	void SetSessionName(const FName& newSessionName);
 	const TArray<UCharacterDefinition*>& GetCharacters() const;
+	
 	bool IsCharacterSelected(const UCharacterDefinition* characterToCheck) const;
+	UPROPERTY(Replicated)
+	TObjectPtr<AHackerPlayerController> HackerPlayerController;
+	UPROPERTY(Replicated)
+	TObjectPtr<AAgentPlayerController> AgentPlayerController;
 	UPROPERTY(Replicated)
 	TArray<int32> PuzzleSolution;
 	// Funzione modificata per includere il PlayerState

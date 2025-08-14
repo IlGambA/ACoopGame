@@ -7,6 +7,11 @@
 #include "CoopGame/Core/CoopGameState.h"
 #include "CoopGame/Characters/CharacterDefinition.h"
 #include "../Puzzle/KeycodePuzzle.h"
+#include "CoopGame/Characters/Agent/AgentCharacter.h"
+#include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
+#include "CoopGame/Core/PlayerControllers/CoopPlayerController.h"
+#include "CoopGame/Core/PlayerControllers/HackerPlayerController.h"
+#include "Kismet/GameplayStatics.h"
 
 
 AGameplayGameMode::AGameplayGameMode()
@@ -24,12 +29,12 @@ void AGameplayGameMode::BeginPlay()
 		GameStateRef->PuzzleSolution =  CodePuzzleRef->CodeGeneration();
 		CodePuzzleRef->DebugShowCode();
 	}
-	
 }
 
 
 UClass* AGameplayGameMode::GetDefaultPawnClassForController_Implementation(AController* InController)
 {
+	UE_LOG( LogGameMode, Log, TEXT("GetDefaultPawnClassForController: Called for controller %s."), *InController->GetName());
 	if (ACoopPlayerState* PlayerState = InController->GetPlayerState<ACoopPlayerState>())
 	{
 		// Prova a ripristinare la selezione del personaggio se non � presente
@@ -61,6 +66,7 @@ UClass* AGameplayGameMode::GetDefaultPawnClassForController_Implementation(ACont
 
 AActor* AGameplayGameMode::FindPlayerStart_Implementation(AController* Player, const FString& IncomingName)
 {
+	UE_LOG( LogGameMode, Log, TEXT("FindPlayerStart: Called for player %s with incoming name '%s'."), *Player->GetName(), *IncomingName);
 	ACoopPlayerState* CoopPS = Player ? Player->GetPlayerState<ACoopPlayerState>() : nullptr;
 	if (!CoopPS)
 	{
@@ -116,6 +122,52 @@ AActor* AGameplayGameMode::FindPlayerStart_Implementation(AController* Player, c
 	UE_LOG(LogGameMode, Error, TEXT("FindPlayerStart: Could not find a PlayerStart with tag '%s' in the level! Check your map setup."), *TargetTag.ToString());
 	return Super::FindPlayerStart_Implementation(Player, IncomingName);
 }
+
+TSubclassOf<APlayerController> AGameplayGameMode::GetPlayerControllerClassToSpawnForSeamlessTravel(APlayerController* PreviousPlayerController)
+{
+	if (PreviousPlayerController)
+	{
+		if (ACoopPlayerState* CoopPS = PreviousPlayerController->GetPlayerState<ACoopPlayerState>())
+		{
+			FString CharacterName = CoopPS->GetCurrentSelectedCharacter()->CharacterName.ToString();
+			UE_LOG(LogGameMode, Log, TEXT("GetPlayerControllerClassToSpawnForSeamlessTravel for character: %s"), *CharacterName);
+
+			if (CharacterName.Equals("Hacker"))
+			{
+				return AHackerPlayerController::StaticClass();
+			}
+			if (CharacterName.Equals("Agent"))
+			{
+				return AAgentPlayerController::StaticClass();
+			}
+		}
+	}
+	return ACoopPlayerController::StaticClass();
+}
+
+void AGameplayGameMode::HandleSeamlessTravelPlayer(AController*& C)
+{
+	Super::HandleSeamlessTravelPlayer(C);
+	
+	ACoopGameState* GameStateRef = GetGameState<ACoopGameState>();
+	if (!C || !GameStateRef)
+	{
+		return;
+	}
+	
+	if (AHackerPlayerController* HackerPC = Cast<AHackerPlayerController>(C))
+	{
+		UE_LOG(LogGameMode, Log, TEXT("Seamless travel: Assigning HackerPlayerController to GameState."));
+		GameStateRef->HackerPlayerController = HackerPC;
+	}
+	else if (AAgentPlayerController* AgentPC = Cast<AAgentPlayerController>(C))
+	{
+		UE_LOG(LogGameMode, Log, TEXT("Seamless travel: Assigning AgentPlayerController to GameState."));
+		GameStateRef->AgentPlayerController = AgentPC;
+	}
+}
+
+
 AGameplayGameMode::~AGameplayGameMode()
 {
 	delete CodePuzzleRef;

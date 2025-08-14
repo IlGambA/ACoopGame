@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
 #include "KeypadWidget.generated.h"
 
 /**
@@ -59,7 +60,7 @@ private:
 	TArray <int32> InputCode;
 
 	UPROPERTY()
-	ACoopPlayerController* PcRef;
+	AAgentPlayerController* PcRef;
 
 
 	void ButtonClickedHandler(const int32);
