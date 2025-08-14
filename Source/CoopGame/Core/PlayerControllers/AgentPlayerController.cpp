@@ -18,16 +18,14 @@ void AAgentPlayerController::Server_CheckSentCode_Implementation(const TArray<in
 
 void AAgentPlayerController::SendKeypadCode_Implementation(const TArray<int32>& Array)
 {
-	UWorld* World = GetWorld();
-	if (!World) return;
+	if (!GetWorld()) return;
+	
+	AHackerPlayerController* HackerPC = Cast<ACoopGameState>(GetWorld()->GetGameState())->HackerPlayerController;
 
-	for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+	if (IsValid(HackerPC))
 	{
-		AHackerPlayerController* HackerPC = Cast<AHackerPlayerController>(It->Get());
-		if (IsValid(HackerPC))
-		{
-			HackerPC->ReceiveKeypadCode(Array);
-		}
+		HackerPC->ReceiveKeypadCode(Array);
 	}
+	
 	Server_CheckSentCode(Array);
 }

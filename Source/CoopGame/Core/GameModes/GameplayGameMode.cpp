@@ -123,79 +123,50 @@ AActor* AGameplayGameMode::FindPlayerStart_Implementation(AController* Player, c
 	return Super::FindPlayerStart_Implementation(Player, IncomingName);
 }
 
-TSubclassOf<APlayerController> AGameplayGameMode::GetPlayerControllerClassToSpawnForSeamlessTravel(APlayerController* PreviousPC)
+TSubclassOf<APlayerController> AGameplayGameMode::GetPlayerControllerClassToSpawnForSeamlessTravel(APlayerController* PreviousPlayerController)
 {
-	UE_LOG( LogGameMode, Log, TEXT("SpawnPlayerController: Spawning player controller COMMON %s: "),  *Cast<ACoopPlayerState>(UGameplayStatics::GetPlayerState(GetWorld(), 0))->GetCurrentSelectedCharacter()->CharacterName.ToString());
-	
-	UClass* PCClassToSpawn;
-	
-	if (Cast<ACoopPlayerState>(UGameplayStatics::GetPlayerState(GetWorld(), 0))->GetCurrentSelectedCharacter()->CharacterName.ToString().Equals("Hacker"))
+	if (PreviousPlayerController)
 	{
-		PCClassToSpawn = AHackerPlayerController::StaticClass();
-	}
-	else if (Cast<ACoopPlayerState>(UGameplayStatics::GetPlayerState(GetWorld(), 0))->GetCurrentSelectedCharacter()->CharacterName.ToString().Equals("Agent"))
-	{
-		PCClassToSpawn = AAgentPlayerController::StaticClass();
-	}
-	else
-	{
-		PCClassToSpawn = ACoopPlayerController::StaticClass();
-	}
+		if (ACoopPlayerState* CoopPS = PreviousPlayerController->GetPlayerState<ACoopPlayerState>())
+		{
+			FString CharacterName = CoopPS->GetCurrentSelectedCharacter()->CharacterName.ToString();
+			UE_LOG(LogGameMode, Log, TEXT("GetPlayerControllerClassToSpawnForSeamlessTravel for character: %s"), *CharacterName);
 
-	return PCClassToSpawn;
+			if (CharacterName.Equals("Hacker"))
+			{
+				return AHackerPlayerController::StaticClass();
+			}
+			if (CharacterName.Equals("Agent"))
+			{
+				return AAgentPlayerController::StaticClass();
+			}
+		}
+	}
+	return ACoopPlayerController::StaticClass();
 }
 
-// void AGameplayGameMode::HandleSeamlessTravelPlayer(AController*& C)
-// {
-//
-// 	UE_LOG( LogGameMode, Log, TEXT("SpawnPlayerController: Spawning player controller COMMON %s: "),  *Cast<ACoopPlayerState>(UGameplayStatics::GetPlayerState(GetWorld(), 0))->GetCurrentSelectedCharacter()->CharacterName.ToString());
-// 	UE_LOG( LogGameMode, Log, TEXT("SpawnPlayerController: Spawning player controller CONTROLLERR %s: "),  *C->GetName());
-
-	// ACoopPlayerController *newPlayerController;
-	//
-	// if (Cast<ACoopPlayerState>(UGameplayStatics::GetPlayerState(GetWorld(), 0))->GetCurrentSelectedCharacter()->CharacterName.ToString().Equals("Hacker"))
-	// {
-	// 	newPlayerController = AHackerPlayerController::StaticClass();
-	// }
-	// else if (Cast<ACoopPlayerState>(UGameplayStatics::GetPlayerState(GetWorld(), 0))->GetCurrentSelectedCharacter()->CharacterName.ToString().Equals("Agent"))
-	// {
-	// 	newPlayerController = AAgentPlayerController::StaticClass();
-	// }
+void AGameplayGameMode::HandleSeamlessTravelPlayer(AController*& C)
+{
+	Super::HandleSeamlessTravelPlayer(C);
 	
-	//Super::HandleSeamlessTravelPlayer(C);
-//}
+	ACoopGameState* GameStateRef = GetGameState<ACoopGameState>();
+	if (!C || !GameStateRef)
+	{
+		return;
+	}
+	
+	if (AHackerPlayerController* HackerPC = Cast<AHackerPlayerController>(C))
+	{
+		UE_LOG(LogGameMode, Log, TEXT("Seamless travel: Assigning HackerPlayerController to GameState."));
+		GameStateRef->HackerPlayerController = HackerPC;
+	}
+	else if (AAgentPlayerController* AgentPC = Cast<AAgentPlayerController>(C))
+	{
+		UE_LOG(LogGameMode, Log, TEXT("Seamless travel: Assigning AgentPlayerController to GameState."));
+		GameStateRef->AgentPlayerController = AgentPC;
+	}
+}
 
-// APlayerController* AGameplayGameMode::SpawnPlayerControllerCommon(ENetRole InRemoteRole, FVector const& SpawnLocation,FRotator const& SpawnRotation, TSubclassOf<APlayerController> InPlayerControllerClass)
-// {
-// 	UE_LOG( LogGameMode, Log, TEXT("SpawnPlayerController: Spawning player controller COMMON %s: "),  *Cast<ACoopPlayerState>(UGameplayStatics::GetPlayerState(GetWorld(), 0))->GetCurrentSelectedCharacter()->CharacterName.ToString());
-//
-// 	ACoopPlayerController *newPlayerController;
-// 	FActorSpawnParameters SpawnInfo;
-// 	SpawnInfo.Instigator = GetInstigator();
-// 	SpawnInfo.ObjectFlags |= RF_Transient;
-// 	SpawnInfo.bDeferConstruction = true;
-// 	if (Cast<ACoopPlayerState>(UGameplayStatics::GetPlayerState(GetWorld(), 0))->GetCurrentSelectedCharacter()->CharacterName.ToString().Equals("Hacker"))
-// 	{
-// 		newPlayerController = AHackerPlayerController::StaticClass();
-// 	}
-// 	else if (Cast<ACoopPlayerState>(UGameplayStatics::GetPlayerState(GetWorld(), 0))->GetCurrentSelectedCharacter()->CharacterName.ToString().Equals("Agent"))
-// 	{
-// 		newPlayerController = AAgentPlayerController::StaticClass();
-// 	}
-// 	else
-// 	{
-// 		newPlayerController = ACoopPlayerController::StaticClass();
-// 	}
-// 	if (newPlayerController)
-// 	{
-// 		if (InRemoteRole == ROLE_SimulatedProxy)
-// 		{
-// 			newPlayerController->SetAsLocalPlayerController();
-// 		}
-// 		UGameplayStatics::FinishSpawningActor(newPlayerController, FTransform(SpawnRotation, SpawnLocation));
-// 	}
-// 	return newPlayerController;
-// }
 
 AGameplayGameMode::~AGameplayGameMode()
 {
