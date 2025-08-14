@@ -19,6 +19,5 @@ void ARespawnPoint::BeginPlay()
 
 }
 
-// Called every frame
 
 

@@ -5,6 +5,7 @@
 #include "Components/BoxComponent.h"
 #include "RespawnPoint.h"
 #include "Kismet/GameplayStatics.h"
+#include "CoopGame/Characters/Agent/AgentCharacter.h"
 
 // Sets default values
 ALaserHandler::ALaserHandler()
@@ -13,6 +14,8 @@ ALaserHandler::ALaserHandler()
 	PrimaryActorTick.bCanEverTick = false;
 	Collider = CreateDefaultSubobject<UBoxComponent>(TEXT("Collider"));
 	RootComponent = Collider;
+	bReplicates = true;
+	SetReplicateMovement(true);
 }
 
 // Called when the game starts or when spawned
@@ -28,7 +31,6 @@ void ALaserHandler::BeginPlay()
 	
 }
 
-// Called every frame
 void ALaserHandler::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 	AActor* OtherActor,
 	UPrimitiveComponent* OtherComp,
@@ -36,10 +38,25 @@ void ALaserHandler::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 	bool bFromSweep,
 	const FHitResult& SweepResult)
 {
-	if (GEngine && bIsReal && OtherActor && RespawnPointRef)
+	if (GEngine && bIsReal && OtherActor->IsA(AAgentCharacter::StaticClass()) && RespawnPointRef)
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, "Hit");
-		OtherActor->SetActorLocation(RespawnPointRef->RespawnPosition, false);
+		//Checking if the instance has authority, otherwise an RPC gets called
+		if (HasAuthority())
+		{
+			OtherActor->SetActorLocation(RespawnPointRef->RespawnPosition, false);
+
+		}
+		else
+		{
+			Server_HandleHit(OtherActor);
+		}
+		
 	}
+}
+
+void ALaserHandler::Server_HandleHit_Implementation(AActor* HitPlayer)
+{
+	HitPlayer->SetActorLocation(RespawnPointRef->RespawnPosition, false);
 }
 
