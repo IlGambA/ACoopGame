@@ -17,7 +17,7 @@ class COOPGAME_API AHackerPlayerController : public ACoopPlayerController
 	
 public:
 	UFUNCTION(Client, Reliable)
-	void ReceiveKeypadCode(const TArray<int32>& array);
+	void ReceiveKeypadCode(const TArray<int32>& KeypadCode);
 	
 	UFUNCTION()
 	void SetActiveDigitDisplay(UDigitDisplayWidget* Widget);

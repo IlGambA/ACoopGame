@@ -3,7 +3,7 @@
 
 #include "HackerPlayerController.h"
 
-void AHackerPlayerController::ReceiveKeypadCode_Implementation(const TArray<int32>& array)
+void AHackerPlayerController::ReceiveKeypadCode_Implementation(const TArray<int32>& KeypadCode)
 {
 	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
 	UE_LOG(LogTemp, Warning, TEXT(" Array size Client: %d"), GameStateRef->PuzzleSolution.Num());
@@ -19,7 +19,7 @@ void AHackerPlayerController::ReceiveKeypadCode_Implementation(const TArray<int3
 		UE_LOG(LogTemp, Warning, TEXT("DigitDisplayWidgetRef is %s"), 
 			DigitDisplayWidgetRef ? TEXT("VALID") : TEXT("NULL"));
 		
-		DigitDisplayWidgetRef->SetDigits(array, GameStateRef->PuzzleSolution);
+		DigitDisplayWidgetRef->SetDigits(KeypadCode, GameStateRef->PuzzleSolution);
 	}
 }
 
