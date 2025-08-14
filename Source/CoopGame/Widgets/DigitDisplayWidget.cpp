@@ -3,11 +3,12 @@
 
 #include "../Widgets/DigitDisplayWidget.h"
 #include "Components/Border.h"
+#include "CoopGame/Core/PlayerControllers/HackerPlayerController.h"
 
 void UDigitDisplayWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
-	if (ACoopPlayerController* PC = Cast<ACoopPlayerController>(GetOwningPlayer()))
+	if (AHackerPlayerController* PC = Cast<AHackerPlayerController>(GetOwningPlayer()))
 	{
 		PC->SetActiveDigitDisplay(this);
 		LastGuess = "";
