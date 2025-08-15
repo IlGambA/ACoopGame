@@ -35,24 +35,13 @@ void ULaserMovementComponent::TickComponent(float DeltaTime, ELevelTick TickType
 
 	}
 	
-	
-	// ...
 }
 
 void  ULaserMovementComponent::Movement(float DeltaTime)
 {
 	FVector CurrentLocation = GetOwner()->GetActorLocation();
-	float CurrentDist = FVector::Distance(StartPoint, CurrentLocation);
-	float MaxDist = FVector::Distance(Offset, StartPoint);
-
-	if (CurrentDist <= MaxDist)
-	{
-		CurrentLocation += Speed * DeltaTime * Direction;
-		GetOwner()->SetActorLocation(CurrentLocation);
-	}
-	else
-	{
-		GetOwner()->Destroy();
-	}
+	CurrentLocation += Speed * DeltaTime * Direction;
+	GetOwner()->SetActorLocation(CurrentLocation);
+	
 }
 

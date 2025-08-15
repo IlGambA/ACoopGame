@@ -38,25 +38,42 @@ void ALaserHandler::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 	bool bFromSweep,
 	const FHitResult& SweepResult)
 {
-	if (GEngine && bIsReal && OtherActor->IsA(AAgentCharacter::StaticClass()) && RespawnPointRef)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, "Hit");
-		//Checking if the instance has authority, otherwise an RPC gets called
-		if (HasAuthority())
-		{
-			OtherActor->SetActorLocation(RespawnPointRef->RespawnPosition, false);
-
-		}
-		else
-		{
-			Server_HandleHit(OtherActor);
-		}
+	//Checking if the instance has authority, otherwise an RPC gets called
 		
+	if (HasAuthority())
+	{
+		HandleCollision(OtherActor);
+
+	}
+	else
+	{
+		Server_HandleHit(OtherActor);
 	}
 }
 
-void ALaserHandler::Server_HandleHit_Implementation(AActor* HitPlayer)
+void ALaserHandler::Server_HandleHit_Implementation(AActor* ActorHit)
 {
-	HitPlayer->SetActorLocation(RespawnPointRef->RespawnPosition, false);
+	if (ActorHit)
+	{
+		HandleCollision(ActorHit);
+
+	}
+}
+
+void ALaserHandler::HandleCollision(AActor* ActorHit)
+{
+	if (ActorHit && RespawnPointRef)
+	{
+		if (ActorHit->IsA(AAgentCharacter::StaticClass()) && bIsReal)
+		{
+			ActorHit->SetActorLocation(RespawnPointRef->RespawnPosition, false);
+			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, "Hit");
+		}
+		else if (ActorHit->ActorHasTag("LaserEndPoint"))
+		{
+			Destroy();
+		}
+	}
+	
 }
 
