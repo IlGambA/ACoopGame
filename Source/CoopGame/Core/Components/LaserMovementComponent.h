@@ -34,7 +34,5 @@ private:
 	UPROPERTY(VisibleAnywhere)
 	FVector StartPoint;
 
-	UPROPERTY(EditAnywhere)
-	FVector Offset;
 		
 };
