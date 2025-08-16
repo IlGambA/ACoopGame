@@ -6,20 +6,23 @@
 #include "UObject/Interface.h"
 #include "InteractableObjectInterface.generated.h"
 
-// This class does not need to be modified.
+/*
+*	Empty class for reflection system visibility.
+*	Uses the UINTERFACE macro. 
+*	Inherits from UInterface.
+*/
 UINTERFACE(MinimalAPI)
 class UInteractableObjectInterface : public UInterface
 {
 	GENERATED_BODY()
 };
 
-/**
- * 
- */
+// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 class COOPGAME_API IInteractableObjectInterface
 {
 	GENERATED_BODY()
 
-	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
+	// Function that implement the execution of an action whe something interact with this object. Must be ovveride in the derived class.
+	virtual void ExecuteAction();
 };
