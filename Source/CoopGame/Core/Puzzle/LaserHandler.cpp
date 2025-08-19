@@ -43,20 +43,6 @@ void ALaserHandler::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 	if (HasAuthority())
 	{
 		HandleCollision(OtherActor);
-
-	}
-	else
-	{
-		Server_HandleHit(OtherActor);
-	}
-}
-
-void ALaserHandler::Server_HandleHit_Implementation(AActor* ActorHit)
-{
-	if (ActorHit)
-	{
-		HandleCollision(ActorHit);
-
 	}
 }
 
@@ -74,6 +60,5 @@ void ALaserHandler::HandleCollision(AActor* ActorHit)
 			Destroy();
 		}
 	}
-	
 }
 
