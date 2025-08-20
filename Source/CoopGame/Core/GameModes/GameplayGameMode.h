@@ -29,6 +29,8 @@ protected:
 	virtual TSubclassOf<APlayerController> GetPlayerControllerClassToSpawnForSeamlessTravel(APlayerController* PreviousPlayerController) override;
 
 	virtual void HandleSeamlessTravelPlayer(AController*& C) override;
+
+	virtual APlayerController* SpawnPlayerController(ENetRole InRemoteRole, const FString& Options) override;
 	
 	virtual void BeginPlay() override;
 
