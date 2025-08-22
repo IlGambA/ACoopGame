@@ -3,24 +3,64 @@
 
 #include "HackerLaserPuzzleWidget.h"
 
+#include "Components/TextBlock.h"
+
 void UHackerLaserPuzzleWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
+
+	PrevCameraButton->OnClicked.AddDynamic(this, &UHackerLaserPuzzleWidget::OnPrevCameraClicked);
+	NextCameraButton->OnClicked.AddDynamic(this, &UHackerLaserPuzzleWidget::OnNextCameraClicked);
+	
+	CameraFeedIndex = 0;
+	SetIsFocusable(true);
+	SetKeyboardFocus();
 }
 
-void UHackerLaserPuzzleWidget::SetFeed(int32 Index)
+void UHackerLaserPuzzleWidget::SetFeed()
 {
-	if (CameraFeeds.IsValidIndex(Index) && CameraFeedImage)
+
+	if (CameraFeedIndex < 0)
 	{
-		CameraFeedIndex = Index;
+		CameraFeedIndex = CameraRenderTargets.Num() -1;
+	}
+	else if (CameraFeedIndex >= CameraRenderTargets.Num())
+	{
+		CameraFeedIndex = 0;
+	}
+
+	ShownCameraText->SetText(FText::FromString("Displaying Camera: " + FString::FromInt(CameraFeedIndex + 1)));
+	
+	if (CameraRenderTargets.IsValidIndex(CameraFeedIndex) && CameraFeedImage)
+	{
 		FSlateBrush Brush;
-		Brush.SetResourceObject(CameraFeeds[Index]);
+		Brush.SetResourceObject(CameraRenderTargets[CameraFeedIndex]);
 		CameraFeedImage->SetBrush(Brush);
 	}
 }
 
 FReply UHackerLaserPuzzleWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
 {
-	UE_LOG( LogTemp, Warning, TEXT("Key Pressed: %s"), *InKeyEvent.GetKey().ToString() );
+	CameraFeedIndex += InKeyEvent.GetKey() == EKeys::Left? -1 : InKeyEvent.GetKey() == EKeys::Right? 1 : 0;
+	SetFeed();
 	return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
 }
+
+FReply UHackerLaserPuzzleWidget::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
+{
+	SetKeyboardFocus();
+	return FReply::Handled();
+}
+
+void UHackerLaserPuzzleWidget::OnNextCameraClicked()
+{
+	CameraFeedIndex++;
+	SetFeed();
+}
+
+void UHackerLaserPuzzleWidget::OnPrevCameraClicked()
+{
+	CameraFeedIndex--;
+	SetFeed();
+}
+
