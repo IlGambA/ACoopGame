@@ -43,12 +43,6 @@ FReply UHackerLaserPuzzleWidget::NativeOnKeyDown(const FGeometry& InGeometry, co
 {
 	CameraFeedIndex += InKeyEvent.GetKey() == EKeys::Left? -1 : InKeyEvent.GetKey() == EKeys::Right? 1 : 0;
 	SetFeed();
-	return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
-}
-
-FReply UHackerLaserPuzzleWidget::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
-{
-	SetKeyboardFocus();
 	return FReply::Handled();
 }
 
