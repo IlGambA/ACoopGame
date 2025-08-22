@@ -8,6 +8,8 @@
 
 
 class UBoxComponent;
+class ALaserHandler;
+
 UCLASS()
 class COOPGAME_API ALaserSpawner : public AActor
 {
@@ -25,5 +27,30 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 private:
+	UPROPERTY(EditAnywhere)
 	UBoxComponent* BoxRef;
+	UPROPERTY()
+	ALaserHandler* LaserRef;
+
+
+	FVector SpawnerOrigin;
+	FVector SpawnerBoxExtent;
+
+	FVector LaserOrigin;
+	FVector LaserBoxExtent;
+	FVector LaserOffset;
+
+	UPROPERTY(EditAnywhere)
+	FVector Offset;
+
+	FTimerHandle TimerHandle;
+
+	UPROPERTY(EditAnywhere, Category = "Spawning")
+	TSubclassOf<ALaserHandler> LaserClass;
+
+	UPROPERTY(EditAnywhere)
+	int LaserNumber = 5;
+	void SpawnCalculator();
+	void SpawnLaser(FVector, FRotator, FActorSpawnParameters);
+	
 };
