@@ -10,12 +10,19 @@
 // Sets default values
 ALaserHandler::ALaserHandler()
 {
+
+	LaserMesh = CreateDefaultSubobject<UStaticMeshComponent>("Laser2");
+	RootComponent = LaserMesh;
+	LaserMesh->SetRenderCustomDepth(true);
+	LaserMesh->SetCustomDepthStencilValue(bIsReal ? 1 : 2);
+	
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = false;
 	Collider = CreateDefaultSubobject<UBoxComponent>(TEXT("Collider"));
 	RootComponent = Collider;
 	bReplicates = true;
 	SetReplicateMovement(true);
+	
 }
 
 // Called when the game starts or when spawned

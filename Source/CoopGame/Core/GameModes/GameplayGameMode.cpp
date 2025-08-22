@@ -58,7 +58,7 @@ UClass* AGameplayGameMode::GetDefaultPawnClassForController_Implementation(ACont
 		{
 			UE_LOG(LogGameMode, Warning, TEXT("GetDefaultPawnClassForController: No picked class for player %s, using default"),
 			*InController->GetName());
-#ifdef UE_BUILD_DEVELOPMENT
+			#ifdef UE_BUILD_DEVELOPMENT
 			// Development only purpose. A level is selected by bypassing the lobby level
 			if (Cast<AHackerPlayerController>(InController))
 			{
@@ -68,7 +68,7 @@ UClass* AGameplayGameMode::GetDefaultPawnClassForController_Implementation(ACont
 			{
 				return AgentCharacterDefinition->CharacterClass;
 			}
-#endif
+			#endif
 		}
 	}
 
@@ -101,7 +101,7 @@ AActor* AGameplayGameMode::FindPlayerStart_Implementation(AController* Player, c
 	{
 		UE_LOG(LogGameMode, Warning, TEXT("FindPlayerStart: PlayerState for %s has no picked character definition. Falling back to default spawn."), *Player->GetName());
 		// Development only purpose. A level is selected by bypassing the lobby level
-#ifdef UE_BUILD_DEVELOPMENT
+		#ifdef UE_BUILD_DEVELOPMENT
 		ACoopGameState* GameStateRef = GetGameState<ACoopGameState>();
 		if (AHackerPlayerController* HackerPC = Cast<AHackerPlayerController>(Player))
 		{
@@ -115,7 +115,7 @@ AActor* AGameplayGameMode::FindPlayerStart_Implementation(AController* Player, c
 			CoopPS->SetCurrentSelectedCharacter(AgentCharacterDefinition);
 			GameStateRef->AgentPlayerController = AgentPC;
 		}
-#endif
+		#endif
 	}
 
 	FName TargetTag;
@@ -199,7 +199,7 @@ void AGameplayGameMode::HandleSeamlessTravelPlayer(AController*& C)
 APlayerController* AGameplayGameMode::SpawnPlayerController(ENetRole InRemoteRole, const FString& Options)
 {
 	// Development only purpose. A level is selected by bypassing the lobby level
-#ifdef UE_BUILD_DEVELOPMENT
+	#ifdef UE_BUILD_DEVELOPMENT
 	TSubclassOf<APlayerController> ControllerClass = ACoopPlayerController::StaticClass();
 	
 	if (static_cast<int32>(InRemoteRole) == 1)
@@ -217,7 +217,7 @@ APlayerController* AGameplayGameMode::SpawnPlayerController(ENetRole InRemoteRol
 	
 	APlayerController* NewPC = GetWorld()->SpawnActor<APlayerController>(ControllerClass, SpawnParams);
 	return NewPC;
-#endif
+	#endif
 	return Super::SpawnPlayerController(InRemoteRole, Options);
 }
 
