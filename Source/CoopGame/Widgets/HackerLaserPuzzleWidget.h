@@ -4,7 +4,6 @@
 
 #include "CoreMinimal.h"
 #include "GameWidgetParentClass.h"
-#include "Blueprint/UserWidget.h"
 #include "Components/Button.h"
 #include "Engine/CanvasRenderTarget2D.h"
 #include "Components/Image.h"

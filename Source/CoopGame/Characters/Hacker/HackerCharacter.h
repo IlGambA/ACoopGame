@@ -34,5 +34,6 @@ public:
 
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+	void ForwardOpenPuzzle1Widget(const FInputActionValue& Value); // To be removed
 	void ForwardOpenPuzzle2Widget(const FInputActionValue& Value); // To be removed
 };

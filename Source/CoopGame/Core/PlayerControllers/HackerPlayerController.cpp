@@ -2,19 +2,24 @@
 
 
 #include "HackerPlayerController.h"
-
-#include "EnhancedInputSubsystems.h"
 #include "CoopGame/Characters/Hacker/HackerCharacter.h"
 
 
 AHackerPlayerController::AHackerPlayerController()
 {
 	UE_LOG( LogTemp, Warning, TEXT("HackerPlayerController Constructor"));
-	static ConstructorHelpers::FClassFinder<UUserWidget> WidgetBP(TEXT("/Game/CoopGame/Widgets/ThirdPuzzle/WBP_HackerLaserCameraWidget"));
-	if (WidgetBP.Succeeded())
+	static ConstructorHelpers::FClassFinder<UUserWidget> LaserPuzzleWidgetBP(TEXT("/Game/CoopGame/Widgets/ThirdPuzzle/WBP_HackerLaserCameraWidget"));
+	static ConstructorHelpers::FClassFinder<UUserWidget> DigitDisplayWidgetBP(TEXT("/Game/CoopGame/Widgets/FirstPuzzle/WBP_DigitDisplay"));
+
+	if (LaserPuzzleWidgetBP.Succeeded())
 	{
-		WidgetClass = WidgetBP.Class;
+		LaserPuzzleWidgetClass = LaserPuzzleWidgetBP.Class;
 	}
+	if (DigitDisplayWidgetBP.Succeeded())
+	{
+		DigitDisplayWidgetClass = DigitDisplayWidgetBP.Class;
+	}
+	
 }
 
 void AHackerPlayerController::ReceiveKeypadCode_Implementation(const TArray<int32>& KeypadCode)
@@ -23,17 +28,15 @@ void AHackerPlayerController::ReceiveKeypadCode_Implementation(const TArray<int3
 	UE_LOG(LogTemp, Warning, TEXT(" Array size Client: %d"), GameStateRef->PuzzleSolution.Num());
 	if (GEngine)
 	{
-		
-		if (!DigitDisplayWidgetRef && !IsValid(DigitDisplayWidgetRef))
+		if (!(Cast<UDigitDisplayWidget>(ActiveUIWidget) && ActiveUIWidget->IsInViewport() ))
 		{
 			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("DigitDisplayWidgetRef not Instantiated"));
 			return;
 		}
-
 		UE_LOG(LogTemp, Warning, TEXT("DigitDisplayWidgetRef is %s"), 
-			DigitDisplayWidgetRef ? TEXT("VALID") : TEXT("NULL"));
+			ActiveUIWidget ? TEXT("VALID") : TEXT("NULL"));
 		
-		DigitDisplayWidgetRef->SetDigits(KeypadCode, GameStateRef->PuzzleSolution);
+		Cast<UDigitDisplayWidget>(ActiveUIWidget)->SetDigits(KeypadCode, GameStateRef->PuzzleSolution);
 	}
 }
 
@@ -42,8 +45,4 @@ void AHackerPlayerController::BeginPlay()
 	Super::BeginPlay();
 }
 
-void AHackerPlayerController::SetActiveDigitDisplay(UDigitDisplayWidget* Widget)
-{
-	DigitDisplayWidgetRef = Widget;
-}
 

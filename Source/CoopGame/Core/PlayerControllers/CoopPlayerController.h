@@ -10,6 +10,7 @@
 #include "CoopGame/Widgets/GameWidgetParentClass.h"
 #include "GameFramework/PlayerController.h"
 #include "CoopGame/Widgets/HackerLaserPuzzleWidget.h"
+#include "CoopGame/Widgets/DigitDisplayWidget.h"
 #include "CoopPlayerController.generated.h"
 
 class UGameWidgetParentClass;
@@ -57,7 +58,10 @@ protected:
 	UGameWidgetParentClass* ActiveUIWidget;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI")
-	TSubclassOf<UGameWidgetParentClass> WidgetClass;
+	TSubclassOf<UGameWidgetParentClass> DigitDisplayWidgetClass;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI")
+	TSubclassOf<UGameWidgetParentClass> LaserPuzzleWidgetClass;
 
 public:
 	

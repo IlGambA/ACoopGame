@@ -3,7 +3,6 @@
 
 #include "CoopPlayerController.h"
 #include "Engine/Engine.h"
-#include "CoopGame/Widgets/DigitDisplayWidget.h"
 #include "../CoopGameState.h"
 #include "CoopGame/Characters/CharacterParentClass.h"
 
@@ -86,7 +85,7 @@ void ACoopPlayerController::HandleOpenWidget(const FInputActionValue& Value, con
 {
 
 	ULocalPlayer* LocalPlayer = GetLocalPlayer();
-	if (!(LocalPlayer && WidgetClass))return;
+	if (!LocalPlayer)return;
 
 	if (ActiveUIWidget && ActiveUIWidget->IsInViewport())
 	{
@@ -96,7 +95,10 @@ void ACoopPlayerController::HandleOpenWidget(const FInputActionValue& Value, con
 	switch (WidgetName)
 	{
 	case GameUserWidget::HackerLaserMonitor:
-		ActiveUIWidget = ActiveUIWidget = CreateWidget<UHackerLaserPuzzleWidget>(this, WidgetClass);
+		ActiveUIWidget = CreateWidget<UHackerLaserPuzzleWidget>(this, LaserPuzzleWidgetClass);
+		break;
+	case GameUserWidget::DigitDisplay:
+		ActiveUIWidget = CreateWidget<UDigitDisplayWidget>(this, DigitDisplayWidgetClass);
 		break;
 	default:
 		ActiveUIWidget = nullptr;
@@ -105,6 +107,7 @@ void ACoopPlayerController::HandleOpenWidget(const FInputActionValue& Value, con
 	// Add the widget to the viewport
 	//ActiveUIWidget = CreateWidget<UHackerLaserPuzzleWidget>(this, WidgetClass);
 	if (!ActiveUIWidget)return;
+	UE_LOG(LogTemp, Warning, TEXT("ActiveWidget: %s"), *ActiveUIWidget->GetName());
 	ActiveUIWidget->AddToViewport();
 
 	// Load UI Navigation Mapping Context
