@@ -63,6 +63,14 @@ void ACharacterParentClass::ForwardHandleRight(const FInputActionValue& Value)
 	}
 }
 
+void ACharacterParentClass::ForwardOpenWidget(const FInputActionValue& Value, FString WidgetName)
+{
+	// if (ACoopPlayerController* PC = Cast<ACoopPlayerController>(GetController()))
+	// {
+	// 	PC->HandleOpenWidget(Value, WidgetName);
+	// }
+}
+
 void ACharacterParentClass::ForwardCloseWidget(const FInputActionValue& Value)
 {
 	if (ACoopPlayerController* PC = Cast<ACoopPlayerController>(GetController()))

@@ -18,22 +18,22 @@ class COOPGAME_API ACharacterParentClass : public ACharacter
 	GENERATED_BODY()
 
 public:
-	UPROPERTY(EditDefaultsOnly, Category="Input")
+	UPROPERTY(EditDefaultsOnly, Category="UI Navigation Input")
 	UInputAction* IA_Left;
 
-	UPROPERTY(EditDefaultsOnly, Category="Input")
+	UPROPERTY(EditDefaultsOnly, Category="UI Navigation Input")
 	UInputAction* IA_Right;
 
-	UPROPERTY(EditDefaultsOnly, Category="Input")
+	UPROPERTY(EditDefaultsOnly, Category="Game Interaction")
 	UInputAction* IA_CloseWidget;
 
-	UPROPERTY(EditDefaultsOnly, Category="Input")
+	UPROPERTY(EditDefaultsOnly, Category="Game Interaction")
 	UInputAction* IA_OpenPuzzle1Widget;
 
-	UPROPERTY(EditDefaultsOnly, Category="Input")
+	UPROPERTY(EditDefaultsOnly, Category="UI Navigation Input")
 	UInputMappingContext* IMC_UI;
 
-	UPROPERTY(EditDefaultsOnly, Category="Input")
+	UPROPERTY(EditDefaultsOnly, Category="Game Interaction")
 	UInputMappingContext* IMC_Interactions;
 	
 	// Sets default values for this character's properties
@@ -55,6 +55,7 @@ public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	void ForwardHandleLeft(const FInputActionValue& Value);
 	void ForwardHandleRight(const FInputActionValue& Value);
+	void ForwardOpenWidget(const FInputActionValue& Value, FString WidgetName);
 	void ForwardCloseWidget(const FInputActionValue& Value);
 
 };

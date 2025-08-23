@@ -52,6 +52,11 @@ void AHackerPlayerController::HandleOpenPuzzle2Widget(const FInputActionValue& V
 	ULocalPlayer* LocalPlayer = GetLocalPlayer();
 	if (!(LocalPlayer && CameraWidgetClass))return;
 
+	if (ActiveUIWidget && ActiveUIWidget->IsInViewport())
+	{
+		HandleCloseWidget(Value);
+	}
+	
 	// Add the widget to the viewport
 	ActiveUIWidget = CreateWidget<UHackerLaserPuzzleWidget>(this, CameraWidgetClass);
 	if (!ActiveUIWidget)return;
