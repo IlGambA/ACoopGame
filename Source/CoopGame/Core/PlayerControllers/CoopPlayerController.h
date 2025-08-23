@@ -3,12 +3,15 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "InputActionValue.h"
 #include "CoopGame/Core/CoopGameState.h"
 #include "CoopGame/Core/GameModes/GameplayGameMode.h"
 #include "GameFramework/PlayerState.h"
+#include "CoopGame/Widgets/GameWidgetParentClass.h"
 #include "GameFramework/PlayerController.h"
 #include "CoopPlayerController.generated.h"
 
+class UGameWidgetParentClass;
 class UDigitDisplayWidget;
 
 /**
@@ -18,6 +21,8 @@ UCLASS()
 class COOPGAME_API ACoopPlayerController : public APlayerController
 {
 	GENERATED_BODY()
+
+private:
 
 public:
 	UFUNCTION(Exec)
@@ -36,9 +41,15 @@ protected:
 	/** [SERVER] -> [CLIENT] Riceve il messaggio dal server e lo mostra a schermo */
 	UFUNCTION(Client, Reliable)
 	void Client_ReceiveMessage(const FString& Message, const FString& SenderName);
-	
+
+	UPROPERTY()
+	UGameWidgetParentClass* ActiveUIWidget;
 
 public:
+	
+	void HandleLeft(const FInputActionValue& Value);
+	void HandleRight(const FInputActionValue& Value);
+	void HandleCloseWidget(const FInputActionValue& Value);
 
 	//Debug for code checking
 	UFUNCTION(NetMulticast, Reliable)

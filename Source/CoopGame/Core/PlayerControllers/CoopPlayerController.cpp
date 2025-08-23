@@ -5,6 +5,7 @@
 #include "Engine/Engine.h"
 #include "CoopGame/Widgets/DigitDisplayWidget.h"
 #include "../CoopGameState.h"
+#include "CoopGame/Characters/CharacterParentClass.h"
 
 
 void ACoopPlayerController::Say(const FString& Message)
@@ -62,5 +63,38 @@ void ACoopPlayerController::Multicast_ShowDebugMessage_Implementation(const FStr
 	if (GEngine)
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, Message);
+	}
+}
+
+void ACoopPlayerController::HandleLeft(const FInputActionValue& Value)
+{
+	if (ActiveUIWidget && ActiveUIWidget->IsInViewport())
+	{
+		ActiveUIWidget->OnLeftKeyPressed();
+	}
+}
+
+void ACoopPlayerController::HandleRight(const FInputActionValue& Value)
+{
+	if (ActiveUIWidget && ActiveUIWidget->IsInViewport())
+	{
+		ActiveUIWidget->OnRightKeyPressed();
+	}
+}
+
+void ACoopPlayerController::HandleCloseWidget(const FInputActionValue& Value)
+{
+	UE_LOG(LogTemp, Warning, TEXT("HandleCloseWidget"));
+	ULocalPlayer* LocalPlayer = GetLocalPlayer();
+	if (ActiveUIWidget && ActiveUIWidget->IsInViewport())
+	{
+		ActiveUIWidget->RemoveFromParent();
+		ActiveUIWidget = nullptr;
+		UEnhancedInputLocalPlayerSubsystem* Subsystem = LocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>();
+		if (!Subsystem)return;
+		if (ACharacterParentClass* CharacterClass = Cast<ACharacterParentClass>(GetPawn()); CharacterClass && CharacterClass->IMC_UI)
+		{
+			Subsystem->RemoveMappingContext(CharacterClass->IMC_UI);
+		}
 	}
 }

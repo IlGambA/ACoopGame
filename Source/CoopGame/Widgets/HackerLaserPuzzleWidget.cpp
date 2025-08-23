@@ -13,8 +13,6 @@ void UHackerLaserPuzzleWidget::NativeConstruct()
 	NextCameraButton->OnClicked.AddDynamic(this, &UHackerLaserPuzzleWidget::OnNextCameraClicked);
 	
 	CameraFeedIndex = 0;
-	SetIsFocusable(true);
-	SetKeyboardFocus();
 }
 
 void UHackerLaserPuzzleWidget::SetFeed()
@@ -39,11 +37,17 @@ void UHackerLaserPuzzleWidget::SetFeed()
 	}
 }
 
-FReply UHackerLaserPuzzleWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
+
+void UHackerLaserPuzzleWidget::OnLeftKeyPressed()
 {
-	CameraFeedIndex += InKeyEvent.GetKey() == EKeys::Left? -1 : InKeyEvent.GetKey() == EKeys::Right? 1 : 0;
+	CameraFeedIndex--;
 	SetFeed();
-	return FReply::Handled();
+}
+
+void UHackerLaserPuzzleWidget::OnRightKeyPressed()
+{
+	CameraFeedIndex++;
+	SetFeed();
 }
 
 void UHackerLaserPuzzleWidget::OnNextCameraClicked()

@@ -3,20 +3,21 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "CoopGame/Characters/CharacterParentClass.h"
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
 #include "AgentCharacter.generated.h"
 
 class USpringArmComponent;
 class UCameraComponent;
-class UInputMappingContext;
-class UInputAction;
+// class UInputMappingContext;
+// class UInputAction;
 struct FInputActionValue;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
 UCLASS(config=Game)
-class AAgentCharacter : public ACharacter
+class AAgentCharacter : public ACharacterParentClass
 {
 	GENERATED_BODY()
 

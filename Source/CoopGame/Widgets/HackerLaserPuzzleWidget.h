@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameWidgetParentClass.h"
 #include "Blueprint/UserWidget.h"
 #include "Components/Button.h"
 #include "Engine/CanvasRenderTarget2D.h"
@@ -14,7 +15,7 @@
  * 
  */
 UCLASS()
-class COOPGAME_API UHackerLaserPuzzleWidget : public UUserWidget
+class COOPGAME_API UHackerLaserPuzzleWidget : public UGameWidgetParentClass
 {
 	GENERATED_BODY()
 
@@ -39,8 +40,11 @@ private:
 	UFUNCTION(BlueprintCallable, Category="Security Feeds")
 	void SetFeed();
 
-	virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
-
+	//virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
+	
+	virtual void OnLeftKeyPressed() override;
+	virtual void OnRightKeyPressed() override;
+	
 	UFUNCTION()
 	void OnNextCameraClicked();
 	UFUNCTION()
