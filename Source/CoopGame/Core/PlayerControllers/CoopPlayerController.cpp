@@ -82,6 +82,42 @@ void ACoopPlayerController::HandleRight(const FInputActionValue& Value)
 	}
 }
 
+void ACoopPlayerController::HandleOpenWidget(const FInputActionValue& Value, const GameUserWidget& WidgetName)
+{
+
+	ULocalPlayer* LocalPlayer = GetLocalPlayer();
+	if (!(LocalPlayer && WidgetClass))return;
+
+	if (ActiveUIWidget && ActiveUIWidget->IsInViewport())
+	{
+		HandleCloseWidget(Value);
+	}
+
+	switch (WidgetName)
+	{
+	case GameUserWidget::HackerLaserMonitor:
+		ActiveUIWidget = ActiveUIWidget = CreateWidget<UHackerLaserPuzzleWidget>(this, WidgetClass);
+		break;
+	default:
+		ActiveUIWidget = nullptr;
+	}
+	
+	// Add the widget to the viewport
+	//ActiveUIWidget = CreateWidget<UHackerLaserPuzzleWidget>(this, WidgetClass);
+	if (!ActiveUIWidget)return;
+	ActiveUIWidget->AddToViewport();
+
+	// Load UI Navigation Mapping Context
+	UEnhancedInputLocalPlayerSubsystem* Subsystem = LocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>();
+	if (!Subsystem)return;
+
+	// Add the UI mapping context with a higher priority
+	if (ACharacterParentClass* Character = Cast<ACharacterParentClass>(GetPawn()); Character && Character->IMC_UI)
+	{
+		Subsystem->AddMappingContext(Character->IMC_UI, 1);
+	}
+}
+
 void ACoopPlayerController::HandleCloseWidget(const FInputActionValue& Value)
 {
 	UE_LOG(LogTemp, Warning, TEXT("HandleCloseWidget"));

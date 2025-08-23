@@ -27,10 +27,6 @@ public:
 	
 	UFUNCTION()
 	void SetActiveDigitDisplay(UDigitDisplayWidget* Widget);
-	void HandleOpenPuzzle2Widget(const FInputActionValue& Value);
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI")
-	TSubclassOf<UGameWidgetParentClass> CameraWidgetClass;
 
 protected:
 	UPROPERTY()

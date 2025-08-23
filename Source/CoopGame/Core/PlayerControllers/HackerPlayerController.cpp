@@ -13,7 +13,7 @@ AHackerPlayerController::AHackerPlayerController()
 	static ConstructorHelpers::FClassFinder<UUserWidget> WidgetBP(TEXT("/Game/CoopGame/Widgets/ThirdPuzzle/WBP_HackerLaserCameraWidget"));
 	if (WidgetBP.Succeeded())
 	{
-		CameraWidgetClass = WidgetBP.Class;
+		WidgetClass = WidgetBP.Class;
 	}
 }
 
@@ -47,28 +47,3 @@ void AHackerPlayerController::SetActiveDigitDisplay(UDigitDisplayWidget* Widget)
 	DigitDisplayWidgetRef = Widget;
 }
 
-void AHackerPlayerController::HandleOpenPuzzle2Widget(const FInputActionValue& Value)
-{
-	ULocalPlayer* LocalPlayer = GetLocalPlayer();
-	if (!(LocalPlayer && CameraWidgetClass))return;
-
-	if (ActiveUIWidget && ActiveUIWidget->IsInViewport())
-	{
-		HandleCloseWidget(Value);
-	}
-	
-	// Add the widget to the viewport
-	ActiveUIWidget = CreateWidget<UHackerLaserPuzzleWidget>(this, CameraWidgetClass);
-	if (!ActiveUIWidget)return;
-	ActiveUIWidget->AddToViewport();
-
-	// Load UI Navigation Mapping Context
-	UEnhancedInputLocalPlayerSubsystem* Subsystem = LocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>();
-	if (!Subsystem)return;
-
-	// Add the UI mapping context with a higher priority
-	if (AHackerCharacter* HackerChar = Cast<AHackerCharacter>(GetPawn()); HackerChar && HackerChar->IMC_UI)
-	{
-		Subsystem->AddMappingContext(HackerChar->IMC_UI, 1);
-	}
-}

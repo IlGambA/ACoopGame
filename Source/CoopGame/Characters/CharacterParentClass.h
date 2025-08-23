@@ -55,7 +55,7 @@ public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	void ForwardHandleLeft(const FInputActionValue& Value);
 	void ForwardHandleRight(const FInputActionValue& Value);
-	void ForwardOpenWidget(const FInputActionValue& Value, FString WidgetName);
+	void ForwardOpenWidget(const FInputActionValue& Value, GameUserWidget WidgetName);
 	void ForwardCloseWidget(const FInputActionValue& Value);
 
 };

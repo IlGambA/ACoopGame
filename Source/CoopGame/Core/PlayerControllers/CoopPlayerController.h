@@ -9,10 +9,21 @@
 #include "GameFramework/PlayerState.h"
 #include "CoopGame/Widgets/GameWidgetParentClass.h"
 #include "GameFramework/PlayerController.h"
+#include "CoopGame/Widgets/HackerLaserPuzzleWidget.h"
 #include "CoopPlayerController.generated.h"
 
 class UGameWidgetParentClass;
 class UDigitDisplayWidget;
+
+UENUM(BlueprintType)
+enum class GameUserWidget : uint8
+{
+	None        UMETA(DisplayName="None"),
+	DigitDisplay UMETA(DisplayName="DigitDisplay"),
+	HackerLaserMonitor UMETA(DisplayName="HackerLaserMonitor"),
+	Keypad  UMETA(DisplayName="Keypad"),
+};
+
 
 /**
  * 
@@ -45,15 +56,18 @@ protected:
 	UPROPERTY()
 	UGameWidgetParentClass* ActiveUIWidget;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI")
+	TSubclassOf<UGameWidgetParentClass> WidgetClass;
+
 public:
 	
 	void HandleLeft(const FInputActionValue& Value);
 	void HandleRight(const FInputActionValue& Value);
+	void HandleOpenWidget(const FInputActionValue& Value, const GameUserWidget& String);
 	void HandleCloseWidget(const FInputActionValue& Value);
 
 	//Debug for code checking
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_ShowDebugMessage(const FString& Message);
-
-
+	
 };

@@ -22,7 +22,6 @@ void ACharacterParentClass::BeginPlay()
 void ACharacterParentClass::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
 }
 
 // Called to bind functionality to input
@@ -63,12 +62,12 @@ void ACharacterParentClass::ForwardHandleRight(const FInputActionValue& Value)
 	}
 }
 
-void ACharacterParentClass::ForwardOpenWidget(const FInputActionValue& Value, FString WidgetName)
+void ACharacterParentClass::ForwardOpenWidget(const FInputActionValue& Value, GameUserWidget WidgetName)
 {
-	// if (ACoopPlayerController* PC = Cast<ACoopPlayerController>(GetController()))
-	// {
-	// 	PC->HandleOpenWidget(Value, WidgetName);
-	// }
+	if (ACoopPlayerController* PC = Cast<ACoopPlayerController>(GetController()))
+	{
+		PC->HandleOpenWidget(Value, WidgetName);
+	}
 }
 
 void ACharacterParentClass::ForwardCloseWidget(const FInputActionValue& Value)
