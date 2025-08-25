@@ -25,13 +25,14 @@ protected:
 
 public:	
 	// Called every frame
-	virtual void Tick(float DeltaTime) override;
 private:
 	UPROPERTY(EditAnywhere)
 	UBoxComponent* BoxRef;
 	UPROPERTY()
 	ALaserHandler* LaserRef;
 
+	UPROPERTY(EditAnywhere)
+	FVector SpawnOffset;
 
 	FVector SpawnerOrigin;
 	FVector SpawnerBoxExtent;
@@ -40,6 +41,10 @@ private:
 	FVector LaserBoxExtent;
 	FVector LaserOffset;
 
+	FRotator SpawnRotation;
+	FActorSpawnParameters SpawnParams;
+
+
 	UPROPERTY(EditAnywhere)
 	FVector Offset;
 
@@ -47,10 +52,14 @@ private:
 
 	UPROPERTY(EditAnywhere, Category = "Spawning")
 	TSubclassOf<ALaserHandler> LaserClass;
+	UPROPERTY(EditAnywhere, Category = "Spawning")
+	TSubclassOf<ALaserHandler> FakeLaserClass;
 
+	int LaserNumber = 7;
 	UPROPERTY(EditAnywhere)
-	int LaserNumber = 5;
+	float LaserTimer = 5.f;
+
 	void SpawnCalculator();
-	void SpawnLaser(FVector, FRotator, FActorSpawnParameters);
+	void SpawnLaser();
 	
 };
