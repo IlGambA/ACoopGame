@@ -3,11 +3,16 @@
 
 #include "LaserSpawner.h"
 #include "Components/BoxComponent.h"
+#include "LaserHandler.h"
+#include "Kismet/KismetMathLibrary.h"
+#include "Math/UnrealMathUtility.h"
+
+
 // Sets default values
 ALaserSpawner::ALaserSpawner()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;
 	BoxRef = CreateDefaultSubobject<UBoxComponent>(TEXT("Box Component"));
 	RootComponent = BoxRef;
 }
@@ -16,13 +21,60 @@ ALaserSpawner::ALaserSpawner()
 void ALaserSpawner::BeginPlay()
 {
 	Super::BeginPlay();
-	
+	//Spawning a temp laser to get actor bounds
+	ALaserHandler* TempLaser = GetWorld()->SpawnActor<ALaserHandler>(LaserClass);
+	if (TempLaser)
+	{
+		TempLaser->GetActorBounds(false, LaserOrigin, LaserBoxExtent);
+		TempLaser->Destroy();
+	}
+	SpawnCalculator();
+
+	if (HasAuthority())
+	{
+		GetWorldTimerManager().SetTimer(
+			TimerHandle,
+			this,
+			&ALaserSpawner::SpawnLaser,
+			LaserTimer,
+			true);
+	}
 }
 
-// Called every frame
-void ALaserSpawner::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
 
+void ALaserSpawner::SpawnCalculator()
+{
+	//Calculating widhts and bounds
+	GetActorBounds(false, SpawnerOrigin, SpawnerBoxExtent);
+	float SpawnerWidth = SpawnerBoxExtent.X * 2.0f;
+	
+	SpawnParams.Owner = this;
+
+	float LaserWidth = LaserBoxExtent.X * 2.0f;
+	LaserOffset = FVector(LaserWidth, 0.f , 0.f);
+
+	LaserNumber = SpawnerWidth / (LaserWidth + Offset.X);
+}
+void ALaserSpawner::SpawnLaser()
+{
+	int SafeLaserNumber = FMath::RandRange(0, LaserNumber - 1);
+	FVector SpawnLocation = (SpawnerOrigin - SpawnerBoxExtent) + SpawnOffset; //Setting initial spawn location
+
+		for (int i = 0; i < LaserNumber; ++i)
+		{
+			if (LaserClass && FakeLaserClass)
+			{
+				if (i == SafeLaserNumber)
+				{
+					GetWorld()->SpawnActor<ALaserHandler>(FakeLaserClass, SpawnLocation , SpawnRotation, SpawnParams);
+					GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, FString::FromInt(SafeLaserNumber)); //Debug purpose
+				}
+				else
+				{
+					GetWorld()->SpawnActor<ALaserHandler>(LaserClass, SpawnLocation, SpawnRotation, SpawnParams);
+				}
+				SpawnLocation += LaserOffset + Offset;
+			}
+		}
 }
 
