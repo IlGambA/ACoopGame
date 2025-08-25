@@ -115,9 +115,9 @@ void ACoopPlayerController::HandleOpenWidget(const FInputActionValue& Value, con
 	if (!Subsystem)return;
 
 	// Add the UI mapping context with a higher priority
-	if (ACharacterParentClass* Character = Cast<ACharacterParentClass>(GetPawn()); Character && Character->IMC_UI)
+	if (ACharacterParentClass* CurrentCharacter = Cast<ACharacterParentClass>(GetPawn()); CurrentCharacter && CurrentCharacter->IMC_UI)
 	{
-		Subsystem->AddMappingContext(Character->IMC_UI, 1);
+		Subsystem->AddMappingContext(CurrentCharacter->IMC_UI, 1);
 	}
 }
 
