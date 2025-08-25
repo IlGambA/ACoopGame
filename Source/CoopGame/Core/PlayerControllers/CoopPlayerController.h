@@ -3,13 +3,28 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "InputActionValue.h"
 #include "CoopGame/Core/CoopGameState.h"
 #include "CoopGame/Core/GameModes/GameplayGameMode.h"
 #include "GameFramework/PlayerState.h"
+#include "CoopGame/Widgets/GameWidgetParentClass.h"
 #include "GameFramework/PlayerController.h"
+#include "CoopGame/Widgets/HackerLaserPuzzleWidget.h"
+#include "CoopGame/Widgets/DigitDisplayWidget.h"
 #include "CoopPlayerController.generated.h"
 
+class UGameWidgetParentClass;
 class UDigitDisplayWidget;
+
+UENUM(BlueprintType)
+enum class GameUserWidget : uint8
+{
+	None        UMETA(DisplayName="None"),
+	DigitDisplay UMETA(DisplayName="DigitDisplay"),
+	HackerLaserMonitor UMETA(DisplayName="HackerLaserMonitor"),
+	Keypad  UMETA(DisplayName="Keypad"),
+};
+
 
 /**
  * 
@@ -18,6 +33,8 @@ UCLASS()
 class COOPGAME_API ACoopPlayerController : public APlayerController
 {
 	GENERATED_BODY()
+
+private:
 
 public:
 	UFUNCTION(Exec)
@@ -36,13 +53,25 @@ protected:
 	/** [SERVER] -> [CLIENT] Riceve il messaggio dal server e lo mostra a schermo */
 	UFUNCTION(Client, Reliable)
 	void Client_ReceiveMessage(const FString& Message, const FString& SenderName);
-	
+
+	UPROPERTY()
+	UGameWidgetParentClass* ActiveUIWidget;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI")
+	TSubclassOf<UGameWidgetParentClass> DigitDisplayWidgetClass;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI")
+	TSubclassOf<UGameWidgetParentClass> LaserPuzzleWidgetClass;
 
 public:
+	
+	void HandleLeft(const FInputActionValue& Value);
+	void HandleRight(const FInputActionValue& Value);
+	void HandleOpenWidget(const FInputActionValue& Value, const GameUserWidget& String);
+	void HandleCloseWidget(const FInputActionValue& Value);
 
 	//Debug for code checking
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_ShowDebugMessage(const FString& Message);
-
-
+	
 };

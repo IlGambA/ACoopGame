@@ -23,7 +23,9 @@ protected:
 	virtual void BeginPlay() override;
 
 public:	
-	// Called every frame
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Laser")
+	UStaticMeshComponent* LaserMesh;
+	
 private:
 	UPROPERTY(EditAnywhere)
 	UBoxComponent* Collider;

@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "CoopPlayerController.h"
-#include "CoopGame/Widgets/DigitDisplayWidget.h"
+#include "CoopGame/Characters/Hacker/HackerCharacter.h"
 #include "HackerPlayerController.generated.h"
 
 /**
@@ -14,15 +14,15 @@ UCLASS()
 class COOPGAME_API AHackerPlayerController : public ACoopPlayerController
 {
 	GENERATED_BODY()
+
+	AHackerPlayerController();
+
+	virtual void BeginPlay() override;
 	
 public:
 	UFUNCTION(Client, Reliable)
 	void ReceiveKeypadCode(const TArray<int32>& KeypadCode);
-	
-	UFUNCTION()
-	void SetActiveDigitDisplay(UDigitDisplayWidget* Widget);
 
 protected:
-	UPROPERTY()
-	UDigitDisplayWidget* DigitDisplayWidgetRef;
+
 };
