@@ -8,6 +8,7 @@
 #include "Engine/CanvasRenderTarget2D.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
+#include "CoopGame/Core/Puzzle/SecurityCamera.h"
 #include "HackerLaserPuzzleWidget.generated.h"
 
 /**
