@@ -6,22 +6,20 @@
 // Sets default values
 ASecurityCamera::ASecurityCamera()
 {
-	CameraCapture = FindComponentByClass<USceneCaptureComponent2D>();
-	if (IsValid(CameraCapture))
-	{
-		CameraCapture->bCaptureEveryFrame = false;
-		CameraCapture->bCaptureOnMovement = false;
-	}
- 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = false;
-
 }
 
 // Called when the game starts or when spawned
 void ASecurityCamera::BeginPlay()
 {
 	Super::BeginPlay();
-	
+	CameraCapture = FindComponentByClass<USceneCaptureComponent2D>();
+	if (IsValid(CameraCapture))
+	{
+		CameraCapture->bCaptureEveryFrame = false;
+		CameraCapture->bCaptureOnMovement = false;
+	}
+	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+	PrimaryActorTick.bCanEverTick = false;
 }
 
 // Called every frame
