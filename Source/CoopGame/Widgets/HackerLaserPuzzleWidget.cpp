@@ -19,6 +19,20 @@ void UHackerLaserPuzzleWidget::NativeConstruct()
 	CameraFeedIndex = 0;
 }
 
+void UHackerLaserPuzzleWidget::NativeDestruct()
+{
+	Super::NativeDestruct();
+
+	for (int i = 0; i < SecurityCameras.Num(); i++)
+	{
+		if (ASecurityCamera* sc = Cast<ASecurityCamera>(SecurityCameras[i]))
+		{
+			sc->SetActive(false);
+		}
+	}
+	
+}
+
 void UHackerLaserPuzzleWidget::SetFeed()
 {
 
