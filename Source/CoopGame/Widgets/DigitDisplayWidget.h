@@ -3,10 +3,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Blueprint/UserWidget.h"
+#include "GameWidgetParentClass.h"
 #include "Components/Border.h"
 #include "Components/TextBlock.h"
-#include "CoopGame/Core/PlayerControllers/CoopPlayerController.h"
 #include "DigitDisplayWidget.generated.h"
 
 /**
@@ -14,7 +13,7 @@
  */
 
 UCLASS()
-class COOPGAME_API UDigitDisplayWidget : public UUserWidget
+class COOPGAME_API UDigitDisplayWidget : public UGameWidgetParentClass
 {
 	GENERATED_BODY()
 

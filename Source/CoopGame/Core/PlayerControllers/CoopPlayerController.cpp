@@ -3,8 +3,8 @@
 
 #include "CoopPlayerController.h"
 #include "Engine/Engine.h"
-#include "CoopGame/Widgets/DigitDisplayWidget.h"
 #include "../CoopGameState.h"
+#include "CoopGame/Characters/CharacterParentClass.h"
 
 
 void ACoopPlayerController::Say(const FString& Message)
@@ -62,5 +62,78 @@ void ACoopPlayerController::Multicast_ShowDebugMessage_Implementation(const FStr
 	if (GEngine)
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, Message);
+	}
+}
+
+void ACoopPlayerController::HandleLeft(const FInputActionValue& Value)
+{
+	if (ActiveUIWidget && ActiveUIWidget->IsInViewport())
+	{
+		ActiveUIWidget->OnLeftKeyPressed();
+	}
+}
+
+void ACoopPlayerController::HandleRight(const FInputActionValue& Value)
+{
+	if (ActiveUIWidget && ActiveUIWidget->IsInViewport())
+	{
+		ActiveUIWidget->OnRightKeyPressed();
+	}
+}
+
+void ACoopPlayerController::HandleOpenWidget(const FInputActionValue& Value, const GameUserWidget& WidgetName)
+{
+
+	ULocalPlayer* LocalPlayer = GetLocalPlayer();
+	if (!LocalPlayer)return;
+
+	if (ActiveUIWidget && ActiveUIWidget->IsInViewport())
+	{
+		HandleCloseWidget(Value);
+	}
+
+	switch (WidgetName)
+	{
+	case GameUserWidget::HackerLaserMonitor:
+		ActiveUIWidget = CreateWidget<UHackerLaserPuzzleWidget>(this, LaserPuzzleWidgetClass);
+		break;
+	case GameUserWidget::DigitDisplay:
+		ActiveUIWidget = CreateWidget<UDigitDisplayWidget>(this, DigitDisplayWidgetClass);
+		break;
+	default:
+		ActiveUIWidget = nullptr;
+	}
+	
+	// Add the widget to the viewport
+	//ActiveUIWidget = CreateWidget<UHackerLaserPuzzleWidget>(this, WidgetClass);
+	if (!ActiveUIWidget)return;
+	UE_LOG(LogTemp, Warning, TEXT("ActiveWidget: %s"), *ActiveUIWidget->GetName());
+	ActiveUIWidget->AddToViewport();
+
+	// Load UI Navigation Mapping Context
+	UEnhancedInputLocalPlayerSubsystem* Subsystem = LocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>();
+	if (!Subsystem)return;
+
+	// Add the UI mapping context with a higher priority
+	if (ACharacterParentClass* CurrentCharacter = Cast<ACharacterParentClass>(GetPawn()); CurrentCharacter && CurrentCharacter->IMC_UI)
+	{
+		Subsystem->AddMappingContext(CurrentCharacter->IMC_UI, 1);
+	}
+}
+
+void ACoopPlayerController::HandleCloseWidget(const FInputActionValue& Value)
+{
+	UE_LOG(LogTemp, Warning, TEXT("HandleCloseWidget"));
+	ULocalPlayer* LocalPlayer = GetLocalPlayer();
+	if (ActiveUIWidget && ActiveUIWidget->IsInViewport())
+	{
+		ActiveUIWidget->RemoveFromParent();
+		ActiveUIWidget = nullptr;
+		UEnhancedInputLocalPlayerSubsystem* Subsystem = LocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>();
+		if (!Subsystem)return;
+		if (ACharacterParentClass* CharacterClass = Cast<ACharacterParentClass>(GetPawn()); CharacterClass && CharacterClass->IMC_UI)
+		{
+			Subsystem->RemoveMappingContext(CharacterClass->IMC_UI);
+		}
 	}
 }

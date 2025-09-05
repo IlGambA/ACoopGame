@@ -57,7 +57,18 @@ UClass* AGameplayGameMode::GetDefaultPawnClassForController_Implementation(ACont
 		else
 		{
 			UE_LOG(LogGameMode, Warning, TEXT("GetDefaultPawnClassForController: No picked class for player %s, using default"),
-				*InController->GetName());
+			*InController->GetName());
+			#ifdef UE_BUILD_DEVELOPMENT
+			// Development only purpose. A level is selected by bypassing the lobby level
+			if (Cast<AHackerPlayerController>(InController))
+			{
+				return HackerCharacterDefinition->CharacterClass;
+			}
+			else if (Cast<AAgentPlayerController>(InController))
+			{
+				return AgentCharacterDefinition->CharacterClass;
+			}
+			#endif
 		}
 	}
 
@@ -83,11 +94,28 @@ AActor* AGameplayGameMode::FindPlayerStart_Implementation(AController* Player, c
 		}
 	}
 
+	
+
 	UCharacterDefinition* PickedDefinition = CoopPS->GetPickedCharacterDefinition();
 	if (!PickedDefinition)
 	{
 		UE_LOG(LogGameMode, Warning, TEXT("FindPlayerStart: PlayerState for %s has no picked character definition. Falling back to default spawn."), *Player->GetName());
-		return Super::FindPlayerStart_Implementation(Player, IncomingName);
+		// Development only purpose. A level is selected by bypassing the lobby level
+		#ifdef UE_BUILD_DEVELOPMENT
+		ACoopGameState* GameStateRef = GetGameState<ACoopGameState>();
+		if (AHackerPlayerController* HackerPC = Cast<AHackerPlayerController>(Player))
+		{
+			PickedDefinition = HackerCharacterDefinition;
+			CoopPS->SetCurrentSelectedCharacter(HackerCharacterDefinition);
+			GameStateRef->HackerPlayerController = HackerPC;
+		}
+		else if (AAgentPlayerController* AgentPC = Cast<AAgentPlayerController>(Player))
+		{
+			PickedDefinition = AgentCharacterDefinition;
+			CoopPS->SetCurrentSelectedCharacter(AgentCharacterDefinition);
+			GameStateRef->AgentPlayerController = AgentPC;
+		}
+		#endif
 	}
 
 	FName TargetTag;
@@ -166,6 +194,33 @@ void AGameplayGameMode::HandleSeamlessTravelPlayer(AController*& C)
 		GameStateRef->AgentPlayerController = AgentPC;
 	}
 }
+
+
+APlayerController* AGameplayGameMode::SpawnPlayerController(ENetRole InRemoteRole, const FString& Options)
+{
+	// Development only purpose. A level is selected by bypassing the lobby level
+	#ifdef UE_BUILD_DEVELOPMENT
+	TSubclassOf<APlayerController> ControllerClass = ACoopPlayerController::StaticClass();
+	
+	if (static_cast<int32>(InRemoteRole) == 1)
+	{
+		ControllerClass = AHackerPlayerController::StaticClass();
+	}
+	else if (static_cast<int32>(InRemoteRole) == 2)
+	{
+		ControllerClass = AAgentPlayerController::StaticClass();
+	}
+
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.ObjectFlags |= RF_Transient;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	
+	APlayerController* NewPC = GetWorld()->SpawnActor<APlayerController>(ControllerClass, SpawnParams);
+	return NewPC;
+	#endif
+	return Super::SpawnPlayerController(InRemoteRole, Options);
+}
+
 
 
 AGameplayGameMode::~AGameplayGameMode()

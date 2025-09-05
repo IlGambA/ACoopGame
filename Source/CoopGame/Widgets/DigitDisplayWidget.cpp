@@ -8,12 +8,6 @@
 void UDigitDisplayWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
-	if (AHackerPlayerController* PC = Cast<AHackerPlayerController>(GetOwningPlayer()))
-	{
-		PC->SetActiveDigitDisplay(this);
-		LastGuess = "";
-		PreviousGuess = "";
-	}
 }
 
 void UDigitDisplayWidget::SetDigits(const TArray<int32>& Guess, const TArray<int32>& Secret)
