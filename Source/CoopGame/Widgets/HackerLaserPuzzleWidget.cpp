@@ -17,6 +17,7 @@ void UHackerLaserPuzzleWidget::NativeConstruct()
 	UE_LOG(LogTemp, Display, TEXT("Cameras: %d"), SecurityCameras.Num());
 	
 	CameraFeedIndex = 0;
+	SetFeed();
 }
 
 void UHackerLaserPuzzleWidget::NativeDestruct()
