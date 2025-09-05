@@ -2,6 +2,7 @@
 
 #include "Keypad.h"
 #include "Components/BoxComponent.h"
+#include "GameFramework/Character.h"
 
 // Sets default values
 AKeypad::AKeypad()
@@ -13,11 +14,11 @@ AKeypad::AKeypad()
 	KeypadInteractionCollider = CreateDefaultSubobject<UBoxComponent>(TEXT("Collider Component"));
 	KeypadInteractionCollider->InitBoxExtent(FVector(30.0f, 30.0f, 30.0f));
 
-	// Set collision as query only for overlaps events and bind them to their functions
+	// Set collision as query only for overlaps events only with pawn
 	KeypadInteractionCollider->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-	KeypadInteractionCollider->SetCollisionResponseToAllChannels(ECollisionResponse::ECR_Overlap);
-	KeypadInteractionCollider->OnComponentBeginOverlap.AddDynamic(this, &AKeypad::OnInteractionBoxOverlapBegin);
-	KeypadInteractionCollider->OnComponentEndOverlap.AddDynamic(this, &AKeypad::OnInteractionBoxOverlapEnd);
+	KeypadInteractionCollider->SetCollisionObjectType(ECollisionChannel::ECC_WorldDynamic);
+	KeypadInteractionCollider->SetCollisionResponseToAllChannels(ECollisionResponse::ECR_Ignore);
+	KeypadInteractionCollider->SetCollisionResponseToChannel(ECollisionChannel::ECC_Pawn, ECollisionResponse::ECR_Overlap);
 
 	// Set box collision component as root component
 	RootComponent = KeypadInteractionCollider;
@@ -32,7 +33,10 @@ AKeypad::AKeypad()
 void AKeypad::BeginPlay()
 {
 	Super::BeginPlay();
-	
+
+	// Delegate the overlap functions
+	KeypadInteractionCollider->OnComponentBeginOverlap.AddDynamic(this, &AKeypad::OnInteractionBoxOverlapBegin);
+	KeypadInteractionCollider->OnComponentEndOverlap.AddDynamic(this, &AKeypad::OnInteractionBoxOverlapEnd);
 }
 
 // Called every frame
@@ -45,20 +49,60 @@ void AKeypad::Tick(float DeltaTime)
 // Do something when player interact with this object
 void AKeypad::ExecuteAction()
 {
-	UE_LOG(LogTemp, Warning, TEXT("INTERACTED"));
+	UE_LOG(LogTemp, Warning, TEXT("DO SOMETHING"));
 }
 
+// Get text for the UI prompt function
+FText AKeypad::GetUIPromptText() const
+{
+	return FText::FromString("Press E");
+}
+
+
+
 // --- OVERLAPS FUNCTIONS ---
+
 void AKeypad::OnInteractionBoxOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
 	int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	if (GEngine)
-		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("BEGIN OVERLAP"));
+	if (!OtherActor || (OtherActor == this))
+	{
+		return;
+	}
+
+	ACharacter* OverlapCharacter = Cast<ACharacter>(OtherActor);
+	if (OverlapCharacter)
+	{
+		// Check if OverlapChracter is the local player. It's need to execute this event only in local
+		if (!OverlapCharacter->IsLocallyControlled())
+		{
+			return;
+		}
+
+		//UE_LOG(LogTemp, Warning, TEXT("BEGIN OVERLAP"));
+
+		ShowUIInteractiveCommand();
+	}
 }
 
 void AKeypad::OnInteractionBoxOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
 	int32 OtherBodyIndex)
 {
-	if (GEngine)
-		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("END OVERLAP"));
+	if (!OtherActor || (OtherActor == this))
+	{
+		return;
+	}
+
+	ACharacter* OverlapCharacter = Cast<ACharacter>(OtherActor);
+	if (OverlapCharacter)
+	{
+		// Check if OverlapChracter is the local player. It's need to execute this event only in local
+		if (!OverlapCharacter->IsLocallyControlled())
+		{
+			return;
+		}
+
+		//UE_LOG(LogTemp, Warning, TEXT("END OVERLAP"));
+		HideUIInteractiveCommand();
+	}
 }

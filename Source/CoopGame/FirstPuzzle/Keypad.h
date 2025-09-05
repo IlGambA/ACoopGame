@@ -22,6 +22,17 @@ public:
 	UFUNCTION(BlueprintCallable)
 	virtual void ExecuteAction() override;
 
+
+	UFUNCTION(BlueprintImplementableEvent)
+	void ShowUIInteractiveCommand();
+
+	UFUNCTION(BlueprintImplementableEvent)
+	void HideUIInteractiveCommand();
+
+
+	// Get text for the UI prompt function
+	FText GetUIPromptText() const;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -47,4 +58,6 @@ public:
 	// Static mesh reference. Assignable in BP
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Mesh Component")
 	UStaticMeshComponent* KeypadMesh;
+
+private:
 };
