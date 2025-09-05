@@ -54,5 +54,8 @@ public:
 	
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Security Feeds", meta=(BindWidget))
     TArray<UCanvasRenderTarget2D*> CameraRenderTargets;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Security Feeds", meta=(BindWidget))
+	TArray<AActor*> SecurityCameras;
 	
 };
