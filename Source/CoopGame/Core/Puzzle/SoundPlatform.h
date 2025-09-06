@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "CoopGame/SoundPuzzle/SoundDataAsset.h"
 #include "SoundPlatform.generated.h"
 
 class UBoxComponent;
@@ -20,12 +21,29 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
+	
 private:
-	UPROPERTY(EditAnywhere)
-	TSubclassOf<USoundBase> Note;
+	UPROPERTY()
+	USoundBase* Note = nullptr;
 	UPROPERTY(EditAnywhere)
 	UBoxComponent* BoxCollision;
+	UPROPERTY(EditAnywhere)
+	UStaticMeshComponent* StaticMesh;
+	UPROPERTY(EditAnywhere, Category = "Sound")
+	USoundDataAsset* SoundAsset;
+
+	UPROPERTY(EditAnywhere, Category = "Sound")
+	int32 KeySoundNumber;
+
+	UFUNCTION()
+	void OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
+		AActor* OtherActor,
+		UPrimitiveComponent* OtherComp,
+		int32 OtherBodyIndex,
+		bool bFromSweep,
+		const FHitResult& SweepResult);
+	void PlayKeySound(const int32 );
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_PlaySound();
+
 };
