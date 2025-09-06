@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Components/SceneCaptureComponent2D.h"
 #include "SecurityCamera.generated.h"
 
 UCLASS()
@@ -22,5 +23,7 @@ protected:
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
-
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Security Camera")
+	USceneCaptureComponent2D* CameraCapture;
+	void SetActive(bool bIsActive);
 };

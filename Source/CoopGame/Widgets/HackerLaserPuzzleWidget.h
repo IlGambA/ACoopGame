@@ -8,6 +8,7 @@
 #include "Engine/CanvasRenderTarget2D.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
+#include "CoopGame/Core/Puzzle/SecurityCamera.h"
 #include "HackerLaserPuzzleWidget.generated.h"
 
 /**
@@ -21,6 +22,7 @@ class COOPGAME_API UHackerLaserPuzzleWidget : public UGameWidgetParentClass
 private:
 	
 	virtual void NativeConstruct() override;
+	virtual void NativeDestruct() override;
 
 	UPROPERTY(meta = (BindWidget))
 	UImage* CameraFeedImage;
@@ -53,5 +55,8 @@ public:
 	
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Security Feeds", meta=(BindWidget))
     TArray<UCanvasRenderTarget2D*> CameraRenderTargets;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Security Feeds", meta=(BindWidget))
+	TArray<AActor*> SecurityCameras;
 	
 };
