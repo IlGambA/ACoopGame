@@ -7,6 +7,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/Controller.h"
+#include "CoopGame/FirstPuzzle/InteractableObjectInterface.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
@@ -47,6 +48,19 @@ AAgentCharacter::AAgentCharacter()
 	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName); // Attach the camera to the end of the boom and let the boom adjust to match the controller orientation
 	FollowCamera->bUsePawnControlRotation = false; // Camera does not rotate relative to arm
 
+
+	// Find prompt widget BP class
+	static ConstructorHelpers::FClassFinder<UUserWidget> WidgetBPClass(TEXT("/CoopGame/Widgets/UI_Prompt/WBP_InteractPrompt"));
+	if (WidgetBPClass.Succeeded())
+	{
+		InteractWidgetClass = WidgetBPClass.Class;
+		UE_LOG(LogTemp, Warning, TEXT("WIDGET BP CLASS OK"));
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("WIDGET BP CLASS NOT FOUND"))
+	}
+
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
 }
@@ -55,6 +69,17 @@ void AAgentCharacter::BeginPlay()
 {
 	// Call the base class  
 	Super::BeginPlay();
+
+	// Create prompt widget, but not show it
+	if (InteractWidgetClass)
+	{
+		InteractWidget = CreateWidget<UUserWidget>(GetWorld(), InteractWidgetClass);
+		if (InteractWidget)
+		{
+			InteractWidget->AddToViewport();
+			InteractWidget->SetVisibility(ESlateVisibility::Hidden);
+		}
+	}
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -83,6 +108,9 @@ void AAgentCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComp
 
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AAgentCharacter::Look);
+
+		// Interact
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started, this, &AAgentCharacter::Interact);
 	}
 	else
 	{
@@ -123,5 +151,55 @@ void AAgentCharacter::Look(const FInputActionValue& Value)
 		// add yaw and pitch input to controller
 		AddControllerYawInput(LookAxisVector.X);
 		AddControllerPitchInput(LookAxisVector.Y);
+	}
+}
+
+void AAgentCharacter::Interact()
+{
+	if (NearbyInteractableObject && NearbyInteractableObject->Implements<UInteractableObjectInterface>())
+	{
+		(Cast<IInteractableObjectInterface>(NearbyInteractableObject))->ExecuteAction();
+	}
+}
+
+///////////////////////////////////////////////////////////////////////////////////////////////
+
+// Set the player's most nearby object. This function will be called by the instance of the object closest to the player
+void AAgentCharacter::SetNearbyInteractableObject(AActor* InteractableObject)
+{
+	NearbyInteractableObject = InteractableObject;
+
+	// Check if any of this objects are nullptr and if InteractableObject implements InteractableObjectInterface
+	if (!InteractableObject || !InteractWidget || InteractableObject->Implements<UInteractableObjectInterface>())
+		return;
+
+	// Get object's prompt text
+	FText InteractionText;
+	IInteractableObjectInterface* obj = Cast<IInteractableObjectInterface>(InteractableObject);
+	if (obj)
+	{
+		InteractionText = obj->GetUIPromptText();
+	}
+
+	// Update UI widget
+	UTextBlock* TextBlock = Cast<UTextBlock>(InteractWidget->GetWidgetFromName(TEXT("TextBlock_Prompt")));
+	if (TextBlock)
+	{
+		TextBlock->SetText(InteractionText);
+	}
+	InteractWidget->SetVisibility(ESlateVisibility::Visible);
+}
+
+// Clear the player's nearby object. This function will be called by the instance of the object closest to the player
+void AAgentCharacter::ClearNearbyInteractableObject(AActor* InteractableObject)
+{
+	if (NearbyInteractableObject == InteractableObject)
+	{
+		NearbyInteractableObject = nullptr;
+
+		if (InteractWidget)
+		{
+			InteractWidget->SetVisibility(ESlateVisibility::Hidden);
+		}
 	}
 }

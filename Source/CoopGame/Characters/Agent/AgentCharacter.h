@@ -13,6 +13,7 @@ class UCameraComponent;
 // class UInputMappingContext;
 // class UInputAction;
 struct FInputActionValue;
+class UUserWidget;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
@@ -45,6 +46,10 @@ class AAgentCharacter : public ACharacterParentClass
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* LookAction;
 
+	/** Interact Input Action */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* InteractAction;
+
 public:
 	AAgentCharacter();
 	
@@ -56,6 +61,9 @@ protected:
 
 	/** Called for looking input */
 	void Look(const FInputActionValue& Value);
+
+	/** Called for interact input */
+	void Interact();
 			
 
 protected:
@@ -70,5 +78,23 @@ public:
 	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 	/** Returns FollowCamera subobject **/
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+
+	// Set the player's most nearby object.
+	void SetNearbyInteractableObject(AActor* InteractableObject);
+	// Clear the player's nearby object.
+	void ClearNearbyInteractableObject(AActor* InteractableObject);
+
+private:
+	// Widget class
+	UPROPERTY()
+	TSubclassOf<UUserWidget> InteractWidgetClass;
+
+	// Widget istance
+	UPROPERTY()
+	UUserWidget* InteractWidget;
+
+	// Reference to nearby object
+	UPROPERTY()
+	AActor* NearbyInteractableObject;
 };
 

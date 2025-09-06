@@ -2,7 +2,7 @@
 
 #include "Keypad.h"
 #include "Components/BoxComponent.h"
-#include "GameFramework/Character.h"
+#include "CoopGame/Characters/Agent/AgentCharacter.h"
 
 // Sets default values
 AKeypad::AKeypad()
@@ -49,15 +49,11 @@ void AKeypad::Tick(float DeltaTime)
 // Do something when player interact with this object
 void AKeypad::ExecuteAction()
 {
-	UE_LOG(LogTemp, Warning, TEXT("DO SOMETHING"));
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Green, TEXT("DO DOMETHING"));
+	}
 }
-
-// Get text for the UI prompt function
-FText AKeypad::GetUIPromptText() const
-{
-	return FText::FromString("Press E");
-}
-
 
 
 // --- OVERLAPS FUNCTIONS ---
@@ -70,18 +66,17 @@ void AKeypad::OnInteractionBoxOverlapBegin(UPrimitiveComponent* OverlappedComp, 
 		return;
 	}
 
-	ACharacter* OverlapCharacter = Cast<ACharacter>(OtherActor);
+	AAgentCharacter* OverlapCharacter = Cast<AAgentCharacter>(OtherActor);
 	if (OverlapCharacter)
 	{
-		// Check if OverlapChracter is the local player. It's need to execute this event only in local
+		// Check if OverlapChracter is the local player. It's needed to execute this event only in local
 		if (!OverlapCharacter->IsLocallyControlled())
 		{
 			return;
 		}
 
 		//UE_LOG(LogTemp, Warning, TEXT("BEGIN OVERLAP"));
-
-		ShowUIInteractiveCommand();
+		OverlapCharacter->SetNearbyInteractableObject(this);
 	}
 }
 
@@ -93,16 +88,16 @@ void AKeypad::OnInteractionBoxOverlapEnd(UPrimitiveComponent* OverlappedComp, AA
 		return;
 	}
 
-	ACharacter* OverlapCharacter = Cast<ACharacter>(OtherActor);
+	AAgentCharacter* OverlapCharacter = Cast<AAgentCharacter>(OtherActor);
 	if (OverlapCharacter)
 	{
-		// Check if OverlapChracter is the local player. It's need to execute this event only in local
+		// Check if OverlapChracter is the local player. It's needed to execute this event only in local
 		if (!OverlapCharacter->IsLocallyControlled())
 		{
 			return;
 		}
 
 		//UE_LOG(LogTemp, Warning, TEXT("END OVERLAP"));
-		HideUIInteractiveCommand();
+		OverlapCharacter->ClearNearbyInteractableObject(this);
 	}
 }
