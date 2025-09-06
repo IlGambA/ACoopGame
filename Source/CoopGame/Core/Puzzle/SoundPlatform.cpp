@@ -52,7 +52,7 @@ void ASoundPlatform::PlayKeySound(const int32 KeyNumber)
 	if (SoundAsset)
 	{
 		Note = SoundAsset->GetKeySound(KeyNumber);
-		UGameplayStatics::PlaySoundAtLocation(this, Note, GetActorLocation());
+		UGameplayStatics::PlaySound2D(this, Note);
 	}
 	
 }
