@@ -3,11 +3,11 @@
 
 #include "SoundDataAsset.h"
 
-USoundBase* USoundDataAsset::GetKeySound(const int32 key) const
+USoundBase* USoundDataAsset::GetKeySound(const Notes NoteID) const
 {
-	if (!SoundMap.IsEmpty() && SoundMap.Contains(key))
+	if (!SoundMap.IsEmpty() && SoundMap.Contains(NoteID))
 	{
-		return SoundMap[key];
+		return SoundMap[NoteID];
 	}
 	return nullptr;
 }

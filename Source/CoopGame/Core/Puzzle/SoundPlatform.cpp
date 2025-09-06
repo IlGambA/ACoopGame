@@ -43,15 +43,15 @@ void ASoundPlatform::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 }
 void ASoundPlatform::Multicast_PlaySound_Implementation()
 {
-	PlayKeySound(KeySoundNumber);
-	GEngine->AddOnScreenDebugMessage(-1, 5,FColor::Red, FString::FromInt(KeySoundNumber));
+	PlayKeySound(NoteName);
+	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::FromInt(static_cast<int32>(NoteName)));
 	
 }
-void ASoundPlatform::PlayKeySound(const int32 KeyNumber)
+void ASoundPlatform::PlayKeySound(Notes NoteID)
 {
 	if (SoundAsset)
 	{
-		Note = SoundAsset->GetKeySound(KeyNumber);
+		Note = SoundAsset->GetKeySound(NoteID);
 		UGameplayStatics::PlaySound2D(this, Note);
 	}
 	

@@ -8,6 +8,7 @@
 #include "SoundPlatform.generated.h"
 
 class UBoxComponent;
+
 UCLASS()
 class COOPGAME_API ASoundPlatform : public AActor
 {
@@ -33,8 +34,7 @@ private:
 	USoundDataAsset* SoundAsset;
 
 	UPROPERTY(EditAnywhere, Category = "Sound")
-	int32 KeySoundNumber;
-
+	Notes NoteName;
 	UFUNCTION()
 	void OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 		AActor* OtherActor,
@@ -42,7 +42,7 @@ private:
 		int32 OtherBodyIndex,
 		bool bFromSweep,
 		const FHitResult& SweepResult);
-	void PlayKeySound(const int32 );
+	void PlayKeySound(Notes );
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_PlaySound();
 
