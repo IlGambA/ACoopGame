@@ -72,7 +72,11 @@ protected:
 	
 	// To add mapping context
 	virtual void BeginPlay();
-
+	
+protected:
+	// Widget BP class reference. Assignable from deatils panel
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
+	TSubclassOf<UUserWidget> InteractWidgetClass;
 public:
 	/** Returns CameraBoom subobject **/
 	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
@@ -85,16 +89,14 @@ public:
 	void ClearNearbyInteractableObject(AActor* InteractableObject);
 
 private:
-	// Widget class
-	UPROPERTY()
-	TSubclassOf<UUserWidget> InteractWidgetClass;
-
+	// Nearby object reference
+	AActor* NearbyInteractableObject;
+	
 	// Widget istance
-	UPROPERTY()
 	UUserWidget* InteractWidget;
 
-	// Reference to nearby object
-	UPROPERTY()
-	AActor* NearbyInteractableObject;
+private:
+	void ShowUIPrompt();
+	void HideUIPrompt();
 };
 

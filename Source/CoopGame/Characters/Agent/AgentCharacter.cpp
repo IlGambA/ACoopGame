@@ -48,18 +48,15 @@ AAgentCharacter::AAgentCharacter()
 	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName); // Attach the camera to the end of the boom and let the boom adjust to match the controller orientation
 	FollowCamera->bUsePawnControlRotation = false; // Camera does not rotate relative to arm
 
-
-	// Find prompt widget BP class
-	static ConstructorHelpers::FClassFinder<UUserWidget> WidgetBPClass(TEXT("/CoopGame/Widgets/UI_Prompt/WBP_InteractPrompt"));
+	/* 
+	// BRUTE FORCE LOADAING. DA APPROFONDIRE PERCHE' NON FUNZIONA
+	// Load Widget BP Class
+	static ConstructorHelpers::FClassFinder<UUserWidget> WidgetBPClass(TEXT("/CoopGame/Widgets/UI_Prompt/WBP_InteractPrompt.uasset"));
 	if (WidgetBPClass.Succeeded())
 	{
 		InteractWidgetClass = WidgetBPClass.Class;
-		UE_LOG(LogTemp, Warning, TEXT("WIDGET BP CLASS OK"));
 	}
-	else
-	{
-		UE_LOG(LogTemp, Warning, TEXT("WIDGET BP CLASS NOT FOUND"))
-	}
+	*/
 
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
@@ -77,8 +74,12 @@ void AAgentCharacter::BeginPlay()
 		if (InteractWidget)
 		{
 			InteractWidget->AddToViewport();
-			InteractWidget->SetVisibility(ESlateVisibility::Hidden);
+			HideUIPrompt();
 		}
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("InteractWidgetClass not assigned!"));
 	}
 }
 
@@ -160,6 +161,8 @@ void AAgentCharacter::Interact()
 	{
 		(Cast<IInteractableObjectInterface>(NearbyInteractableObject))->ExecuteAction();
 	}
+
+	HideUIPrompt();
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -170,8 +173,11 @@ void AAgentCharacter::SetNearbyInteractableObject(AActor* InteractableObject)
 	NearbyInteractableObject = InteractableObject;
 
 	// Check if any of this objects are nullptr and if InteractableObject implements InteractableObjectInterface
-	if (!InteractableObject || !InteractWidget || InteractableObject->Implements<UInteractableObjectInterface>())
+	if (!InteractableObject || !InteractWidget || !(InteractableObject->Implements<UInteractableObjectInterface>()))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("ERROR INTERACTABLE OBJECT REFERENCE"));
 		return;
+	}
 
 	// Get object's prompt text
 	FText InteractionText;
@@ -179,6 +185,7 @@ void AAgentCharacter::SetNearbyInteractableObject(AActor* InteractableObject)
 	if (obj)
 	{
 		InteractionText = obj->GetUIPromptText();
+		//UE_LOG(LogTemp, Warning, TEXT("TEXT OK"));
 	}
 
 	// Update UI widget
@@ -186,8 +193,10 @@ void AAgentCharacter::SetNearbyInteractableObject(AActor* InteractableObject)
 	if (TextBlock)
 	{
 		TextBlock->SetText(InteractionText);
+		//UE_LOG(LogTemp, Warning, TEXT("TEXTBLOCK OK"));
 	}
-	InteractWidget->SetVisibility(ESlateVisibility::Visible);
+
+	ShowUIPrompt();
 }
 
 // Clear the player's nearby object. This function will be called by the instance of the object closest to the player
@@ -197,9 +206,22 @@ void AAgentCharacter::ClearNearbyInteractableObject(AActor* InteractableObject)
 	{
 		NearbyInteractableObject = nullptr;
 
-		if (InteractWidget)
-		{
-			InteractWidget->SetVisibility(ESlateVisibility::Hidden);
-		}
+		HideUIPrompt();
+	}
+}
+
+void AAgentCharacter::ShowUIPrompt()
+{
+	if (InteractWidget && !(InteractWidget->IsVisible()))
+	{
+		InteractWidget->SetVisibility(ESlateVisibility::Visible);
+	}
+}
+
+void AAgentCharacter::HideUIPrompt()
+{
+	if (InteractWidget && InteractWidget->IsVisible())
+	{
+		InteractWidget->SetVisibility(ESlateVisibility::Hidden);
 	}
 }
