@@ -9,13 +9,44 @@
 /**
  * 
  */
+UENUM()
+enum  class Notes : uint8
+{
+	DO_1,
+	RE_1,
+	MI_1,
+	FA_1,
+	SOL_1,
+	LA_1,
+	SI_1,
+	REb_1,
+	MIb_1,
+	SOLb_1,
+	LAb_1,
+	SIb_1,
+	DO_2,
+	RE_2,
+	MI_2,
+	FA_2,
+	SOL_2,
+	LA_2,
+	SI_2,
+	REb_2,
+	MIb_2,
+	SOLb_2,
+	LAb_2,
+	SIb_2,
+
+};
 UCLASS()
 class COOPGAME_API USoundDataAsset : public UPrimaryDataAsset
 {
 	GENERATED_BODY()
 private:
 	UPROPERTY(EditAnywhere)
-	TMap<int32, USoundBase*> SoundMap;
+	TMap<Notes, USoundBase*> SoundMap;
+
+	
 public:
-	USoundBase* GetKeySound(const int) const;
+	USoundBase* GetKeySound(const Notes) const;
 };
