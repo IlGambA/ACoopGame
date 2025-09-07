@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameWidgetParentClass.h"
 #include "Components/Border.h"
+#include "Components/CanvasPanel.h"
 #include "Components/TextBlock.h"
 #include "DigitDisplayWidget.generated.h"
 
@@ -22,6 +23,9 @@ public:
 	void SetDigits(const TArray<int32>& Guess, const TArray<int32>& Secret);
 protected:
 	virtual void NativeConstruct() override;
+
+	UPROPERTY(meta = (BindWidget))
+	UCanvasPanel* DigitsContainer1;
 	
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* Digit1;
