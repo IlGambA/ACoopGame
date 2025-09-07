@@ -15,6 +15,13 @@ void UHackerLaserPuzzleWidget::NativeConstruct()
 
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ASecurityCamera::StaticClass(), SecurityCameras);
 	UE_LOG(LogTemp, Display, TEXT("Cameras: %d"), SecurityCameras.Num());
+
+	if (IsValid(CameraRenderTarget[0]))
+	{
+		FSlateBrush Brush;
+		Brush.SetResourceObject(CameraRenderTarget[0]);
+		CameraFeedImage->SetBrush(Brush);
+	}
 	
 	CameraFeedIndex = 0;
 	SetFeed();
@@ -46,13 +53,6 @@ void UHackerLaserPuzzleWidget::SetFeed()
 		CameraFeedIndex = 0;
 	}
 
-	if (CameraRenderTargets.IsValidIndex(CameraFeedIndex) && CameraFeedImage)
-	{
-		FSlateBrush Brush;
-		Brush.SetResourceObject(CameraRenderTargets[CameraFeedIndex]);
-		CameraFeedImage->SetBrush(Brush);
-	}
-
 	ShownCameraText->SetText(FText::FromString("Displaying Camera: " + FString::FromInt(CameraFeedIndex + 1)));
 
 	//Deactivate all cameras
@@ -63,7 +63,7 @@ void UHackerLaserPuzzleWidget::SetFeed()
 			if (ASecurityCamera* camera = Cast<ASecurityCamera>(SecurityCameras[i]))
 			{
 				camera->SetActive(i == CameraFeedIndex);
-				UE_LOG(LogTemp, Display, TEXT("Camera Activated"));
+				//UE_LOG(LogTemp, Display, TEXT("Camera Activated"));
 			}
 			else
 			{
