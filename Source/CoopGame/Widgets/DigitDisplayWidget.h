@@ -5,7 +5,9 @@
 #include "CoreMinimal.h"
 #include "GameWidgetParentClass.h"
 #include "Components/Border.h"
+#include "Components/HorizontalBoxSlot.h"
 #include "Components/CanvasPanel.h"
+#include "Components/HorizontalBox.h"
 #include "Components/TextBlock.h"
 #include "DigitDisplayWidget.generated.h"
 
@@ -25,7 +27,7 @@ protected:
 	virtual void NativeConstruct() override;
 
 	UPROPERTY(meta = (BindWidget))
-	UCanvasPanel* DigitsContainer1;
+	UHorizontalBox* DigitsContainer1;
 	
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* Digit1;

@@ -11,16 +11,28 @@
 void UDigitDisplayWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
-
-	UBorder* Border = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass()); ;
-	UTextBlock* TextBox = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
-
-	TextBox->SetText( FText::FromString("ASS"));
 	
-	Border->SetContent(TextBox);
-
-	DigitsContainer1->AddChildToCanvas(Border);
-	
+	if (ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState()))
+	{
+		for (int i = 0; i < GameStateRef->PuzzleSolution.Num(); i++)
+		{
+			UBorder* Border = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
+			UTextBlock* TextBox = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
+			
+			TextBox->SetText(FText::FromString(FString::FromInt(i)));
+			TextBox->SetColorAndOpacity(FSlateColor(FLinearColor::White));
+			TextBox->SetJustification(ETextJustify::Center);
+			TextBox->SetFont(FSlateFontInfo(FPaths::EngineContentDir() / TEXT("Slate/Fonts/Roboto-Bold.ttf"), 72) );
+			
+			Border->SetBrushColor(FLinearColor::Black);
+			Border->SetHorizontalAlignment(HAlign_Center);
+			Border->SetVerticalAlignment(VAlign_Center);
+			Border->SetContent(TextBox);
+			
+			UHorizontalBoxSlot* Slot = DigitsContainer1->AddChildToHorizontalBox(Border);
+			Slot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+		}
+	}
 }
 
 void UDigitDisplayWidget::SetDigits(const TArray<int32>& Guess, const TArray<int32>& Secret)
