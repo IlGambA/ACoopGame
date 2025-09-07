@@ -2,12 +2,25 @@
 
 
 #include "../Widgets/DigitDisplayWidget.h"
+
+#include "InputBehavior.h"
+#include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
 #include "CoopGame/Core/PlayerControllers/HackerPlayerController.h"
 
 void UDigitDisplayWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
+
+	UBorder* Border = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass()); ;
+	UTextBlock* TextBox = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
+
+	TextBox->SetText( FText::FromString("ASS"));
+	
+	Border->SetContent(TextBox);
+
+	DigitsContainer1->AddChildToCanvas(Border);
+	
 }
 
 void UDigitDisplayWidget::SetDigits(const TArray<int32>& Guess, const TArray<int32>& Secret)
