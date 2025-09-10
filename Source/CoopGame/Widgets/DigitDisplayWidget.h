@@ -26,39 +26,18 @@ public:
 protected:
 	virtual void NativeConstruct() override;
 
+	UPROPERTY()
+	TArray<UBorder*> DigitBorders;
+	UPROPERTY()
+	TArray<UTextBlock*> DigitTextBoxes;
+
 	UPROPERTY(meta = (BindWidget))
 	UHorizontalBox* DigitsContainer1;
-	
-	UPROPERTY(meta = (BindWidget))
-	UTextBlock* Digit1;
-
-	UPROPERTY(meta = (BindWidget))
-	UTextBlock* Digit2;
-
-	UPROPERTY(meta = (BindWidget))
-	UTextBlock* Digit3;
-
-	UPROPERTY(meta = (BindWidget))
-	UTextBlock* Digit4;
-	
-	UPROPERTY(meta = (BindWidget))
-	UBorder* DigitBorder1;
-	
-	UPROPERTY(meta = (BindWidget))
-	UBorder* DigitBorder2;
-	
-	UPROPERTY(meta = (BindWidget))
-	UBorder* DigitBorder3;
-	
-	UPROPERTY(meta = (BindWidget))
-	UBorder* DigitBorder4;
 
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* HistoryText;
 
 	FString LastGuess;
 	FString PreviousGuess;
-
-private:
-	void SetDigitVisual(int32 Index, int32 DigitChar, const FLinearColor& BackgroundColor);
+	
 };
