@@ -34,8 +34,6 @@ class COOPGAME_API ACoopPlayerController : public APlayerController
 {
 	GENERATED_BODY()
 
-private:
-
 public:
 	UFUNCTION(Exec)
 	void Say(const FString& Message);
@@ -57,16 +55,18 @@ protected:
 	UPROPERTY()
 	UGameWidgetParentClass* ActiveUIWidget;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI")
-	TSubclassOf<UGameWidgetParentClass> DigitDisplayWidgetClass;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
+	TSubclassOf<UDigitDisplayWidget> DigitDisplayWidgetClass;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI")
-	TSubclassOf<UGameWidgetParentClass> LaserPuzzleWidgetClass;
+	TSubclassOf<UHackerLaserPuzzleWidget> LaserPuzzleWidgetClass;
 
 public:
 	
 	void HandleLeft(const FInputActionValue& Value);
 	void HandleRight(const FInputActionValue& Value);
+
+	UFUNCTION(BlueprintCallable)
 	void HandleOpenWidget(const FInputActionValue& Value, const GameUserWidget& String);
 	void HandleCloseWidget(const FInputActionValue& Value);
 
