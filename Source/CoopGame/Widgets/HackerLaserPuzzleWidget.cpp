@@ -4,6 +4,7 @@
 #include "HackerLaserPuzzleWidget.h"
 
 #include "Components/TextBlock.h"
+#include "Kismet/GameplayStatics.h"
 
 void UHackerLaserPuzzleWidget::NativeConstruct()
 {
@@ -11,8 +12,33 @@ void UHackerLaserPuzzleWidget::NativeConstruct()
 
 	PrevCameraButton->OnClicked.AddDynamic(this, &UHackerLaserPuzzleWidget::OnPrevCameraClicked);
 	NextCameraButton->OnClicked.AddDynamic(this, &UHackerLaserPuzzleWidget::OnNextCameraClicked);
+
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ASecurityCamera::StaticClass(), SecurityCameras);
+	UE_LOG(LogTemp, Display, TEXT("Cameras: %d"), SecurityCameras.Num());
+
+	if (IsValid(CameraRenderTarget[0]))
+	{
+		FSlateBrush Brush;
+		Brush.SetResourceObject(CameraRenderTarget[0]);
+		CameraFeedImage->SetBrush(Brush);
+	}
 	
 	CameraFeedIndex = 0;
+	SetFeed();
+}
+
+void UHackerLaserPuzzleWidget::NativeDestruct()
+{
+	Super::NativeDestruct();
+
+	for (int i = 0; i < SecurityCameras.Num(); i++)
+	{
+		if (ASecurityCamera* sc = Cast<ASecurityCamera>(SecurityCameras[i]))
+		{
+			sc->SetActive(false);
+		}
+	}
+	
 }
 
 void UHackerLaserPuzzleWidget::SetFeed()
@@ -20,20 +46,30 @@ void UHackerLaserPuzzleWidget::SetFeed()
 
 	if (CameraFeedIndex < 0)
 	{
-		CameraFeedIndex = CameraRenderTargets.Num() -1;
+		CameraFeedIndex = SecurityCameras.Num() -1;
 	}
-	else if (CameraFeedIndex >= CameraRenderTargets.Num())
+	else if (CameraFeedIndex >= SecurityCameras.Num())
 	{
 		CameraFeedIndex = 0;
 	}
 
 	ShownCameraText->SetText(FText::FromString("Displaying Camera: " + FString::FromInt(CameraFeedIndex + 1)));
-	
-	if (CameraRenderTargets.IsValidIndex(CameraFeedIndex) && CameraFeedImage)
+
+	//Deactivate all cameras
+	for (int32 i = 0; i < SecurityCameras.Num(); i++)
 	{
-		FSlateBrush Brush;
-		Brush.SetResourceObject(CameraRenderTargets[CameraFeedIndex]);
-		CameraFeedImage->SetBrush(Brush);
+		if (SecurityCameras[i])
+		{
+			if (ASecurityCamera* camera = Cast<ASecurityCamera>(SecurityCameras[i]))
+			{
+				camera->SetActive(i == CameraFeedIndex);
+				//UE_LOG(LogTemp, Display, TEXT("Camera Activated"));
+			}
+			else
+			{
+				UE_LOG(LogTemp, Error, TEXT("Security Cameras is NULL"));
+			}
+		}
 	}
 }
 
