@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "Blueprint/WidgetTree.h"
 #include "CoreMinimal.h"
 #include "GameWidgetParentClass.h"
 #include "Components/Border.h"
