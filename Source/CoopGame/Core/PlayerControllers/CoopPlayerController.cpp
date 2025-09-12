@@ -83,7 +83,6 @@ void ACoopPlayerController::HandleRight(const FInputActionValue& Value)
 
 void ACoopPlayerController::HandleOpenWidget(const FInputActionValue& Value, const GameUserWidget& WidgetName)
 {
-
 	ULocalPlayer* LocalPlayer = GetLocalPlayer();
 	if (!LocalPlayer)return;
 
