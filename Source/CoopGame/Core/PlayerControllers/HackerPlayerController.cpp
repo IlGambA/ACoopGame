@@ -10,7 +10,8 @@ AHackerPlayerController::AHackerPlayerController()
 	UE_LOG( LogTemp, Warning, TEXT("HackerPlayerController Constructor"));
 	static ConstructorHelpers::FClassFinder<UUserWidget> LaserPuzzleWidgetBP(TEXT("/Game/CoopGame/Widgets/ThirdPuzzle/WBP_HackerLaserCameraWidget"));
 	static ConstructorHelpers::FClassFinder<UUserWidget> DigitDisplayWidgetBP(TEXT("/Game/CoopGame/Widgets/FirstPuzzle/WBP_DigitDisplay"));
-
+	static ConstructorHelpers::FClassFinder<UUserWidget> HackerSoundDisplayWidgetBP(TEXT("/Game/CoopGame/Widgets/FourthPuzzle/BP_HackerSoundDisplay"));
+	
 	if (LaserPuzzleWidgetBP.Succeeded())
 	{
 		LaserPuzzleWidgetClass = LaserPuzzleWidgetBP.Class;
@@ -18,6 +19,10 @@ AHackerPlayerController::AHackerPlayerController()
 	if (DigitDisplayWidgetBP.Succeeded())
 	{
 		DigitDisplayWidgetClass = DigitDisplayWidgetBP.Class;
+	}
+	if (HackerSoundDisplayWidgetBP.Succeeded())
+	{
+		HackerSoundDisplayClass = HackerSoundDisplayWidgetBP.Class;
 	}
 	
 }
