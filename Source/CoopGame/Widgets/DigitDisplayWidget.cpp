@@ -29,8 +29,8 @@ void UDigitDisplayWidget::NativeConstruct()
 			Border->SetVerticalAlignment(VAlign_Center);
 			Border->SetContent(TextBox);
 			
-			UHorizontalBoxSlot* Slot = DigitsContainer1->AddChildToHorizontalBox(Border);
-			Slot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+			UHorizontalBoxSlot* BoxSlot = DigitsContainer1->AddChildToHorizontalBox(Border);
+			BoxSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
 
 			DigitBorders.Add(Border);
 			DigitTextBoxes.Add(TextBox);
