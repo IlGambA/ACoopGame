@@ -20,10 +20,10 @@ UENUM(BlueprintType)
 enum class GameUserWidget : uint8
 {
 	None        UMETA(DisplayName="None"),
-	DigitDisplay UMETA(DisplayName="DigitDisplay"),
+	DigitPuzzleWidget UMETA(DisplayName="DigitPuzzleWidget"),
 	HackerLaserMonitor UMETA(DisplayName="HackerLaserMonitor"),
 	Keypad  UMETA(DisplayName="Keypad"),
-	HackerSoundDisplay UMETA(DisplayName = "HackerSoundDisplay")
+	SoudPuzzleWidget UMETA(DisplayName = "SoudPuzzleWidget")
 };
 
 

@@ -21,5 +21,5 @@ public:
 
 private:
 	UFUNCTION(Server, Reliable)
-	void Server_CheckSentCode(const TArray<int32>& Array);
+	void Server_CheckSentCode(const TArray<int32>& Array, const GameUserWidget widget);
 };
