@@ -30,9 +30,13 @@ class AAgentCharacter : public ACharacterParentClass
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera, meta = (AllowPrivateAccess = "true"))
 	UCameraComponent* FollowCamera;
 	
-	/** MappingContext */
+	/** Gameplay MappingContext */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
-	UInputMappingContext* DefaultMappingContext;
+	UInputMappingContext* GameplayMappingContext;
+
+	/** UI MappingContext */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputMappingContext* UIMappingContext;
 
 	/** Jump Input Action */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
@@ -53,6 +57,21 @@ class AAgentCharacter : public ACharacterParentClass
 public:
 	AAgentCharacter();
 	
+	/** Returns CameraBoom subobject **/
+	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
+	/** Returns FollowCamera subobject **/
+	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+
+	// Set the player's most nearby object.
+	void SetNearbyInteractableObject(AActor* InteractableObject);
+	// Clear the player's nearby object.
+	void ClearNearbyInteractableObject(AActor* InteractableObject);
+
+	// Lock player movement component.
+	void LockCharacterMovement() const;
+
+	// Unock player movement component 
+	void UnlockCharacterMovement() const;
 
 protected:
 
@@ -64,9 +83,7 @@ protected:
 
 	/** Called for interact input */
 	void Interact();
-			
 
-protected:
 	// APawn interface
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	
@@ -76,24 +93,18 @@ protected:
 protected:
 	// Widget BP class reference. Assignable from deatils panel
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
-	TSubclassOf<UUserWidget> InteractWidgetClass;
-public:
-	/** Returns CameraBoom subobject **/
-	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
-	/** Returns FollowCamera subobject **/
-	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+	TSubclassOf<UUserWidget> InteractUIWidgetClass;
 
-	// Set the player's most nearby object.
-	void SetNearbyInteractableObject(AActor* InteractableObject);
-	// Clear the player's nearby object.
-	void ClearNearbyInteractableObject(AActor* InteractableObject);
 
 private:
 	// Nearby object reference
 	AActor* NearbyInteractableObject;
 	
 	// Widget istance
-	UUserWidget* InteractWidget;
+	UUserWidget* InteractUIWidget;
+
+	// Local player enanched input subsystem reference
+	UEnhancedInputLocalPlayerSubsystem* Subsystem;
 
 private:
 	void ShowUIPrompt();

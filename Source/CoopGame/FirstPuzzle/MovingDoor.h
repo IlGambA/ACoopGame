@@ -40,6 +40,4 @@ public:
 private:
 	bool bIsLocked;		// Lock/Unlock door status
 	bool bIsOpen;		// Open/Close door status
-
-
 };

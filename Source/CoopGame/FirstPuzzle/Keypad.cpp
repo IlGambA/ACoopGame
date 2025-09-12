@@ -3,6 +3,9 @@
 #include "Keypad.h"
 #include "Components/BoxComponent.h"
 #include "CoopGame/Characters/Agent/AgentCharacter.h"
+#include <Kismet/GameplayStatics.h>
+
+
 
 // Sets default values
 AKeypad::AKeypad()
@@ -37,6 +40,21 @@ void AKeypad::BeginPlay()
 	// Delegate the overlap functions
 	KeypadInteractionCollider->OnComponentBeginOverlap.AddDynamic(this, &AKeypad::OnInteractionBoxOverlapBegin);
 	KeypadInteractionCollider->OnComponentEndOverlap.AddDynamic(this, &AKeypad::OnInteractionBoxOverlapEnd);
+
+	// Create KeypadUIWidgetClass istance
+	if (KeypadUIWidgetClass)
+	{
+		KeypadUIWidget = CreateWidget<UUserWidget>(GetWorld(), KeypadUIWidgetClass);
+		if (KeypadUIWidget)
+		{
+			KeypadUIWidget->AddToViewport();
+			KeypadUIWidget->SetVisibility(ESlateVisibility::Hidden);
+		}
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("KeypadUIWidgetClass not assigned!"));
+	}
 }
 
 // Called every frame
@@ -49,9 +67,54 @@ void AKeypad::Tick(float DeltaTime)
 // Do something when player interact with this object
 void AKeypad::ExecuteAction()
 {
+	/*
 	if (GEngine)
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Green, TEXT("DO DOMETHING"));
+	}
+	*/
+
+	if (KeypadUIWidget && !(KeypadUIWidget->IsVisible()))
+	{
+		ShowUIChangeInputMode();
+	}
+	else
+	{
+		HideUIChangeInputMode();
+	}
+
+}
+
+
+void AKeypad::ShowUIChangeInputMode()
+{
+	KeypadUIWidget->SetVisibility(ESlateVisibility::Visible);
+
+	FInputModeGameAndUI InputMode;
+
+	APlayerController* PlayerController = Cast<APlayerController>(UGameplayStatics::GetPlayerController(GetWorld(), 0));
+	if (PlayerController)
+	{
+		AAgentCharacter* AgentRef = Cast<AAgentCharacter>(PlayerController->GetPawn());
+		AgentRef->LockCharacterMovement();
+		PlayerController->SetInputMode(InputMode);
+		PlayerController->SetShowMouseCursor(true);
+	}
+}
+
+void AKeypad::HideUIChangeInputMode()
+{
+	KeypadUIWidget->SetVisibility(ESlateVisibility::Hidden);
+
+	FInputModeGameOnly InputMode;
+
+	APlayerController* PlayerController = Cast<APlayerController>(UGameplayStatics::GetPlayerController(GetWorld(), 0));
+	if (PlayerController)
+	{
+		AAgentCharacter* AgentRef = Cast<AAgentCharacter>(PlayerController->GetPawn());
+		AgentRef->UnlockCharacterMovement();
+		PlayerController->SetInputMode(InputMode);
+		PlayerController->SetShowMouseCursor(false);
 	}
 }
 

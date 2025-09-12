@@ -67,13 +67,13 @@ void AAgentCharacter::BeginPlay()
 	// Call the base class  
 	Super::BeginPlay();
 
-	// Create prompt widget, but not show it
-	if (InteractWidgetClass)
+	// Create prompt UI widget, but not show it
+	if (InteractUIWidgetClass)
 	{
-		InteractWidget = CreateWidget<UUserWidget>(GetWorld(), InteractWidgetClass);
-		if (InteractWidget)
+		InteractUIWidget = CreateWidget<UUserWidget>(GetWorld(), InteractUIWidgetClass);
+		if (InteractUIWidget)
 		{
-			InteractWidget->AddToViewport();
+			InteractUIWidget->AddToViewport();
 			HideUIPrompt();
 		}
 	}
@@ -91,9 +91,10 @@ void AAgentCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComp
 	// Add Input Mapping Context
 	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
 	{
-		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
+		Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer());
+		if (Subsystem)
 		{
-			Subsystem->AddMappingContext(DefaultMappingContext, 0);
+			Subsystem->AddMappingContext(GameplayMappingContext, 0);
 		}
 	}
 	
@@ -157,6 +158,8 @@ void AAgentCharacter::Look(const FInputActionValue& Value)
 
 void AAgentCharacter::Interact()
 {
+	ShowUIPrompt();
+
 	if (NearbyInteractableObject && NearbyInteractableObject->Implements<UInteractableObjectInterface>())
 	{
 		(Cast<IInteractableObjectInterface>(NearbyInteractableObject))->ExecuteAction();
@@ -173,7 +176,7 @@ void AAgentCharacter::SetNearbyInteractableObject(AActor* InteractableObject)
 	NearbyInteractableObject = InteractableObject;
 
 	// Check if any of this objects are nullptr and if InteractableObject implements InteractableObjectInterface
-	if (!InteractableObject || !InteractWidget || !(InteractableObject->Implements<UInteractableObjectInterface>()))
+	if (!InteractableObject || !InteractUIWidget || !(InteractableObject->Implements<UInteractableObjectInterface>()))
 	{
 		UE_LOG(LogTemp, Warning, TEXT("ERROR INTERACTABLE OBJECT REFERENCE"));
 		return;
@@ -189,7 +192,7 @@ void AAgentCharacter::SetNearbyInteractableObject(AActor* InteractableObject)
 	}
 
 	// Update UI widget
-	UTextBlock* TextBlock = Cast<UTextBlock>(InteractWidget->GetWidgetFromName(TEXT("TextBlock_Prompt")));
+	UTextBlock* TextBlock = Cast<UTextBlock>(InteractUIWidget->GetWidgetFromName(TEXT("TextBlock_Prompt")));
 	if (TextBlock)
 	{
 		TextBlock->SetText(InteractionText);
@@ -199,7 +202,7 @@ void AAgentCharacter::SetNearbyInteractableObject(AActor* InteractableObject)
 	ShowUIPrompt();
 }
 
-// Clear the player's nearby object. This function will be called by the instance of the object closest to the player
+// Clear the player's nearby object. This function will be called by the player instance of the object closest to the player
 void AAgentCharacter::ClearNearbyInteractableObject(AActor* InteractableObject)
 {
 	if (NearbyInteractableObject == InteractableObject)
@@ -210,18 +213,37 @@ void AAgentCharacter::ClearNearbyInteractableObject(AActor* InteractableObject)
 	}
 }
 
+void AAgentCharacter::LockCharacterMovement() const
+{
+	if (Subsystem)
+	{
+		Subsystem->RemoveMappingContext(GameplayMappingContext);	// Remove gameplay mapping context
+		Subsystem->AddMappingContext(UIMappingContext, 1);			// Add UI mapping mapping context
+	}
+}
+
+void AAgentCharacter::UnlockCharacterMovement() const
+{
+	if (Subsystem)
+	{
+		Subsystem->RemoveMappingContext(UIMappingContext);			// Remove UI mapping context
+		Subsystem->AddMappingContext(GameplayMappingContext, 0);	// Add gameplay mapping context
+	}
+}
+
 void AAgentCharacter::ShowUIPrompt()
 {
-	if (InteractWidget && !(InteractWidget->IsVisible()))
+	if (InteractUIWidget && !(InteractUIWidget->IsVisible()))
 	{
-		InteractWidget->SetVisibility(ESlateVisibility::Visible);
+		InteractUIWidget->SetVisibility(ESlateVisibility::Visible);
 	}
 }
 
 void AAgentCharacter::HideUIPrompt()
 {
-	if (InteractWidget && InteractWidget->IsVisible())
+	if (InteractUIWidget && InteractUIWidget->IsVisible())
 	{
-		InteractWidget->SetVisibility(ESlateVisibility::Hidden);
+		InteractUIWidget->SetVisibility(ESlateVisibility::Hidden);
 	}
 }
+

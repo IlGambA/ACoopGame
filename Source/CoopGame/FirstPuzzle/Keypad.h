@@ -8,6 +8,7 @@
 #include "Keypad.generated.h"
 
 class UBoxComponent;
+class UUserWidget;
 
 UCLASS()
 class COOPGAME_API AKeypad : public AActor, public IInteractableObjectInterface
@@ -37,17 +38,27 @@ protected:
 	void OnInteractionBoxOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
 		int32 OtherBodyIndex);
 
+	// Widget BP class reference. Assignable from deatils panel
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
+	TSubclassOf<UUserWidget> KeypadUIWidgetClass;
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
-	// Static mesh reference
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Collider Component")
+	// Collider reference
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Collider")
 	UBoxComponent* KeypadInteractionCollider;
 
 	// Static mesh reference. Assignable in BP
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Mesh Component")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Mesh")
 	UStaticMeshComponent* KeypadMesh;
 
+	// UI reference
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI")
+	UUserWidget* KeypadUIWidget;
+
 private:
+	void ShowUIChangeInputMode();
+	void HideUIChangeInputMode();
 };
