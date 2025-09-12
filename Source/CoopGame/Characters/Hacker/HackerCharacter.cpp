@@ -41,7 +41,7 @@ void AHackerCharacter::ForwardOpenPuzzle1Widget(const FInputActionValue& Value)
 	UE_LOG( LogTemp, Warning, TEXT("HackerCharacter::ForwardOpenPuzzle1Widget"));
 	if (AHackerPlayerController* PC = Cast<AHackerPlayerController>(GetController()))
 	{
-		PC->HandleOpenWidget(Value, GameUserWidget::DigitDisplay);
+		PC->HandleOpenWidget(Value, GameUserWidget::DigitPuzzleWidget);
 	}
 }
 

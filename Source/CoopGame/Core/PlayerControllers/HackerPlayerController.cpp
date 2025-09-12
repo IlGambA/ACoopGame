@@ -30,10 +30,10 @@ void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int32
 	{
 		switch (widget)
 		{
-		case GameUserWidget::DigitDisplay:
+		case GameUserWidget::DigitPuzzleWidget:
 			Cast<UDigitDisplayWidget>(ActiveUIWidget)->SetDigits(Array, GameStateRef->PuzzleSolution);
 			break;
-		case GameUserWidget::HackerSoundDisplay:
+		case GameUserWidget::SoudPuzzleWidget:
 			break;
 		default:
 			break;

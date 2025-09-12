@@ -3,16 +3,30 @@
 #include "AgentPlayerController.h"
 #include "HackerPlayerController.h"
 
-void AAgentPlayerController::Server_CheckSentCode_Implementation(const TArray<int32>& Array)
+void AAgentPlayerController::Server_CheckSentCode_Implementation(const TArray<int32>& Array, const GameUserWidget widget)
 {
 	AGameplayGameMode* GameModeRef = Cast<AGameplayGameMode>(GetWorld()->GetAuthGameMode());
 	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
 	UE_LOG(LogTemp, Warning, TEXT(" Array size Server: %d"), GameStateRef->PuzzleSolution.Num());
 
-	if (GameModeRef->CodePuzzleRef->CheckSolution(Array, GameStateRef->PuzzleSolution))
+	if (GameModeRef && GameStateRef)
 	{
-		Multicast_ShowDebugMessage(TEXT("Door Unlocked")); //Placeholder for unlock door function
+		switch (widget)
+		{
+		case GameUserWidget::DigitPuzzleWidget:
+			if (GameModeRef->CodePuzzleRef->CheckSolution(Array, GameStateRef->PuzzleSolution))
+			{
+				Multicast_ShowDebugMessage(TEXT("Door Unlocked")); //Placeholder for unlock door function
+			}
+			break;
+		case GameUserWidget::SoudPuzzleWidget:
+			break;
+		default:
+			break;
+		}
 	}
+	
+	
 	
 }
 
@@ -27,5 +41,5 @@ void AAgentPlayerController::SendArrayCode_Implementation(const TArray<int32>& A
 		HackerPC->ReceiveArrayCode(Array, widget);
 	}
 	
-	Server_CheckSentCode(Array);
+	Server_CheckSentCode(Array, widget);
 }
