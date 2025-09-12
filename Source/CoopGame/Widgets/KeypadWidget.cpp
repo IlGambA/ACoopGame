@@ -135,7 +135,7 @@ void UKeypadWidget::SendCode()
 {
 	if (InputCode.Num() == MaxCodeNumbers) //checking if all digits are inserted
 	{
-		PcRef->SendKeypadCode(InputCode);
+		PcRef->SendArrayCode(InputCode, GameUserWidget::DigitDisplay);
 		//Debug purpose
 		for (int i = 0; i < InputCode.Num(); ++i)
 		{

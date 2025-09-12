@@ -22,21 +22,30 @@ AHackerPlayerController::AHackerPlayerController()
 	
 }
 
-void AHackerPlayerController::ReceiveKeypadCode_Implementation(const TArray<int32>& KeypadCode)
+void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int32>& Array, GameUserWidget widget)
 {
 	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
-	UE_LOG(LogTemp, Warning, TEXT(" Array size Client: %d"), GameStateRef->PuzzleSolution.Num());
-	if (GEngine)
+
+	if (ActiveUIWidget && ActiveUIWidget->IsInViewport())
 	{
-		if (!(Cast<UDigitDisplayWidget>(ActiveUIWidget) && ActiveUIWidget->IsInViewport() ))
+		switch (widget)
+		{
+		case GameUserWidget::DigitDisplay:
+			Cast<UDigitDisplayWidget>(ActiveUIWidget)->SetDigits(Array, GameStateRef->PuzzleSolution);
+			break;
+		case GameUserWidget::HackerSoundDisplay:
+			break;
+		default:
+			break;
+		}
+	}
+	else
+	{
+		if (GEngine)
 		{
 			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("DigitDisplayWidgetRef not Instantiated"));
 			return;
 		}
-		UE_LOG(LogTemp, Warning, TEXT("DigitDisplayWidgetRef is %s"), 
-			ActiveUIWidget ? TEXT("VALID") : TEXT("NULL"));
-		
-		Cast<UDigitDisplayWidget>(ActiveUIWidget)->SetDigits(KeypadCode, GameStateRef->PuzzleSolution);
 	}
 }
 

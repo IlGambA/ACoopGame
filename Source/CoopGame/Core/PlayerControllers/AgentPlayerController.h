@@ -17,7 +17,7 @@ class COOPGAME_API AAgentPlayerController : public ACoopPlayerController
 
 public:
 	UFUNCTION(Server, Reliable)
-	void SendKeypadCode(const TArray<int32>& Array );
+	void SendArrayCode(const TArray<int32>& Array, const GameUserWidget widget );
 
 private:
 	UFUNCTION(Server, Reliable)
