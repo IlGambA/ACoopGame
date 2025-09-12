@@ -16,7 +16,7 @@ void AAgentPlayerController::Server_CheckSentCode_Implementation(const TArray<in
 	
 }
 
-void AAgentPlayerController::SendKeypadCode_Implementation(const TArray<int32>& Array)
+void AAgentPlayerController::SendArrayCode_Implementation(const TArray<int32>& Array, const GameUserWidget widget)
 {
 	if (!GetWorld()) return;
 	
@@ -24,7 +24,7 @@ void AAgentPlayerController::SendKeypadCode_Implementation(const TArray<int32>& 
 
 	if (IsValid(HackerPC))
 	{
-		HackerPC->ReceiveKeypadCode(Array);
+		HackerPC->ReceiveArrayCode(Array, widget);
 	}
 	
 	Server_CheckSentCode(Array);

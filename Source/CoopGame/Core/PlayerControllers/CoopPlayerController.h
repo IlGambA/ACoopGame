@@ -23,6 +23,7 @@ enum class GameUserWidget : uint8
 	DigitDisplay UMETA(DisplayName="DigitDisplay"),
 	HackerLaserMonitor UMETA(DisplayName="HackerLaserMonitor"),
 	Keypad  UMETA(DisplayName="Keypad"),
+	HackerSoundDisplay UMETA(DisplayName = "HackerSoundDisplay")
 };
 
 
