@@ -58,6 +58,10 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI")
 	UUserWidget* KeypadUIWidget;
 
+	// UI reference
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TARGET OBJECT REFERENCE")
+	AActor* TargetObject;
+
 private:
 	void ShowUIChangeInputMode();
 	void HideUIChangeInputMode();

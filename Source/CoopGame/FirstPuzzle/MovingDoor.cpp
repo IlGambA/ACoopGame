@@ -97,9 +97,14 @@ void AMovingDoor::OpenDoor()
 		if (GEngine)
 		{
 			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("OPEN"));
+			// move 160 verso +y
 		}
 		bIsOpen = true;
 	}
 
 	return;
+}
+
+void AMovingDoor::ExecuteAction()
+{
 }

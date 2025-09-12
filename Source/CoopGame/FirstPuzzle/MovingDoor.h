@@ -4,10 +4,11 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "InteractableObjectInterface.h"
 #include "MovingDoor.generated.h"
 
 UCLASS()
-class COOPGAME_API AMovingDoor : public AActor
+class COOPGAME_API AMovingDoor : public AActor, public IInteractableObjectInterface
 {
 	GENERATED_BODY()
 	
@@ -24,6 +25,10 @@ public:
 	bool IsOpen();
 	void CloseDoor();
 	void OpenDoor();
+
+	//Inherited functions from InteractableObjectInterface
+	UFUNCTION(BlueprintCallable)
+	virtual void ExecuteAction() override;
 
 protected:
 	// Called when the game starts or when spawned
