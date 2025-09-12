@@ -28,8 +28,8 @@ public:
 private:
 	UPROPERTY(EditAnywhere)
 	UBoxComponent* BoxRef;
-	UPROPERTY()
-	ALaserHandler* LaserRef;
+	//UPROPERTY()
+	//ALaserHandler* LaserRef;
 
 	UPROPERTY(EditAnywhere)
 	FVector SpawnOffset;
@@ -44,6 +44,11 @@ private:
 	FRotator SpawnRotation;
 	FActorSpawnParameters SpawnParams;
 
+	UPROPERTY(EditInstanceOnly)
+	FVector LaserDirection;
+
+	UPROPERTY(EditInstanceOnly)
+	float Speed;
 
 	UPROPERTY(EditAnywhere)
 	FVector Offset;

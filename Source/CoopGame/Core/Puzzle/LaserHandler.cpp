@@ -50,12 +50,19 @@ void ALaserHandler::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 
 void ALaserHandler::HandleCollision(AActor* ActorHit)
 {
-	if (ActorHit && RespawnPointRef)
+	if (ActorHit)
 	{
 		if (ActorHit->IsA(AAgentCharacter::StaticClass()) && bIsReal)
 		{
-			ActorHit->SetActorLocation(RespawnPointRef->RespawnPosition, false);
-			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, "Hit");
+			if (RespawnPointRef)
+			{
+				ActorHit->SetActorLocation(RespawnPointRef->RespawnPosition, false);
+			}
+			
+			if (GEngine)
+			{
+				GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, "Hit");
+			}
 		}
 		else if (ActorHit->ActorHasTag("LaserEndPoint"))
 		{

@@ -6,6 +6,7 @@
 #include "LaserHandler.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "Math/UnrealMathUtility.h"
+#include "CoopGame/Core/Components/LaserMovementComponent.h"
 
 
 // Sets default values
@@ -64,15 +65,19 @@ void ALaserSpawner::SpawnLaser()
 		{
 			if (LaserClass && FakeLaserClass)
 			{
+				ALaserHandler* LaserRef;
 				if (i == SafeLaserNumber)
 				{
-					GetWorld()->SpawnActor<ALaserHandler>(FakeLaserClass, SpawnLocation , SpawnRotation, SpawnParams);
+					LaserRef = GetWorld()->SpawnActor<ALaserHandler>(FakeLaserClass, SpawnLocation , SpawnRotation, SpawnParams);
+					
 					GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, FString::FromInt(SafeLaserNumber)); //Debug purpose
 				}
 				else
 				{
-					GetWorld()->SpawnActor<ALaserHandler>(LaserClass, SpawnLocation, SpawnRotation, SpawnParams);
+					LaserRef = GetWorld()->SpawnActor<ALaserHandler>(LaserClass, SpawnLocation, SpawnRotation, SpawnParams);
 				}
+				LaserRef->FindComponentByClass<ULaserMovementComponent>()->SetDirection(LaserDirection);
+				LaserRef->FindComponentByClass<ULaserMovementComponent>()->SetSpeed(Speed);
 				SpawnLocation += LaserOffset + Offset;
 			}
 		}
