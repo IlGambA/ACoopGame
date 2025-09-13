@@ -1,13 +1,16 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "SoundPuzzle/Piano.h"
+#include "Piano.h"
+#include "CoopGame/Core/Puzzle/SoundPlatform.h"
+#include "CoopGame/Core/Puzzle/KeycodePuzzle.h"
 
 // Sets default values
 APiano::APiano()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;
+	UtilsRef = new KeycodePuzzle;
 
 }
 
@@ -15,13 +18,32 @@ APiano::APiano()
 void APiano::BeginPlay()
 {
 	Super::BeginPlay();
-	
+	PuzzleSolution = { Notes::DO_1, Notes::RE_1,Notes::MI_1,Notes::FA_1 }; //Hardcoded at the moment
 }
 
-// Called every frame
-void APiano::Tick(float DeltaTime)
+
+void APiano::AddNote(Notes NoteID)
 {
-	Super::Tick(DeltaTime);
+	NoteArray.Add(NoteID);
+	
+	if (NoteArray.Num() > PuzzleSolution.Num())
+	{
+		NoteArray.RemoveAt(0);
 
+	}
+	for (Notes i : NoteArray)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Array (%d) : %d"), i , static_cast<int32>(i));
+	}
+	if (UtilsRef->CheckEquals(NoteArray, PuzzleSolution))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Combinazione giusta"))
+
+	}
 }
 
+APiano::~APiano()
+{
+	delete UtilsRef;
+	UtilsRef = nullptr;
+}

@@ -4,8 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "SoundDataAsset.h"
 #include "Piano.generated.h"
 
+class KeycodePuzzle;
 UCLASS()
 class COOPGAME_API APiano : public AActor
 {
@@ -14,13 +16,18 @@ class COOPGAME_API APiano : public AActor
 public:	
 	// Sets default values for this actor's properties
 	APiano();
-
+	~APiano();
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
-
 public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
+	void AddNote(Notes);
+
+	TArray<Notes> NoteArray;
+
+private:
+	TArray <Notes> PuzzleSolution;
+
+	KeycodePuzzle* UtilsRef;
 
 };
