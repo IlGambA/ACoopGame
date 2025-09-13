@@ -66,5 +66,5 @@ private:
 
 	void SpawnCalculator();
 	void SpawnLaser();
-	
+	void SpawnSingleLaser();
 };
