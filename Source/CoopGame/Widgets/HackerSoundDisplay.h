@@ -31,7 +31,8 @@ protected:
 	UHorizontalBox* NoteSequenceContainer;
 
 public:
-	UFUNCTION(BlueprintCallable)
+	UFUNCTION()
 	void SetNotes(const TArray<int32>& NoteSequence, const TArray<int32>& Secret);
-	
+	UFUNCTION()
+	void CreateNotes(int Size);
 };
