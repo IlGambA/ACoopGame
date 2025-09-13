@@ -8,7 +8,8 @@
 #include "SoundPlatform.generated.h"
 
 class UBoxComponent;
-
+class AAgentPlayerController;
+class APiano;
 UCLASS()
 class COOPGAME_API ASoundPlatform : public AActor
 {
@@ -33,6 +34,12 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Sound")
 	USoundDataAsset* SoundAsset;
 
+	UPROPERTY()
+	AAgentPlayerController* PCRef;
+
+	UPROPERTY()
+	APiano* PianoRef;
+
 	UPROPERTY(EditAnywhere, Category = "Sound")
 	Notes NoteName;
 	UFUNCTION()
@@ -45,5 +52,4 @@ private:
 	void PlayKeySound(Notes );
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_PlaySound();
-
 };

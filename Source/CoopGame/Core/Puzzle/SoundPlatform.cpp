@@ -4,6 +4,9 @@
 #include "SoundPlatform.h"
 #include "Components/BoxComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "CoopGame/SoundPuzzle/Piano.h"
+#include "CoopGame/Characters/Agent/AgentCharacter.h"
+#include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
 
 // Sets default values
 ASoundPlatform::ASoundPlatform()
@@ -26,6 +29,7 @@ void ASoundPlatform::BeginPlay()
 {
 	Super::BeginPlay();
 	BoxCollision->OnComponentBeginOverlap.AddDynamic(this, &ASoundPlatform::OnBeginOverlap);
+	PianoRef = Cast<APiano>(this->GetParentActor());
 }
 
 // Called every frame
@@ -36,24 +40,38 @@ void ASoundPlatform::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 	bool bFromSweep,
 	const FHitResult& SweepResult)
 {
-	if ( HasAuthority())
+	if (OtherActor->IsA(AAgentCharacter::StaticClass()))
 	{
-		Multicast_PlaySound();
+		PCRef = Cast<AAgentPlayerController>( OtherActor->GetInstigatorController());
+		PianoRef->AddNote(NoteName); //Populating Array
+		if (PCRef)
+		{
+			TArray<int8> Temp;
+			for (int8 i = 0; i < PianoRef->NoteArray.Num(); ++i)
+			{
+				Temp.Add(static_cast<int8>(PianoRef->NoteArray[i])); //Add a function to utility class
+
+			}
+			PCRef->SendArrayCode(Temp, GameUserWidget::SoudPuzzleWidget);
+
+		}
+		if (HasAuthority())
+		{
+			Multicast_PlaySound();
+		}
 	}
 }
 void ASoundPlatform::Multicast_PlaySound_Implementation()
 {
 	PlayKeySound(NoteName);
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::FromInt(static_cast<int32>(NoteName)));
+	
 	
 }
 void ASoundPlatform::PlayKeySound(Notes NoteID)
 {
 	if (SoundAsset)
 	{
-		Note = SoundAsset->GetKeySound(NoteID);
+		Note = SoundAsset->GetKeySound(NoteID); //Retrieve associated sound from ID
 		UGameplayStatics::PlaySound2D(this, Note);
 	}
-	
 }
-
