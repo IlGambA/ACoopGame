@@ -24,6 +24,8 @@ class COOPGAME_API UDigitDisplayWidget : public UGameWidgetParentClass
 public:
 	UFUNCTION(BlueprintCallable)
 	void SetDigits(const TArray<int32>& Guess, const TArray<int32>& Secret);
+	void CreateDigits(int Size);
+
 protected:
 	virtual void NativeConstruct() override;
 
