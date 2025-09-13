@@ -82,6 +82,13 @@ void ACoopGameState::RestorePlayerCharacterSelection(APlayerState* Player)
 	}
 }
 
+void ACoopGameState::SetAlarm(bool Value)
+{
+	// print alarm state
+	IsAlarmActive = Value;
+	GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, FString::Printf(TEXT("Is Alarm Active: %d"), IsAlarmActive));
+}
+
 void ACoopGameState::OnRep_SessionName()
 {
 	OnSessionNameReplicated.Broadcast(SessionName);
@@ -98,5 +105,6 @@ void ACoopGameState::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>&
 	DOREPLIFETIME_CONDITION_NOTIFY(ACoopGameState, SessionName, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME(ACoopGameState, PuzzleSolution);
 	DOREPLIFETIME(ACoopGameState, HackerPlayerController);
-	DOREPLIFETIME(ACoopGameState, AgentPlayerController); 
+	DOREPLIFETIME(ACoopGameState, AgentPlayerController);
+	DOREPLIFETIME(ACoopGameState, IsAlarmActive);
 }
