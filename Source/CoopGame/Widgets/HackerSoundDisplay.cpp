@@ -12,15 +12,15 @@ void UHackerSoundDisplay::NativeConstruct()
 
 	if (ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState()))
 	{
-		for (int i = 0; i < GameStateRef->PuzzleSolution.Num(); i++)
+		for (int i = 0; i < 18; i++)
 		{
 			UBorder* Border = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
 			UTextBlock* TextBox = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
 			
-			TextBox->SetText(FText::FromString("note"));
+			TextBox->SetText(FText::FromString("N"));
 			TextBox->SetColorAndOpacity(FSlateColor(FLinearColor::White));
 			TextBox->SetJustification(ETextJustify::Center);
-			TextBox->SetFont(FSlateFontInfo(FPaths::EngineContentDir() / TEXT("Slate/Fonts/Roboto-Bold.ttf"), 72) );
+			TextBox->SetFont(FSlateFontInfo(FPaths::EngineContentDir() / TEXT("Slate/Fonts/Roboto-Bold.ttf"), 64) );
 			
 			Border->SetBrushColor(FLinearColor::Black);
 			Border->SetHorizontalAlignment(HAlign_Center);
@@ -35,4 +35,12 @@ void UHackerSoundDisplay::NativeConstruct()
 		}
 	}
 	
+}
+
+void UHackerSoundDisplay::SetNotes(const TArray<int32>& NoteSequence, const TArray<int32>& Secret)
+{
+	for (int i = 0; i < NoteSequence.Num(); i++)
+	{
+		NoteBoxes[i]->SetText(FText::AsNumber(NoteSequence[i]));
+	}
 }

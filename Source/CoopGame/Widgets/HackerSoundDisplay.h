@@ -17,7 +17,6 @@
 UCLASS()
 class COOPGAME_API UHackerSoundDisplay : public UGameWidgetParentClass
 {
-
 protected:
 	virtual void NativeConstruct() override;
 	
@@ -30,5 +29,9 @@ protected:
 
 	UPROPERTY(meta = (BindWidget))
 	UHorizontalBox* NoteSequenceContainer;
+
+public:
+	UFUNCTION(BlueprintCallable)
+	void SetNotes(const TArray<int32>& NoteSequence, const TArray<int32>& Secret);
 	
 };
