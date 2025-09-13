@@ -18,8 +18,8 @@ class COOPGAME_API UDigitDisplayWidget : public UGameWidgetParentClass
 	GENERATED_BODY()
 
 public:
-	UFUNCTION(BlueprintCallable)
-	void SetDigits(const TArray<int32>& Guess, const TArray<int32>& Secret);
+	UFUNCTION()
+	void SetDigits(const TArray<int8>& Guess, const TArray<int8>& Secret);
 protected:
 	virtual void NativeConstruct() override;
 	
@@ -54,5 +54,5 @@ protected:
 	FString PreviousGuess;
 
 private:
-	void SetDigitVisual(int32 Index, int32 DigitChar, const FLinearColor& BackgroundColor);
+	void SetDigitVisual(int8 Index, int8 DigitChar, const FLinearColor& BackgroundColor);
 };

@@ -21,7 +21,7 @@ class COOPGAME_API AHackerPlayerController : public ACoopPlayerController
 	
 public:
 	UFUNCTION(Client, Reliable)
-	void ReceiveArrayCode(const TArray<int32>& Array, const GameUserWidget widget);
+	void ReceiveArrayCode(const TArray<int8>& Array, const GameUserWidget widget);
 
 protected:
 

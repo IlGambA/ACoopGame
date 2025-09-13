@@ -22,7 +22,7 @@ AHackerPlayerController::AHackerPlayerController()
 	
 }
 
-void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int32>& Array, GameUserWidget widget)
+void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>& Array, GameUserWidget widget)
 {
 	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
 
@@ -31,7 +31,7 @@ void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int32
 		switch (widget)
 		{
 		case GameUserWidget::DigitPuzzleWidget:
-			Cast<UDigitDisplayWidget>(ActiveUIWidget)->SetDigits(Array, GameStateRef->PuzzleSolution);
+			Cast<UDigitDisplayWidget>(ActiveUIWidget)->SetDigits(Array, GameStateRef->CodePuzzleSolution);
 			break;
 		case GameUserWidget::SoudPuzzleWidget:
 			break;

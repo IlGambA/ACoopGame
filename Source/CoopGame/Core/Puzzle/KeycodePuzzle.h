@@ -13,12 +13,29 @@ public:
 	KeycodePuzzle();
 	~KeycodePuzzle();
 
-	TArray<int32> CodeGeneration();
+	TArray<int8> CodeGeneration();
 	void DebugShowCode();
-	bool CheckSolution(const TArray<int32>& , const TArray<int32>& array);
-	TArray<int32> PuzzleCodeSolution;
+	TArray<int8> PuzzleCodeSolution;
+
+	template <typename T>
+	bool CheckEquals(const TArray<T>& input, const TArray<T>& solution)
+	{
+		if (input.Num() != solution.Num())
+		{
+			return false;
+		}
+
+		for (int i = 0; i < input.Num(); ++i)
+		{
+			if (input[i] != solution[i])
+			{
+				return false;
+			}
+		}
+		return true;
+	}
 
 private:
-	int32 SolutionMaxNumbers = 4;
+	int8 SolutionMaxNumbers = 4;
 
 };

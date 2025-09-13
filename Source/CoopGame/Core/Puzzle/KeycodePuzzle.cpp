@@ -10,7 +10,7 @@ KeycodePuzzle::KeycodePuzzle()
 KeycodePuzzle::~KeycodePuzzle()
 {
 }
-TArray<int32> KeycodePuzzle::CodeGeneration()
+TArray<int8> KeycodePuzzle::CodeGeneration()
 {
 	for (int i = 0; i < SolutionMaxNumbers; ++i)
 	{
@@ -30,20 +30,4 @@ void KeycodePuzzle::DebugShowCode()
 		}
 		GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, message);
 	}
-}
-bool KeycodePuzzle::CheckSolution(const TArray<int32>& input , const TArray<int32>& solution)
-{
-	if (input.Num() != solution.Num())
-	{
-		return false;
-	}
-
-	for (int i = 0; i < input.Num(); ++i)
-	{
-		if (input[i] != solution[i])
-		{
-			return false;
-		}
-	}
-	return true;
 }

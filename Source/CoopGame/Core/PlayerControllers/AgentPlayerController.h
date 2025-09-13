@@ -15,11 +15,13 @@ class COOPGAME_API AAgentPlayerController : public ACoopPlayerController
 {
 	GENERATED_BODY()
 
-public:
+public: 
+
 	UFUNCTION(Server, Reliable)
-	void SendArrayCode(const TArray<int32>& Array, const GameUserWidget widget );
+	
+	void SendArrayCode(const TArray<int8>& Array, const GameUserWidget widget );
 
 private:
 	UFUNCTION(Server, Reliable)
-	void Server_CheckSentCode(const TArray<int32>& Array, const GameUserWidget widget);
+	void Server_CheckSentCode(const TArray<int8>& Array, const GameUserWidget widget);
 };

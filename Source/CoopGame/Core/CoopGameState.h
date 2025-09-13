@@ -45,7 +45,10 @@ public:
 	UPROPERTY(Replicated)
 	TObjectPtr<AAgentPlayerController> AgentPlayerController;
 	UPROPERTY(Replicated)
-	TArray<int32> PuzzleSolution;
+	TArray<int8> CodePuzzleSolution;
+	UPROPERTY(Replicated)
+	TArray<int8> SoundPuzzleSolution;
+
 	// Funzione modificata per includere il PlayerState
 	void UpdateCharacterSelection(const UCharacterDefinition* selected, const UCharacterDefinition* deselected, class APlayerState* Player);
 
