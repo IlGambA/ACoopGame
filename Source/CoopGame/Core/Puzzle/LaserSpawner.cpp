@@ -82,4 +82,14 @@ void ALaserSpawner::SpawnLaser()
 			}
 		}
 }
+void ALaserSpawner::SpawnSingleLaser()
+{
+	FVector SpawnLocation = (SpawnerOrigin - SpawnerBoxExtent) + SpawnOffset; //Setting initial spawn location
 
+	ALaserHandler* LaserRef;
+	//SpawnRotation = sistemare questo;
+	LaserRef = GetWorld()->SpawnActor<ALaserHandler>(LaserClass, SpawnLocation, SpawnRotation, SpawnParams);
+	LaserRef->FindComponentByClass<ULaserMovementComponent>()->SetDirection(LaserDirection);
+	LaserRef->FindComponentByClass<ULaserMovementComponent>()->SetSpeed(Speed);
+	SpawnLocation += LaserOffset + Offset;
+}
