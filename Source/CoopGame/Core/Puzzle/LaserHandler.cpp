@@ -45,6 +45,8 @@ void ALaserHandler::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 	if (HasAuthority())
 	{
 		HandleCollision(OtherActor);
+		ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
+		GameStateRef->IsAlarmActive = true;
 	}
 }
 
