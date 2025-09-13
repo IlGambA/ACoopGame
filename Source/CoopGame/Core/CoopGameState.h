@@ -46,6 +46,10 @@ public:
 	TObjectPtr<AAgentPlayerController> AgentPlayerController;
 	UPROPERTY(Replicated)
 	TArray<int32> PuzzleSolution;
+	UPROPERTY(Replicated)
+	bool IsAlarmActive;
+	UPROPERTY(Replicated)
+	int32 RemainingTime;
 	// Funzione modificata per includere il PlayerState
 	void UpdateCharacterSelection(const UCharacterDefinition* selected, const UCharacterDefinition* deselected, class APlayerState* Player);
 
