@@ -10,11 +10,11 @@ void UDigitDisplayWidget::NativeConstruct()
 	Super::NativeConstruct();
 }
 
-void UDigitDisplayWidget::SetDigits(const TArray<int32>& Guess, const TArray<int32>& Secret)
+void UDigitDisplayWidget::SetDigits(const TArray<int8>& Guess, const TArray<int8>& Secret)
 {
 
 	FString CurrentGuess;
-	for (int32 Digit : Guess)
+	for (int8 Digit : Guess)
 	{
 		CurrentGuess += FString::FromInt(Digit);
 	}
@@ -63,7 +63,7 @@ void UDigitDisplayWidget::SetDigits(const TArray<int32>& Guess, const TArray<int
 }
 
 
-void UDigitDisplayWidget::SetDigitVisual(int32 Index, int32 DigitChar, const FLinearColor& BackgroundColor)
+void UDigitDisplayWidget::SetDigitVisual(int8 Index, int8 DigitChar, const FLinearColor& BackgroundColor)
 {
 	UTextBlock* TextBlock = nullptr;
 	UBorder* Border = nullptr;
