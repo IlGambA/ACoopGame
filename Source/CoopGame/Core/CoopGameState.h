@@ -47,8 +47,9 @@ public:
 	UPROPERTY(Replicated)
 	TArray<int8> CodePuzzleSolution;
 	UPROPERTY(Replicated)
-	TArray<int8> SoundPuzzleSolution;
-
+	bool IsAlarmActive;
+	UPROPERTY(Replicated)
+	int32 GameTimer;
 	// Funzione modificata per includere il PlayerState
 	void UpdateCharacterSelection(const UCharacterDefinition* selected, const UCharacterDefinition* deselected, class APlayerState* Player);
 
@@ -65,6 +66,9 @@ public:
 	// Funzione per ripristinare la selezione dopo il travel
 	UFUNCTION(BlueprintCallable)
 	void RestorePlayerCharacterSelection(class APlayerState* Player);
+
+	UFUNCTION()
+	void SetAlarm(bool Value);
 
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_SessionName)

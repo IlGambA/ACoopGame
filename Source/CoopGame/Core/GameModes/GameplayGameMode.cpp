@@ -26,8 +26,13 @@ void AGameplayGameMode::BeginPlay()
 	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
 	if (CodePuzzleRef && GameStateRef)
 	{
-		GameStateRef->PuzzleSolution =  CodePuzzleRef->CodeGeneration();
+		GameStateRef->CodePuzzleSolution =  CodePuzzleRef->CodeGeneration();
 		CodePuzzleRef->DebugShowCode();
+	}
+	if (GameStateRef)
+	{
+		GameStateRef->GameTimer = GameDuration; 
+		StartCountdown(GameStateRef->GameTimer);
 	}
 }
 
@@ -221,6 +226,32 @@ APlayerController* AGameplayGameMode::SpawnPlayerController(ENetRole InRemoteRol
 	return Super::SpawnPlayerController(InRemoteRole, Options);
 }
 
+
+void AGameplayGameMode::StartCountdown(int32 Duration)
+{
+	if (ACoopGameState* GameStateRef = GetGameState<ACoopGameState>())
+	{
+		// Tick every second
+		GameStateRef->GameTimer = Duration;
+		GetWorldTimerManager().SetTimer(CountdownTimerHandle,this,&AGameplayGameMode::TickCountdown,1.0f,true);
+	}
+}
+
+void AGameplayGameMode::TickCountdown()
+{
+	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
+	if (GameStateRef && GameStateRef->GameTimer > 0)
+	{
+		GameStateRef->GameTimer--;
+		// uncomment to print remaining timer on screen
+		//GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, FString::Printf(TEXT("GameTime: %d"), GameStateRef->GameTimer));
+		if (GameStateRef->GameTimer <= 0)
+		{
+			GetWorldTimerManager().ClearTimer(CountdownTimerHandle);
+			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, TEXT("Finish Countdown Timer"));
+		}
+	}
+}
 
 
 AGameplayGameMode::~AGameplayGameMode()

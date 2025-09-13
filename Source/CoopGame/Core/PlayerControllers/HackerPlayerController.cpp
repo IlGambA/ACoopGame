@@ -43,7 +43,7 @@ void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>
 	{
 		if (GEngine)
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("DigitDisplayWidgetRef not Instantiated"));
+			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("Array Received, but there is no Active Widget"));
 			return;
 		}
 	}
