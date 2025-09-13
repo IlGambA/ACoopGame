@@ -243,8 +243,8 @@ void AGameplayGameMode::TickCountdown()
 	if (GameStateRef && GameStateRef->GameTimer > 0)
 	{
 		GameStateRef->GameTimer--;
-		GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, FString::Printf(TEXT("GameTime: %d"), GameStateRef->GameTimer));
-
+		// uncomment to print remaining timer on screen
+		//GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, FString::Printf(TEXT("GameTime: %d"), GameStateRef->GameTimer));
 		if (GameStateRef->GameTimer <= 0)
 		{
 			GetWorldTimerManager().ClearTimer(CountdownTimerHandle);
