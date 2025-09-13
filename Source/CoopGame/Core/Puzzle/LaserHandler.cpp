@@ -45,8 +45,6 @@ void ALaserHandler::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 	if (HasAuthority())
 	{
 		HandleCollision(OtherActor);
-		ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
-		GameStateRef->IsAlarmActive = true;
 	}
 }
 
@@ -58,6 +56,8 @@ void ALaserHandler::HandleCollision(AActor* ActorHit)
 		{
 			ActorHit->SetActorLocation(RespawnPointRef->RespawnPosition, false);
 			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, "Hit");
+			ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
+			GameStateRef->SetAlarm(true);
 		}
 		else if (ActorHit->ActorHasTag("LaserEndPoint"))
 		{
