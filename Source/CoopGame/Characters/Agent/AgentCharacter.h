@@ -4,10 +4,9 @@
 
 #include "CoreMinimal.h"
 #include "CoopGame/Characters/CharacterParentClass.h"
-#include "GameFramework/Character.h"
 #include "AgentCharacter.generated.h"
 
-UCLASS(config=Game)
+UCLASS()
 class AAgentCharacter : public ACharacterParentClass
 {
 	GENERATED_BODY()
