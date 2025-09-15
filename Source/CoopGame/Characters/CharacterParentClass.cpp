@@ -150,7 +150,7 @@ void ACharacterParentClass::ForwardHandleLeft(const FInputActionValue& Value)
 {
 	if (ACoopPlayerController* PC = Cast<ACoopPlayerController>(GetController()))
 	{
-		PC->HandleLeft(Value);
+		//PC->HandleLeft(Value);
 	}
 }
 
@@ -158,15 +158,15 @@ void ACharacterParentClass::ForwardHandleRight(const FInputActionValue& Value)
 {
 	if (ACoopPlayerController* PC = Cast<ACoopPlayerController>(GetController()))
 	{
-		PC->HandleRight(Value);
+		//PC->HandleRight(Value);
 	}
 }
 
-void ACharacterParentClass::ForwardOpenWidget(const FInputActionValue& Value, GameUserWidget WidgetName)
+void ACharacterParentClass::ForwardOpenWidget(const FInputActionValue& Value)
 {
 	if (ACoopPlayerController* PC = Cast<ACoopPlayerController>(GetController()))
 	{
-		PC->HandleOpenWidget(Value, WidgetName);
+		//PC->HandleOpenWidget(Value, WidgetName);
 	}
 }
 
@@ -174,6 +174,6 @@ void ACharacterParentClass::ForwardCloseWidget(const FInputActionValue& Value)
 {
 	if (ACoopPlayerController* PC = Cast<ACoopPlayerController>(GetController()))
 	{
-		PC->HandleCloseWidget(Value);
+		//PC->HandleCloseWidget(Value);
 	}
 }

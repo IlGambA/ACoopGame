@@ -2,6 +2,9 @@
 
 #include "AgentPlayerController.h"
 #include "HackerPlayerController.h"
+#include "CoopGame/Core/GameModes/GameplayGameMode.h"
+#include "CoopGame/Core/Puzzle/KeycodePuzzle.h"
+
 
 void AAgentPlayerController::Server_CheckSentCode_Implementation(const TArray<int32>& Array)
 {

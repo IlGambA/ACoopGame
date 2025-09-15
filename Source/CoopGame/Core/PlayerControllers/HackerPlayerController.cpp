@@ -2,49 +2,79 @@
 
 
 #include "HackerPlayerController.h"
-#include "CoopGame/Characters/Hacker/HackerCharacter.h"
+
+#include "Kismet/GameplayStatics.h"
+#include "Components/Widget.h"
 #include "Components/WidgetComponent.h"
+#include "Components/WidgetSwitcher.h"
 
+#include "CoopGame/Characters/Hacker/HackerCharacter.h"
+#include "CoopGame/Widgets/HackerMonitorWidget.h"
+#include "CoopGame/Core/Puzzle/HackerMonitor.h"
+#include "CoopGame/Widgets/DigitDisplayWidget.h"
 
-AHackerPlayerController::AHackerPlayerController()
+void AHackerPlayerController::BeginPlay()
 {
-	//UE_LOG( LogTemp, Warning, TEXT("HackerPlayerController Constructor"));
-	//static ConstructorHelpers::FClassFinder<UUserWidget> LaserPuzzleWidgetBP(TEXT("/Game/CoopGame/Widgets/ThirdPuzzle/WBP_HackerLaserCameraWidget"));
-	//static ConstructorHelpers::FClassFinder<UUserWidget> DigitDisplayWidgetBP(TEXT("/Game/CoopGame/Widgets/FirstPuzzle/WBP_DigitDisplay"));
+    Super::BeginPlay();
 
-	//if (LaserPuzzleWidgetBP.Succeeded())
-	//{
-	//	LaserPuzzleWidgetClass = LaserPuzzleWidgetBP.Class;
-	//}
-	//if (DigitDisplayWidgetBP.Succeeded())
-	//{
-	//	DigitDisplayWidgetClass = DigitDisplayWidgetBP.Class;
-	//}
-	
+    TArray<AActor*> FoundActors;
+    UGameplayStatics::GetAllActorsOfClass(GetWorld(), AHackerMonitor::StaticClass(), FoundActors);
+
+    if (FoundActors.Num() > 0)
+    {
+        HackerMonitor = Cast<AHackerMonitor>(FoundActors[0]);
+        if (HackerMonitor)
+        {
+            UE_LOG(LogTemp, Warning, TEXT("HackerMonitor found successfully!"));
+        }
+    }
+    else
+    {
+        UE_LOG(LogTemp, Error, TEXT("No HackerMonitor found in scene!"));
+    }
 }
+
 
 void AHackerPlayerController::ReceiveKeypadCode_Implementation(const TArray<int32>& KeypadCode)
 {
 	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
 	UE_LOG(LogTemp, Warning, TEXT(" Array size Client: %d"), GameStateRef->PuzzleSolution.Num());
-	if (GEngine)
-	{
-		
-		if (!(Cast<UDigitDisplayWidget>(ActiveUIWidget) && ActiveUIWidget->IsInViewport() ))
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("DigitDisplayWidgetRef not Instantiated"));
-			return;
-		}
-		UE_LOG(LogTemp, Warning, TEXT("DigitDisplayWidgetRef is %s"), 
-			ActiveUIWidget ? TEXT("VALID") : TEXT("NULL"));
-		
-		Cast<UDigitDisplayWidget>(ActiveUIWidget)->SetDigits(KeypadCode, GameStateRef->PuzzleSolution);
-	}
+	
+    if (HackerMonitor)
+    {
+        if (UWidgetComponent* WidgetComponent = HackerMonitor->FindComponentByClass<UWidgetComponent>())
+        {
+            if (UHackerMonitorWidget* HackerMonitorWidget = Cast<UHackerMonitorWidget>(WidgetComponent->GetUserWidgetObject()))
+            {
+                if (UWidget* ActiveWidget = HackerMonitorWidget->GetWidgetSwitcher()->GetActiveWidget())
+                {
+                    if (UDigitDisplayWidget* DigitDisplayWidget = Cast<UDigitDisplayWidget>(ActiveWidget))
+                    {
+                        DigitDisplayWidget->SetDigits(KeypadCode, GameStateRef->PuzzleSolution);
+                    }
+                    else
+                    {
+                        if (GEngine)
+                        {
+                            GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("Active widget is not DigitDisplayWidget"));
+                        }
+                    }
+                }
+            }
+            else
+            {
+                if (GEngine)
+                {
+                    GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("Cannot cast to HackerMonitorWidget"));
+                }
+            }
+        }
+        else
+        {
+            if (GEngine)
+            {
+                GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("WidgetComponent not found"));
+            }
+        }
+    }
 }
-
-void AHackerPlayerController::BeginPlay()
-{
-	Super::BeginPlay();
-}
-
-

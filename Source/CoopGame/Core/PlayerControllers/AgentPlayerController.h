@@ -4,7 +4,6 @@
 
 #include "CoreMinimal.h"
 #include "CoopPlayerController.h"
-#include "../Puzzle/KeycodePuzzle.h"
 #include "AgentPlayerController.generated.h"
 
 /**
