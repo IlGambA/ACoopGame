@@ -40,20 +40,21 @@ void ASoundPlatform::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 	bool bFromSweep,
 	const FHitResult& SweepResult)
 {
-	if (OtherActor->IsA(AAgentCharacter::StaticClass()))
+	if (OtherActor->IsA(AAgentCharacter::StaticClass()) && PianoRef)
 	{
 		PCRef = Cast<AAgentPlayerController>( OtherActor->GetInstigatorController());
-		PianoRef->AddNote(NoteName); //Populating Array
-		if (PCRef)
+		
+		if (PCRef && !PianoRef->b_IsPuzzleSolved)
 		{
+			PianoRef->AddNote(NoteName); //Populating Array		
+
 			TArray<int8> Temp;
 			for (int8 i = 0; i < PianoRef->NoteArray.Num(); ++i)
 			{
-				Temp.Add(static_cast<int8>(PianoRef->NoteArray[i])); //Add a function to utility class
+				Temp.Add(static_cast<int8>(PianoRef->NoteArray[i])); //Add this as a function to utility class
 
 			}
 			PCRef->SendArrayCode(Temp, GameUserWidget::SoudPuzzleWidget);
-
 		}
 		if (HasAuthority())
 		{
@@ -64,8 +65,6 @@ void ASoundPlatform::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 void ASoundPlatform::Multicast_PlaySound_Implementation()
 {
 	PlayKeySound(NoteName);
-	
-	
 }
 void ASoundPlatform::PlayKeySound(Notes NoteID)
 {

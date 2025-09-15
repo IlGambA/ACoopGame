@@ -11,7 +11,6 @@ APiano::APiano()
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = false;
 	UtilsRef = new KeycodePuzzle;
-
 }
 
 // Called when the game starts or when spawned
@@ -24,26 +23,42 @@ void APiano::BeginPlay()
 
 void APiano::AddNote(Notes NoteID)
 {
-	NoteArray.Add(NoteID);
+		NoteArray.Add(NoteID);
+
+		if (NoteArray.Num() > PuzzleSolution.Num())
+		{
+			NoteArray.RemoveAt(0);
+		}
+
+		ResetStartTimer();
+
+		for (int32 i = 0; i < NoteArray.Num(); ++i)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Array (%d) : %d"), i, static_cast<int32>(NoteArray[i])); //Debug Purpose
+		}
+
+		if (UtilsRef->CheckEquals(NoteArray, PuzzleSolution))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Correct combination")) //Debug Purpose
+			b_IsPuzzleSolved = true;
+			GetWorld()->GetTimerManager().ClearTimer(TimerHandler); //Deleting timer to avoid array erasing
+		}
 	
-	if (NoteArray.Num() > PuzzleSolution.Num())
-	{
-		NoteArray.RemoveAt(0);
-
-	}
-	for (Notes i : NoteArray)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Array (%d) : %d"), i , static_cast<int32>(i));
-	}
-	if (UtilsRef->CheckEquals(NoteArray, PuzzleSolution))
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Combinazione giusta"))
-
-	}
+	
 }
 
 APiano::~APiano()
 {
 	delete UtilsRef;
 	UtilsRef = nullptr;
+}
+void APiano::OnTimerFinished()
+{
+	NoteArray.Empty();
+	UE_LOG(LogTemp, Warning, TEXT("Clear Array")) //Debug purpose
+}
+void APiano::ResetStartTimer()
+{
+	GetWorld()->GetTimerManager().ClearTimer(TimerHandler);
+	GetWorld()->GetTimerManager().SetTimer(TimerHandler, this, &APiano::OnTimerFinished, Timer, false);
 }
