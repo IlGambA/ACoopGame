@@ -23,11 +23,22 @@ protected:
 public:	
 	void AddNote(Notes);
 
+
 	TArray<Notes> NoteArray;
+
+	UPROPERTY(EditAnywhere)
+	float Timer;
+
+	bool b_IsPuzzleSolved = false;
 
 private:
 	TArray <Notes> PuzzleSolution;
 
 	KeycodePuzzle* UtilsRef;
+
+	FTimerHandle TimerHandler;
+	
+	void OnTimerFinished();
+	void ResetStartTimer();
 
 };
