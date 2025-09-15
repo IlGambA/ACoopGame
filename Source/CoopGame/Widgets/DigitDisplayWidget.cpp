@@ -88,3 +88,33 @@ void UDigitDisplayWidget::SetDigitVisual(int32 Index, int32 DigitChar, const FLi
 	}
 }
 
+void UDigitDisplayWidget::Reset()
+{
+	TArray<UTextBlock*> TextBlocks = { Digit1, Digit2, Digit3, Digit4 };
+	TArray<UBorder*> Borders = { DigitBorder1, DigitBorder2, DigitBorder3, DigitBorder4 };
+
+	for (int32 i = 0; i < 4; i++)
+	{
+		if (TextBlocks[i])
+		{
+			TextBlocks[i]->SetText(FText::FromString("0"));
+		}
+
+		if (Borders[i])
+		{
+			Borders[i]->Background.TintColor = FLinearColor::Black;
+		}
+	}
+
+	LastGuess.Empty();
+	PreviousGuess.Empty();
+
+	if (HistoryText)
+	{
+		HistoryText->SetText(FText::GetEmpty());
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("DigitDisplayWidget reset completed"));
+}
+
+

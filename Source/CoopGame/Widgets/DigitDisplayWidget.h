@@ -55,4 +55,7 @@ protected:
 
 private:
 	void SetDigitVisual(int32 Index, int32 DigitChar, const FLinearColor& BackgroundColor);
+
+public:
+	void Reset();
 };
