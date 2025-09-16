@@ -10,6 +10,7 @@
 class UBoxComponent;
 class AAgentPlayerController;
 class APiano;
+class ACoopGameState;
 UCLASS()
 class COOPGAME_API ASoundPlatform : public AActor
 {
@@ -33,7 +34,8 @@ private:
 	UStaticMeshComponent* StaticMesh;
 	UPROPERTY(EditAnywhere, Category = "Sound")
 	USoundDataAsset* SoundAsset;
-
+	UPROPERTY()
+	ACoopGameState* GameStateRef;
 	UPROPERTY()
 	AAgentPlayerController* PCRef;
 
