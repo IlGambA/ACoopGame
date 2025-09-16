@@ -7,6 +7,7 @@
 #include "CoopGame/SoundPuzzle/Piano.h"
 #include "CoopGame/Characters/Agent/AgentCharacter.h"
 #include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
+#include "CoopGame/Core/CoopGameState.h"
 
 // Sets default values
 ASoundPlatform::ASoundPlatform()
@@ -20,8 +21,8 @@ ASoundPlatform::ASoundPlatform()
 	{
 		BoxCollision->SetupAttachment(RootComponent);
 	}
-
 	
+
 }
 
 // Called when the game starts or when spawned
@@ -30,6 +31,13 @@ void ASoundPlatform::BeginPlay()
 	Super::BeginPlay();
 	BoxCollision->OnComponentBeginOverlap.AddDynamic(this, &ASoundPlatform::OnBeginOverlap);
 	PianoRef = Cast<APiano>(this->GetParentActor());
+	GameStateRef = GetWorld()->GetGameState<ACoopGameState>();
+
+	if (GameStateRef)
+	{
+		PCRef = GameStateRef->AgentPlayerController;
+	}
+
 }
 
 // Called every frame
@@ -42,8 +50,6 @@ void ASoundPlatform::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 {
 	if (OtherActor->IsA(AAgentCharacter::StaticClass()) && PianoRef)
 	{
-		PCRef = Cast<AAgentPlayerController>( OtherActor->GetInstigatorController());
-		
 		if (PCRef && !PianoRef->b_IsPuzzleSolved)
 		{
 			PianoRef->AddNote(NoteName); //Populating Array		
