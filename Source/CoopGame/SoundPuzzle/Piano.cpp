@@ -3,14 +3,13 @@
 
 #include "Piano.h"
 #include "CoopGame/Core/Puzzle/SoundPlatform.h"
-#include "CoopGame/Core/Puzzle/KeycodePuzzle.h"
+#include "CoopGame/Core/Puzzle/Utils.h"
 
 // Sets default values
 APiano::APiano()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = false;
-	UtilsRef = new KeycodePuzzle;
 }
 
 // Called when the game starts or when spawned
@@ -37,7 +36,7 @@ void APiano::AddNote(Notes NoteID)
 			UE_LOG(LogTemp, Warning, TEXT("Array (%d) : %d"), i, static_cast<int32>(NoteArray[i])); //Debug Purpose
 		}
 
-		if (UtilsRef->CheckEquals(NoteArray, PuzzleSolution))
+		if (Utils::CheckEquals(NoteArray, PuzzleSolution))
 		{
 			UE_LOG(LogTemp, Warning, TEXT("Correct combination")) //Debug Purpose
 			b_IsPuzzleSolved = true;
@@ -47,11 +46,7 @@ void APiano::AddNote(Notes NoteID)
 	
 }
 
-APiano::~APiano()
-{
-	delete UtilsRef;
-	UtilsRef = nullptr;
-}
+
 void APiano::OnTimerFinished()
 {
 	NoteArray.Empty();

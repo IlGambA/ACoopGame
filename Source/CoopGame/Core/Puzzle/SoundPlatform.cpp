@@ -8,6 +8,8 @@
 #include "CoopGame/Characters/Agent/AgentCharacter.h"
 #include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
 #include "CoopGame/Core/CoopGameState.h"
+#include "CoopGame/Core/Puzzle/Utils.h"
+
 
 // Sets default values
 ASoundPlatform::ASoundPlatform()
@@ -54,13 +56,8 @@ void ASoundPlatform::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 		{
 			PianoRef->AddNote(NoteName); //Populating Array		
 
-			TArray<int8> Temp;
-			for (int8 i = 0; i < PianoRef->NoteArray.Num(); ++i)
-			{
-				Temp.Add(static_cast<int8>(PianoRef->NoteArray[i])); //Add this as a function to utility class
-
-			}
-			PCRef->SendArrayCode(Temp, GameUserWidget::SoudPuzzleWidget);
+			TArray<int8> ConvertedArray = Utils::ConvertArrayToInt8(PianoRef->NoteArray);
+			PCRef->SendArrayCode(ConvertedArray, GameUserWidget::SoudPuzzleWidget);
 		}
 		if (HasAuthority())
 		{

@@ -6,7 +6,7 @@
 #include "CoopGame/Core/CoopPlayerState.h"
 #include "CoopGame/Core/CoopGameState.h"
 #include "CoopGame/Characters/CharacterDefinition.h"
-#include "../Puzzle/KeycodePuzzle.h"
+#include "CoopGame/Core/Puzzle/Utils.h"
 #include "CoopGame/Characters/Agent/AgentCharacter.h"
 #include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
 #include "CoopGame/Core/PlayerControllers/CoopPlayerController.h"
@@ -17,17 +17,16 @@
 AGameplayGameMode::AGameplayGameMode()
 {
 	bUseSeamlessTravel = true;
-	CodePuzzleRef = new KeycodePuzzle;
 }
 
 void AGameplayGameMode::BeginPlay()
 {
 	Super::BeginPlay();
 	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
-	if (CodePuzzleRef && GameStateRef)
+	if (GameStateRef)
 	{
-		GameStateRef->CodePuzzleSolution =  CodePuzzleRef->CodeGeneration();
-		CodePuzzleRef->DebugShowCode();
+		GameStateRef->CodePuzzleSolution =  Utils::CodeGeneration(4); //Hardcoded needs to be replaced
+		Utils::DebugShowCode(GameStateRef->CodePuzzleSolution);
 	}
 	if (GameStateRef)
 	{
@@ -253,9 +252,3 @@ void AGameplayGameMode::TickCountdown()
 	}
 }
 
-
-AGameplayGameMode::~AGameplayGameMode()
-{
-	delete CodePuzzleRef;
-	CodePuzzleRef = nullptr;
-}
