@@ -42,7 +42,4 @@ protected:
 
 	FString LastGuess;
 	FString PreviousGuess;
-
-public:
-	void Reset();
 };

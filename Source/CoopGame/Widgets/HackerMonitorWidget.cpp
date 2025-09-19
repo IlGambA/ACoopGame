@@ -37,7 +37,6 @@ void UHackerMonitorWidget::OnKeypadButtonClicked()
 {
 	if (UDigitDisplayWidget* DigitWidget = Cast<UDigitDisplayWidget>(WidgetSwitcher->GetWidgetAtIndex(0)))
 	{
-		DigitWidget->Reset();
 		SwitchToWidget(0);
 	}
 
