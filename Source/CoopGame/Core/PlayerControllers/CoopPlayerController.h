@@ -23,7 +23,7 @@ enum class GameUserWidget : uint8
 	DigitPuzzleWidget UMETA(DisplayName="DigitPuzzleWidget"),
 	HackerLaserMonitor UMETA(DisplayName="HackerLaserMonitor"),
 	Keypad  UMETA(DisplayName="Keypad"),
-	SoudPuzzleWidget UMETA(DisplayName = "SoudPuzzleWidget")
+	SoundPuzzleWidget UMETA(DisplayName = "SoundPuzzleWidget")
 };
 
 
@@ -63,6 +63,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI")
 	TSubclassOf<UGameWidgetParentClass> LaserPuzzleWidgetClass;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI")
+	TSubclassOf<UGameWidgetParentClass> HackerSoundDisplayClass;
 
 public:
 	
