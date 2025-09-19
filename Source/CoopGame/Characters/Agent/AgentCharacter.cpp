@@ -7,6 +7,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/Controller.h"
+#include "CoopGame/FirstPuzzle/InteractableObjectInterface.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
@@ -47,6 +48,7 @@ AAgentCharacter::AAgentCharacter()
 	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName); // Attach the camera to the end of the boom and let the boom adjust to match the controller orientation
 	FollowCamera->bUsePawnControlRotation = false; // Camera does not rotate relative to arm
 
+
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
 }
@@ -55,6 +57,21 @@ void AAgentCharacter::BeginPlay()
 {
 	// Call the base class  
 	Super::BeginPlay();
+
+	// Create prompt UI widget, but not show it
+	if (InteractUIWidgetClass)
+	{
+		InteractUIWidget = CreateWidget<UUserWidget>(GetWorld(), InteractUIWidgetClass);
+		if (InteractUIWidget)
+		{
+			InteractUIWidget->AddToViewport();
+			HideUIPrompt();
+		}
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("InteractWidgetClass not assigned!"));
+	}
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -65,9 +82,10 @@ void AAgentCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComp
 	// Add Input Mapping Context
 	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
 	{
-		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
+		Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer());
+		if (Subsystem)
 		{
-			Subsystem->AddMappingContext(DefaultMappingContext, 0);
+			Subsystem->AddMappingContext(GameplayMappingContext, 0);
 		}
 	}
 	
@@ -83,6 +101,9 @@ void AAgentCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComp
 
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AAgentCharacter::Look);
+
+		// Interact
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started, this, &AAgentCharacter::Interact);
 	}
 	else
 	{
@@ -125,3 +146,95 @@ void AAgentCharacter::Look(const FInputActionValue& Value)
 		AddControllerPitchInput(LookAxisVector.Y);
 	}
 }
+
+void AAgentCharacter::Interact()
+{
+	ShowUIPrompt();
+
+	if (NearbyInteractableObject && NearbyInteractableObject->Implements<UInteractableObjectInterface>())
+	{
+		(Cast<IInteractableObjectInterface>(NearbyInteractableObject))->ExecuteAction();
+	}
+
+	HideUIPrompt();
+}
+
+///////////////////////////////////////////////////////////////////////////////////////////////
+
+// Set the player's most nearby object. This function will be called by the instance of the object closest to the player
+void AAgentCharacter::SetNearbyInteractableObject(AActor* InteractableObject)
+{
+	NearbyInteractableObject = InteractableObject;
+
+	// Check if any of this objects are nullptr and if InteractableObject implements InteractableObjectInterface
+	if (!InteractableObject || !InteractUIWidget || !(InteractableObject->Implements<UInteractableObjectInterface>()))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("ERROR INTERACTABLE OBJECT REFERENCE"));
+		return;
+	}
+
+	// Get object's prompt text
+	FText InteractionText;
+	IInteractableObjectInterface* obj = Cast<IInteractableObjectInterface>(InteractableObject);
+	if (obj)
+	{
+		InteractionText = obj->GetUIPromptText();
+		//UE_LOG(LogTemp, Warning, TEXT("TEXT OK"));
+	}
+
+	// Update UI widget
+	UTextBlock* TextBlock = Cast<UTextBlock>(InteractUIWidget->GetWidgetFromName(TEXT("TextBlock_Prompt")));
+	if (TextBlock)
+	{
+		TextBlock->SetText(InteractionText);
+		//UE_LOG(LogTemp, Warning, TEXT("TEXTBLOCK OK"));
+	}
+
+	ShowUIPrompt();
+}
+
+// Clear the player's nearby object. This function will be called by the player instance of the object closest to the player
+void AAgentCharacter::ClearNearbyInteractableObject(AActor* InteractableObject)
+{
+	if (NearbyInteractableObject == InteractableObject)
+	{
+		NearbyInteractableObject = nullptr;
+
+		HideUIPrompt();
+	}
+}
+
+void AAgentCharacter::LockCharacterMovement() const
+{
+	if (Subsystem)
+	{
+		Subsystem->RemoveMappingContext(GameplayMappingContext);	// Remove gameplay mapping context
+		Subsystem->AddMappingContext(UIMappingContext, 1);			// Add UI mapping mapping context
+	}
+}
+
+void AAgentCharacter::UnlockCharacterMovement() const
+{
+	if (Subsystem)
+	{
+		Subsystem->RemoveMappingContext(UIMappingContext);			// Remove UI mapping context
+		Subsystem->AddMappingContext(GameplayMappingContext, 0);	// Add gameplay mapping context
+	}
+}
+
+void AAgentCharacter::ShowUIPrompt()
+{
+	if (InteractUIWidget && !(InteractUIWidget->IsVisible()))
+	{
+		InteractUIWidget->SetVisibility(ESlateVisibility::Visible);
+	}
+}
+
+void AAgentCharacter::HideUIPrompt()
+{
+	if (InteractUIWidget && InteractUIWidget->IsVisible())
+	{
+		InteractUIWidget->SetVisibility(ESlateVisibility::Hidden);
+	}
+}
+

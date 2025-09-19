@@ -13,6 +13,7 @@ class UCameraComponent;
 // class UInputMappingContext;
 // class UInputAction;
 struct FInputActionValue;
+class UUserWidget;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
@@ -29,9 +30,13 @@ class AAgentCharacter : public ACharacterParentClass
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera, meta = (AllowPrivateAccess = "true"))
 	UCameraComponent* FollowCamera;
 	
-	/** MappingContext */
+	/** Gameplay MappingContext */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
-	UInputMappingContext* DefaultMappingContext;
+	UInputMappingContext* GameplayMappingContext;
+
+	/** UI MappingContext */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputMappingContext* UIMappingContext;
 
 	/** Jump Input Action */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
@@ -45,9 +50,28 @@ class AAgentCharacter : public ACharacterParentClass
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* LookAction;
 
+	/** Interact Input Action */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* InteractAction;
+
 public:
 	AAgentCharacter();
 	
+	/** Returns CameraBoom subobject **/
+	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
+	/** Returns FollowCamera subobject **/
+	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+
+	// Set the player's most nearby object.
+	void SetNearbyInteractableObject(AActor* InteractableObject);
+	// Clear the player's nearby object.
+	void ClearNearbyInteractableObject(AActor* InteractableObject);
+
+	// Lock player movement component.
+	void LockCharacterMovement() const;
+
+	// Unock player movement component 
+	void UnlockCharacterMovement() const;
 
 protected:
 
@@ -56,19 +80,34 @@ protected:
 
 	/** Called for looking input */
 	void Look(const FInputActionValue& Value);
-			
 
-protected:
+	/** Called for interact input */
+	void Interact();
+
 	// APawn interface
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	
 	// To add mapping context
 	virtual void BeginPlay();
+	
+protected:
+	// Widget BP class reference. Assignable from deatils panel
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
+	TSubclassOf<UUserWidget> InteractUIWidgetClass;
 
-public:
-	/** Returns CameraBoom subobject **/
-	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
-	/** Returns FollowCamera subobject **/
-	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+
+private:
+	// Nearby object reference
+	AActor* NearbyInteractableObject;
+	
+	// Widget istance
+	UUserWidget* InteractUIWidget;
+
+	// Local player enanched input subsystem reference
+	UEnhancedInputLocalPlayerSubsystem* Subsystem;
+
+private:
+	void ShowUIPrompt();
+	void HideUIPrompt();
 };
 
