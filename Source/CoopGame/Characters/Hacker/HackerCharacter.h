@@ -20,6 +20,9 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category="Input")
 	UInputAction* IA_OpenPuzzle2Widget;
 
+	UPROPERTY(EditDefaultsOnly, Category="Input")
+	UInputAction* IA_OpenPuzzle3Widget;
+
 public:
 	// Sets default values for this character's properties
 	AHackerCharacter();
@@ -36,4 +39,5 @@ public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	void ForwardOpenPuzzle1Widget(const FInputActionValue& Value); // To be removed
 	void ForwardOpenPuzzle2Widget(const FInputActionValue& Value); // To be removed
+	void ForwardOpenPuzzle3Widget(const FInputActionValue& Value); // To be removed
 };

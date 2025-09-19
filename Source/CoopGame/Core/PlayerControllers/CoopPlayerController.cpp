@@ -5,6 +5,7 @@
 #include "Engine/Engine.h"
 #include "../CoopGameState.h"
 #include "CoopGame/Characters/CharacterParentClass.h"
+#include "CoopGame/Widgets/HackerSoundDisplay.h"
 
 
 void ACoopPlayerController::Say(const FString& Message)
@@ -99,6 +100,9 @@ void ACoopPlayerController::HandleOpenWidget(const FInputActionValue& Value, con
 		break;
 	case GameUserWidget::DigitPuzzleWidget:
 		ActiveUIWidget = CreateWidget<UDigitDisplayWidget>(this, DigitDisplayWidgetClass);
+		break;
+	case GameUserWidget::SoundPuzzleWidget:
+		ActiveUIWidget = CreateWidget<UHackerSoundDisplay>(this, HackerSoundDisplayClass);
 		break;
 	default:
 		ActiveUIWidget = nullptr;
