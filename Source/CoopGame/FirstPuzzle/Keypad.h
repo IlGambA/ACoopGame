@@ -37,11 +37,11 @@ protected:
 	UFUNCTION()
 	void OnInteractionBoxOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
 		int32 OtherBodyIndex);
-
+	
 	// Widget BP class reference. Assignable from deatils panel
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
 	TSubclassOf<UUserWidget> KeypadUIWidgetClass;
-
+	
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
@@ -55,12 +55,14 @@ public:
 	UStaticMeshComponent* KeypadMesh;
 
 	// UI reference
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TARGET OBJECT REFERENCE")
 	UUserWidget* KeypadUIWidget;
 
-	// UI reference
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TARGET OBJECT REFERENCE")
+	// Target object reference
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TARGET OBJECT REFERENCE")
 	AActor* TargetObject;
+
+
 
 private:
 	void ShowUIChangeInputMode();
