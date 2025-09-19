@@ -7,6 +7,8 @@
 #include "CoopGame/Characters/Hacker/HackerCharacter.h"
 #include "HackerPlayerController.generated.h"
 
+class AHackerMonitor;
+
 /**
  * 
  */
@@ -15,14 +17,15 @@ class COOPGAME_API AHackerPlayerController : public ACoopPlayerController
 {
 	GENERATED_BODY()
 
-	AHackerPlayerController();
-
+protected:
 	virtual void BeginPlay() override;
 	
+	UPROPERTY()
+	AHackerMonitor* HackerMonitor;
+
 public:
 	UFUNCTION(Client, Reliable)
 	void ReceiveArrayCode(const TArray<int8>& Array, const GameUserWidget widget);
 
-protected:
 
 };
