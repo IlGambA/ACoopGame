@@ -15,6 +15,7 @@
 
 class USpringArmComponent;
 class UCameraComponent;
+class UUserWidget;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
@@ -33,7 +34,7 @@ class COOPGAME_API ACharacterParentClass : public ACharacter
 
 	/** MappingContext */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
-	UInputMappingContext* DefaultMappingContext;
+	UInputMappingContext* GameplayMappingContext;
 
 	/** Jump Input Action */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
@@ -47,6 +48,9 @@ class COOPGAME_API ACharacterParentClass : public ACharacter
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* LookAction;
 
+	/** Interact Input Action */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* InteractAction;
 
 
 public:
@@ -64,10 +68,9 @@ public:
 	UInputAction* IA_OpenPuzzle1Widget;
 
 	UPROPERTY(EditDefaultsOnly, Category="UI Navigation Input")
-	UInputMappingContext* IMC_UI;
+	UInputMappingContext* UIMappingContext;
 
-	UPROPERTY(EditDefaultsOnly, Category="Game Interaction")
-	UInputMappingContext* IMC_Interactions;
+
 	
 	// Sets default values for this character's properties
 	ACharacterParentClass();
@@ -82,8 +85,15 @@ protected:
 	/** Called for looking input */
 	void Look(const FInputActionValue& Value);
 	
+	/** Called for interact input */
+	void Interact();
+	
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+	
+	// Widget BP class reference. Assignable from deatils panel
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
+	TSubclassOf<UUserWidget> InteractUIWidgetClass;
 
 public:	
 	// Called every frame
@@ -100,4 +110,28 @@ public:
 	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 	/** Returns FollowCamera subobject **/
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+
+	// Set the player's most nearby object.
+	void SetNearbyInteractableObject(AActor* InteractableObject);
+	// Clear the player's nearby object.
+	void ClearNearbyInteractableObject(AActor* InteractableObject);
+
+	// Lock player movement component.
+	void LockCharacterMovement() const;
+
+	// Unock player movement component 
+	void UnlockCharacterMovement() const;
+
+private:
+	// Nearby object reference
+	AActor* NearbyInteractableObject;
+
+	// Widget istance
+	UUserWidget* InteractUIWidget;
+
+	// Local player enanched input subsystem reference
+	UEnhancedInputLocalPlayerSubsystem* Subsystem;
+
+	void ShowUIPrompt();
+	void HideUIPrompt();
 };

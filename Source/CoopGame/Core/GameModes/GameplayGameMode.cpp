@@ -7,6 +7,9 @@
 #include "CoopGame/Core/CoopGameState.h"
 #include "CoopGame/Characters/CharacterDefinition.h"
 #include "CoopGame/Core/Puzzle/KeycodePuzzle.h"
+#include "CoopGame/Core/Puzzle/Utils.h"
+#include "CoopGame/Characters/Agent/AgentCharacter.h"
+#include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
 #include "CoopGame/Core/PlayerControllers/CoopPlayerController.h"
 #include "CoopGame/Core/PlayerControllers/HackerPlayerController.h"
 #include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
@@ -84,16 +87,22 @@ void AGameplayGameMode::BeginPlay()
 	Super::BeginPlay();
 
 	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
-	if (CodePuzzleRef && GameStateRef)
+	if (GameStateRef)
 	{
-		GameStateRef->PuzzleSolution = CodePuzzleRef->CodeGeneration();
-		CodePuzzleRef->DebugShowCode();
+		GameStateRef->CodePuzzleSolution =  Utils::GenerateCode(4); //Hardcoded needs to be replaced
+		Utils::DebugShowCode(GameStateRef->CodePuzzleSolution);
 	}
 
 	UE_LOG(LogGameMode, Log, TEXT("HackerPlayerController Blueprint: %s"),
 		HackerPlayerController ? *HackerPlayerController->GetName() : TEXT("NOT SET"));
 	UE_LOG(LogGameMode, Log, TEXT("AgentPlayerController Blueprint: %s"),
 		AgentPlayerController ? *AgentPlayerController->GetName() : TEXT("NOT SET"));
+}
+	if (GameStateRef)
+	{
+		GameStateRef->GameTimer = GameDuration; 
+		StartCountdown(GameStateRef->GameTimer);
+	}
 }
 
 void AGameplayGameMode::PostLogin(APlayerController* NewPlayer)
@@ -235,3 +244,4 @@ void AGameplayGameMode::HandleSeamlessTravelPlayer(AController*& C)
 		UE_LOG(LogGameMode, Log, TEXT("Seamless travel: Restored AgentPlayerController reference"));
 	}
 }
+

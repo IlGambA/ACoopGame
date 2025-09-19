@@ -25,5 +25,7 @@ protected:
 
 public:
 	UFUNCTION(Client, Reliable)
-	void ReceiveKeypadCode(const TArray<int32>& KeypadCode);
+	void ReceiveArrayCode(const TArray<int8>& Array, const GameUserWidget widget);
+
+
 };
