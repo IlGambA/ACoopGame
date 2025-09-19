@@ -18,7 +18,6 @@ class COOPGAME_API AGameplayGameMode : public AGameModeBase
 public:
 	AGameplayGameMode();
 	void TickCountdown();
-	virtual ~AGameplayGameMode() override;
 
 	KeycodePuzzle* CodePuzzleRef;
 
@@ -36,7 +35,7 @@ protected:
 	
 	virtual APlayerController* SpawnPlayerController(ENetRole InRemoteRole, const FString& Options) override;
 	void StartCountdown(int32 Duration);
-	virtual void BeginPlay() override;
+
 
 	UPROPERTY(EditDefaultsOnly, Category = "Game Time", meta = (DisplayName = "Countdown"))
 	int32 GameDuration = 60 * 5; // 5 minutes

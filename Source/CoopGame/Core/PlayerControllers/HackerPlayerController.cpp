@@ -10,10 +10,10 @@
 #include "Components/WidgetComponent.h"
 #include "Components/WidgetSwitcher.h"
 
-#include "CoopGame/Characters/Hacker/HackerCharacter.h"
 #include "CoopGame/Widgets/HackerMonitorWidget.h"
 #include "CoopGame/Core/Puzzle/HackerMonitor.h"
 #include "CoopGame/Widgets/DigitDisplayWidget.h"
+#include "CoopGame/Widgets/HackerSoundDisplay.h"
 
 void AHackerPlayerController::BeginPlay()
 {
@@ -36,36 +36,61 @@ void AHackerPlayerController::BeginPlay()
     }
 }
 
-void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>& Array, GameUserWidget widget)
+
+void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>& Array, const GameUserWidget widget)
 {
-	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
+    if (!HackerMonitor) return;
+    ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
 
-	if (ActiveUIWidget && ActiveUIWidget->IsInViewport())
-	{
-		switch (widget)
-		{
-		case GameUserWidget::DigitPuzzleWidget:
-			Cast<UDigitDisplayWidget>(ActiveUIWidget)->SetDigits(Array, GameStateRef->CodePuzzleSolution);
-			break;
-		case GameUserWidget::SoundPuzzleWidget:
-			Cast<UHackerSoundDisplay>(ActiveUIWidget)->SetNotes(Array, GameStateRef->CodePuzzleSolution);
 
-			break;
-		default:
-			break;
-		}
-	}
-	else
-	{
-		if (GEngine)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("Array Received, but there is no Active Widget"));
-			return;
-		}
-	}
-}
+    UWidgetComponent* WidgetComponent = HackerMonitor->FindComponentByClass<UWidgetComponent>();
+    if (!WidgetComponent)
+    {
+        UE_LOG(LogTemp, Error, TEXT("WidgetComponent not found"));
+        return;
+    }
 
-void AHackerPlayerController::BeginPlay()
-{
-	Super::BeginPlay();
+    UHackerMonitorWidget* HackerMonitorWidget = Cast<UHackerMonitorWidget>(WidgetComponent->GetUserWidgetObject());
+    if (!HackerMonitorWidget)
+    {
+        UE_LOG(LogTemp, Error, TEXT("Cannot cast to HackerMonitorWidget"));
+        return;
+    }
+
+    UWidget* ActiveWidget = HackerMonitorWidget->GetWidgetSwitcher()->GetActiveWidget();
+    if (!ActiveWidget) return;
+
+    switch (widget)
+    {
+        case GameUserWidget::DigitDisplay:
+        {
+            UDigitDisplayWidget* DigitDisplayWidget = Cast<UDigitDisplayWidget>(ActiveWidget);
+            if (!DigitDisplayWidget)
+            {
+                UE_LOG(LogTemp, Error, TEXT("Active widget is not DigitDisplayWidget"));
+                return;
+            }
+
+            DigitDisplayWidget->SetDigits(Array, GameStateRef->CodePuzzleSolution);
+            break;
+        }
+
+        case GameUserWidget::SoundPuzzleWidget:
+        {
+            UHackerSoundDisplay* HackerSoundDisplay = Cast<UHackerSoundDisplay>(ActiveWidget);
+            if (!HackerSoundDisplay)
+            {
+                UE_LOG(LogTemp, Error, TEXT("Active widget is not HackerSoundDisplay"));
+                return;
+            }
+            HackerSoundDisplay->SetNotes(Array, GameStateRef->CodePuzzleSolution); //DA MODIFICARE
+            break;
+        }
+
+        default:
+        {
+            UE_LOG(LogTemp, Error, TEXT("DEFAULT"));
+            break;
+        }
+    }
 }
