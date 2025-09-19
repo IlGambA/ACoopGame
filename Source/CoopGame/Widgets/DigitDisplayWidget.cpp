@@ -3,7 +3,6 @@
 
 #include "../Widgets/DigitDisplayWidget.h"
 
-#include "InputBehavior.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
 #include "CoopGame/Core/PlayerControllers/HackerPlayerController.h"
