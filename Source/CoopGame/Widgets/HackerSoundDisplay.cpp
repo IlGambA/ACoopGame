@@ -2,7 +2,6 @@
 
 #include "HackerSoundDisplay.h"
 
-#include "NavigationSystemTypes.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
 #include "Components/HorizontalBoxSlot.h"
