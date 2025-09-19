@@ -10,7 +10,6 @@
  * 
  */
 
-class KeycodePuzzle;
 UCLASS()
 
 class COOPGAME_API AGameplayGameMode : public AGameModeBase
@@ -18,8 +17,6 @@ class COOPGAME_API AGameplayGameMode : public AGameModeBase
 	GENERATED_BODY()
 public:
 	AGameplayGameMode();
-	virtual ~AGameplayGameMode() override;
-	KeycodePuzzle* CodePuzzleRef;
 	void TickCountdown();
 protected:
 

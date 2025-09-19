@@ -14,7 +14,7 @@ void UDigitDisplayWidget::NativeConstruct()
 	
 	if (ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState()))
 	{
-		for (int i = 0; i < GameStateRef->PuzzleSolution.Num(); i++)
+		for (int i = 0; i < GameStateRef->CodePuzzleSolution.Num(); i++)
 		{
 			UBorder* Border = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
 			UTextBlock* TextBox = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
@@ -38,11 +38,11 @@ void UDigitDisplayWidget::NativeConstruct()
 	}
 }
 
-void UDigitDisplayWidget::SetDigits(const TArray<int32>& Guess, const TArray<int32>& Secret)
+void UDigitDisplayWidget::SetDigits(const TArray<int8>& Guess, const TArray<int8>& Secret)
 {
 
 	FString CurrentGuess;
-	for (int32 Digit : Guess)
+	for (int8 Digit : Guess)
 	{
 		CurrentGuess += FString::FromInt(Digit);
 	}

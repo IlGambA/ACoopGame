@@ -103,7 +103,7 @@ void ACoopGameState::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>&
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME_CONDITION_NOTIFY(ACoopGameState, SessionName, COND_None, REPNOTIFY_Always);
-	DOREPLIFETIME(ACoopGameState, PuzzleSolution);
+	DOREPLIFETIME(ACoopGameState, CodePuzzleSolution);
 	DOREPLIFETIME(ACoopGameState, HackerPlayerController);
 	DOREPLIFETIME(ACoopGameState, AgentPlayerController);
 	DOREPLIFETIME(ACoopGameState, IsAlarmActive);
