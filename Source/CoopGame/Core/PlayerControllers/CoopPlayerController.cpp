@@ -98,10 +98,10 @@ void ACoopPlayerController::HandleOpenWidget(const FInputActionValue& Value, con
 	case GameUserWidget::HackerLaserMonitor:
 		ActiveUIWidget = CreateWidget<UHackerLaserPuzzleWidget>(this, LaserPuzzleWidgetClass);
 		break;
-	case GameUserWidget::DigitDisplay:
+	case GameUserWidget::DigitPuzzleWidget:
 		ActiveUIWidget = CreateWidget<UDigitDisplayWidget>(this, DigitDisplayWidgetClass);
 		break;
-	case GameUserWidget::HackerSoundDisplay:
+	case GameUserWidget::SoundPuzzleWidget:
 		ActiveUIWidget = CreateWidget<UHackerSoundDisplay>(this, HackerSoundDisplayClass);
 		break;
 	default:

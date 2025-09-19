@@ -6,7 +6,7 @@
 #include "CoopGame/Core/CoopPlayerState.h"
 #include "CoopGame/Core/CoopGameState.h"
 #include "CoopGame/Characters/CharacterDefinition.h"
-#include "../Puzzle/KeycodePuzzle.h"
+#include "CoopGame/Core/Puzzle/Utils.h"
 #include "CoopGame/Characters/Agent/AgentCharacter.h"
 #include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
 #include "CoopGame/Core/PlayerControllers/CoopPlayerController.h"
@@ -17,17 +17,21 @@
 AGameplayGameMode::AGameplayGameMode()
 {
 	bUseSeamlessTravel = true;
-	CodePuzzleRef = new KeycodePuzzle;
 }
 
 void AGameplayGameMode::BeginPlay()
 {
 	Super::BeginPlay();
 	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
-	if (CodePuzzleRef && GameStateRef)
+	if (GameStateRef)
 	{
-		GameStateRef->PuzzleSolution =  CodePuzzleRef->CodeGeneration();
-		CodePuzzleRef->DebugShowCode();
+		GameStateRef->CodePuzzleSolution =  Utils::GenerateCode(4); //Hardcoded needs to be replaced
+		Utils::DebugShowCode(GameStateRef->CodePuzzleSolution);
+	}
+	if (GameStateRef)
+	{
+		GameStateRef->GameTimer = GameDuration; 
+		StartCountdown(GameStateRef->GameTimer);
 	}
 }
 
@@ -222,9 +226,29 @@ APlayerController* AGameplayGameMode::SpawnPlayerController(ENetRole InRemoteRol
 }
 
 
-
-AGameplayGameMode::~AGameplayGameMode()
+void AGameplayGameMode::StartCountdown(int32 Duration)
 {
-	delete CodePuzzleRef;
-	CodePuzzleRef = nullptr;
+	if (ACoopGameState* GameStateRef = GetGameState<ACoopGameState>())
+	{
+		// Tick every second
+		GameStateRef->GameTimer = Duration;
+		GetWorldTimerManager().SetTimer(CountdownTimerHandle,this,&AGameplayGameMode::TickCountdown,1.0f,true);
+	}
 }
+
+void AGameplayGameMode::TickCountdown()
+{
+	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
+	if (GameStateRef && GameStateRef->GameTimer > 0)
+	{
+		GameStateRef->GameTimer--;
+		// uncomment to print remaining timer on screen
+		//GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, FString::Printf(TEXT("GameTime: %d"), GameStateRef->GameTimer));
+		if (GameStateRef->GameTimer <= 0)
+		{
+			GetWorldTimerManager().ClearTimer(CountdownTimerHandle);
+			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, TEXT("Finish Countdown Timer"));
+		}
+	}
+}
+

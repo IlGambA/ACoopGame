@@ -13,7 +13,7 @@ void UHackerSoundDisplay::NativeConstruct()
 	Super::NativeConstruct();
 }
 
-void UHackerSoundDisplay::SetNotes(const TArray<int32>& NoteSequence, const TArray<int32>& Secret)
+void UHackerSoundDisplay::SetNotes(const TArray<int8>& NoteSequence, const TArray<int8>& Secret)
 {
 
 	CreateNotes(Secret.Num());
@@ -35,7 +35,7 @@ void UHackerSoundDisplay::CreateNotes(int Size)
 		UBorder* Border = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
 		UTextBlock* TextBox = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
 			
-		TextBox->SetText(FText::FromString("N"));
+		TextBox->SetText(FText::FromString(""));
 		TextBox->SetColorAndOpacity(FSlateColor(FLinearColor::White));
 		TextBox->SetJustification(ETextJustify::Center);
 		TextBox->SetFont(FSlateFontInfo(FPaths::EngineContentDir() / TEXT("Slate/Fonts/Roboto-Bold.ttf"), 64));

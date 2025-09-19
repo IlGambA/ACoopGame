@@ -32,7 +32,7 @@ protected:
 
 public:
 	UFUNCTION()
-	void SetNotes(const TArray<int32>& NoteSequence, const TArray<int32>& Secret);
+	void SetNotes(const TArray<int8>& NoteSequence, const TArray<int8>& Secret);
 	UFUNCTION()
 	void CreateNotes(int Size);
 };

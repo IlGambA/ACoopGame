@@ -13,13 +13,13 @@ void UDigitDisplayWidget::NativeConstruct()
 	Super::NativeConstruct();
 }
 
-void UDigitDisplayWidget::SetDigits(const TArray<int32>& Guess, const TArray<int32>& Secret)
+void UDigitDisplayWidget::SetDigits(const TArray<int8>& Guess, const TArray<int8>& Secret)
 {
 
 	CreateDigits(Guess.Num());
 
 	FString CurrentGuess;
-	for (int32 Digit : Guess)
+	for (int8 Digit : Guess)
 	{
 		CurrentGuess += FString::FromInt(Digit);
 	}
