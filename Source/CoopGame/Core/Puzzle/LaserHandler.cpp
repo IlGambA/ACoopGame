@@ -16,7 +16,7 @@ ALaserHandler::ALaserHandler()
 	Collider = CreateDefaultSubobject<UBoxComponent>(TEXT("Collider"));
 	RootComponent = Collider;
 	bReplicates = true;
-	SetReplicateMovement(true);
+    AActor::SetReplicateMovement(false); // ReplicateMovement handled manually from the LaserMovementComponent
 	
 }
 
@@ -56,6 +56,8 @@ void ALaserHandler::HandleCollision(AActor* ActorHit)
 		{
 			ActorHit->SetActorLocation(RespawnPointRef->RespawnPosition, false);
 			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, "Hit");
+			ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
+			GameStateRef->SetAlarm(true);
 		}
 		else if (ActorHit->ActorHasTag("LaserEndPoint"))
 		{
