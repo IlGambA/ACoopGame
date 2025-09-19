@@ -10,7 +10,7 @@ Utils::Utils()
 Utils::~Utils()
 {
 }
-TArray<int8> Utils::CodeGeneration(int8 ArraySize)
+TArray<int8> Utils::GenerateCode(int8 ArraySize)
 {
 	TArray<int8> Temp;
 	for (int i = 0; i < ArraySize; ++i)

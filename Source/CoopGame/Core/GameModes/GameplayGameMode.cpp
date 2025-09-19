@@ -25,7 +25,7 @@ void AGameplayGameMode::BeginPlay()
 	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
 	if (GameStateRef)
 	{
-		GameStateRef->CodePuzzleSolution =  Utils::CodeGeneration(4); //Hardcoded needs to be replaced
+		GameStateRef->CodePuzzleSolution =  Utils::GenerateCode(4); //Hardcoded needs to be replaced
 		Utils::DebugShowCode(GameStateRef->CodePuzzleSolution);
 	}
 	if (GameStateRef)
