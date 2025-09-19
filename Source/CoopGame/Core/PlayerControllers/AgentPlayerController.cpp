@@ -3,6 +3,9 @@
 #include "AgentPlayerController.h"
 #include "HackerPlayerController.h"
 #include "CoopGame/Core/Puzzle/Utils.h"
+#include "CoopGame/Core/GameModes/GameplayGameMode.h"
+
+
 
 void AAgentPlayerController::Server_CheckSentCode_Implementation(const TArray<int8>& Array, const GameUserWidget widget)
 {
@@ -14,7 +17,7 @@ void AAgentPlayerController::Server_CheckSentCode_Implementation(const TArray<in
 	{
 		switch (widget)
 		{
-		case GameUserWidget::DigitPuzzleWidget:
+		case GameUserWidget::DigitDisplay:
 			if (Utils::CheckEquals(Array, GameStateRef->CodePuzzleSolution))
 			{
 				Multicast_ShowDebugMessage(TEXT("Door Unlocked")); //Placeholder for unlock door function
