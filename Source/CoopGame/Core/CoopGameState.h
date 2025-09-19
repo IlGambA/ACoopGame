@@ -45,7 +45,7 @@ public:
 	UPROPERTY(Replicated)
 	TObjectPtr<AAgentPlayerController> AgentPlayerController;
 	UPROPERTY(Replicated)
-	TArray<int32> PuzzleSolution;
+	TArray<int8> CodePuzzleSolution;
 	UPROPERTY(Replicated)
 	bool IsAlarmActive;
 	UPROPERTY(Replicated)
