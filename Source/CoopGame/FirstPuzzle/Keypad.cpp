@@ -74,13 +74,16 @@ void AKeypad::ExecuteAction()
 	}
 	*/
 
-	if (KeypadUIWidget && !(KeypadUIWidget->IsVisible()))
+	if (KeypadUIWidget)
 	{
-		ShowUIChangeInputMode();
-	}
-	else
-	{
-		HideUIChangeInputMode();
+		if (!(KeypadUIWidget->IsVisible()))
+		{
+			ShowUIChangeInputMode();
+		}
+		else
+		{
+			HideUIChangeInputMode();
+		}
 	}
 
 }
