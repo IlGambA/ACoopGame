@@ -4,7 +4,6 @@
 
 #include "CoreMinimal.h"
 #include "CoopPlayerController.h"
-#include "../Puzzle/KeycodePuzzle.h"
 #include "AgentPlayerController.generated.h"
 
 /**
@@ -15,11 +14,13 @@ class COOPGAME_API AAgentPlayerController : public ACoopPlayerController
 {
 	GENERATED_BODY()
 
-public:
+public: 
+
 	UFUNCTION(Server, Reliable)
-	void SendKeypadCode(const TArray<int32>& Array );
+	
+	void SendArrayCode(const TArray<int8>& Array, const GameUserWidget widget );
 
 private:
 	UFUNCTION(Server, Reliable)
-	void Server_CheckSentCode(const TArray<int32>& Array);
+	void Server_CheckSentCode(const TArray<int8>& Array, const GameUserWidget widget);
 };

@@ -57,7 +57,7 @@ private:
 	UButton* KeyButtonEnter;
 
 	int MaxCodeNumbers;
-	TArray <int32> InputCode;
+	TArray <int8> InputCode;
 
 	UPROPERTY()
 	AAgentPlayerController* PcRef;
