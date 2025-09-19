@@ -57,7 +57,7 @@ void ASoundPlatform::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 			PianoRef->AddNote(NoteName); //Populating Array		
 
 			TArray<int8> ConvertedArray = Utils::ConvertArrayToInt8(PianoRef->NoteArray);
-			PCRef->SendArrayCode(ConvertedArray, GameUserWidget::SoudPuzzleWidget);
+			PCRef->SendArrayCode(ConvertedArray, GameUserWidget::SoundPuzzleWidget);
 		}
 		if (HasAuthority())
 		{

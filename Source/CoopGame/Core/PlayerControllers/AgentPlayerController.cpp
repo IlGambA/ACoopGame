@@ -20,7 +20,7 @@ void AAgentPlayerController::Server_CheckSentCode_Implementation(const TArray<in
 				Multicast_ShowDebugMessage(TEXT("Door Unlocked")); //Placeholder for unlock door function
 			}
 			break;
-		case GameUserWidget::SoudPuzzleWidget:
+		case GameUserWidget::SoundPuzzleWidget:
 			break;
 		default:
 			break;
