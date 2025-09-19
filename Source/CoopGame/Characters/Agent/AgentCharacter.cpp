@@ -48,15 +48,6 @@ AAgentCharacter::AAgentCharacter()
 	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName); // Attach the camera to the end of the boom and let the boom adjust to match the controller orientation
 	FollowCamera->bUsePawnControlRotation = false; // Camera does not rotate relative to arm
 
-	/* 
-	// BRUTE FORCE LOADAING. DA APPROFONDIRE PERCHE' NON FUNZIONA
-	// Load Widget BP Class
-	static ConstructorHelpers::FClassFinder<UUserWidget> WidgetBPClass(TEXT("/CoopGame/Widgets/UI_Prompt/WBP_InteractPrompt.uasset"));
-	if (WidgetBPClass.Succeeded())
-	{
-		InteractWidgetClass = WidgetBPClass.Class;
-	}
-	*/
 
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
