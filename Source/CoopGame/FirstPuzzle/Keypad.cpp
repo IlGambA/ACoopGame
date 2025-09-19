@@ -42,7 +42,6 @@ void AKeypad::BeginPlay()
 	KeypadInteractionCollider->OnComponentEndOverlap.AddDynamic(this, &AKeypad::OnInteractionBoxOverlapEnd);
 
 	// Create KeypadUIWidgetClass istance
-	/*
 	if (KeypadUIWidgetClass)
 	{
 		KeypadUIWidget = CreateWidget<UUserWidget>(GetWorld(), KeypadUIWidgetClass);
@@ -51,17 +50,6 @@ void AKeypad::BeginPlay()
 			KeypadUIWidget->AddToViewport();
 			KeypadUIWidget->SetVisibility(ESlateVisibility::Hidden);
 		}
-	}
-	else
-	{
-		UE_LOG(LogTemp, Warning, TEXT("KeypadUIWidgetClass not assigned!"));
-	}
-
-	*/
-	if (KeypadUIWidget)
-	{
-		KeypadUIWidget->AddToViewport();
-		KeypadUIWidget->SetVisibility(ESlateVisibility::Hidden);
 	}
 	else
 	{

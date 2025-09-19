@@ -55,14 +55,12 @@ public:
 	UStaticMeshComponent* KeypadMesh;
 
 	// UI reference
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TARGET OBJECT REFERENCE")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI")
 	UUserWidget* KeypadUIWidget;
 
 	// Target object reference
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TARGET OBJECT REFERENCE")
 	AActor* TargetObject;
-
-
 
 private:
 	void ShowUIChangeInputMode();
