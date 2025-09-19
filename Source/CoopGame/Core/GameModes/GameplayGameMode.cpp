@@ -221,8 +221,9 @@ APlayerController* AGameplayGameMode::SpawnPlayerController(ENetRole InRemoteRol
 	
 	APlayerController* NewPC = GetWorld()->SpawnActor<APlayerController>(ControllerClass, SpawnParams);
 	return NewPC;
-	#endif
+	#else
 	return Super::SpawnPlayerController(InRemoteRole, Options);
+	#endif
 }
 
 
