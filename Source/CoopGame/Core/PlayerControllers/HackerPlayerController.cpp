@@ -2,6 +2,8 @@
 
 
 #include "HackerPlayerController.h"
+#include "CoopGame/Characters/Hacker/HackerCharacter.h"
+#include "CoopGame/Widgets/HackerSoundDisplay.h"
 
 #include "Kismet/GameplayStatics.h"
 #include "Components/Widget.h"
@@ -34,47 +36,36 @@ void AHackerPlayerController::BeginPlay()
     }
 }
 
-
-void AHackerPlayerController::ReceiveKeypadCode_Implementation(const TArray<int32>& KeypadCode)
+void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>& Array, GameUserWidget widget)
 {
 	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
-	UE_LOG(LogTemp, Warning, TEXT(" Array size Client: %d"), GameStateRef->PuzzleSolution.Num());
-	
-    if (HackerMonitor)
-    {
-        if (UWidgetComponent* WidgetComponent = HackerMonitor->FindComponentByClass<UWidgetComponent>())
-        {
-            if (UHackerMonitorWidget* HackerMonitorWidget = Cast<UHackerMonitorWidget>(WidgetComponent->GetUserWidgetObject()))
-            {
-                if (UWidget* ActiveWidget = HackerMonitorWidget->GetWidgetSwitcher()->GetActiveWidget())
-                {
-                    if (UDigitDisplayWidget* DigitDisplayWidget = Cast<UDigitDisplayWidget>(ActiveWidget))
-                    {
-                        DigitDisplayWidget->SetDigits(KeypadCode, GameStateRef->PuzzleSolution);
-                    }
-                    else
-                    {
-                        if (GEngine)
-                        {
-                            GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("Active widget is not DigitDisplayWidget"));
-                        }
-                    }
-                }
-            }
-            else
-            {
-                if (GEngine)
-                {
-                    GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("Cannot cast to HackerMonitorWidget"));
-                }
-            }
-        }
-        else
-        {
-            if (GEngine)
-            {
-                GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("WidgetComponent not found"));
-            }
-        }
-    }
+
+	if (ActiveUIWidget && ActiveUIWidget->IsInViewport())
+	{
+		switch (widget)
+		{
+		case GameUserWidget::DigitPuzzleWidget:
+			Cast<UDigitDisplayWidget>(ActiveUIWidget)->SetDigits(Array, GameStateRef->CodePuzzleSolution);
+			break;
+		case GameUserWidget::SoundPuzzleWidget:
+			Cast<UHackerSoundDisplay>(ActiveUIWidget)->SetNotes(Array, GameStateRef->CodePuzzleSolution);
+
+			break;
+		default:
+			break;
+		}
+	}
+	else
+	{
+		if (GEngine)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("Array Received, but there is no Active Widget"));
+			return;
+		}
+	}
+}
+
+void AHackerPlayerController::BeginPlay()
+{
+	Super::BeginPlay();
 }

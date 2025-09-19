@@ -6,6 +6,19 @@
 #include "CoopGame/Core/CoopGameState.h"
 #include "CoopPlayerController.generated.h"
 
+class UGameWidgetParentClass;
+class UDigitDisplayWidget;
+
+UENUM(BlueprintType)
+enum class GameUserWidget : uint8
+{
+	None        UMETA(DisplayName="None"),
+	DigitDisplay UMETA(DisplayName="DigitDisplay"),
+	HackerLaserMonitor UMETA(DisplayName="HackerLaserMonitor"),
+	Keypad  UMETA(DisplayName="Keypad"),
+};
+
+
 /**
  * 
  */
