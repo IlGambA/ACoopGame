@@ -50,6 +50,9 @@ private:
 	UPROPERTY(EditInstanceOnly)
 	float Speed;
 
+	UPROPERTY(EditInstanceOnly)
+	FRotator LaserRotation;
+
 	UPROPERTY(EditAnywhere)
 	FVector Offset;
 
@@ -59,6 +62,9 @@ private:
 	TSubclassOf<ALaserHandler> LaserClass;
 	UPROPERTY(EditAnywhere, Category = "Spawning")
 	TSubclassOf<ALaserHandler> FakeLaserClass;
+	UPROPERTY(EditAnywhere, Category = "Spawning")
+	TSubclassOf<ALaserHandler> SingleLaser;
+
 
 	int LaserNumber = 7;
 	UPROPERTY(EditAnywhere)
@@ -66,5 +72,4 @@ private:
 
 	void SpawnCalculator();
 	void SpawnLaser();
-	void SpawnSingleLaser();
 };
