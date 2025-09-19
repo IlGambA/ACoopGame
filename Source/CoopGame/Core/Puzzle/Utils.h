@@ -13,7 +13,7 @@ public:
 	Utils();
 	~Utils();
 
-	static TArray<int8> CodeGeneration(int8);
+	static TArray<int8> GenerateCode(int8);
 	static void DebugShowCode(TArray<int8>&);
 
 public:
