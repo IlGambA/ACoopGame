@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "InteractableObjectInterface.h"
+#include "MovingDoor.h"
 #include "Keypad.generated.h"
 
 class UBoxComponent;
@@ -58,9 +59,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI")
 	UUserWidget* KeypadUIWidget;
 
-	// Target object reference
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TARGET OBJECT REFERENCE")
-	AActor* TargetObject;
+	// Target actor reference
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TARGET ACTOR REFERENCE")
+	AMovingDoor* TargetActor;
 
 private:
 	void ShowUIChangeInputMode();
