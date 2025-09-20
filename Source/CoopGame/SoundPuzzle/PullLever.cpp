@@ -2,37 +2,72 @@
 #include "CoopGame/Characters/Agent/AgentCharacter.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/TimelineComponent.h"
+#include "Curves/CurveFloat.h"
 #include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
 #include "CoopGame/SoundPuzzle/Piano.h"
 #include "CoopGame/Core/Puzzle/Utils.h"
 
-
 // Sets default values
 APullLever::APullLever()
 {
- 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = false;
+	// Set this actor to call Tick() every frame only when needed
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = false; 
+
 	InteractionCollider = CreateDefaultSubobject<UBoxComponent>(TEXT("Collider Component"));
-	InteractionCollider->InitBoxExtent(FVector(30.0f, 30.0f, 30.0f));
 
 	// Set box collision component as root component
 	RootComponent = InteractionCollider;
 
-	// Create the mesh component and attach it to root coponent
+	// Create the mesh component and attach it to root component
 	PullLeverMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh Component"));
 	PullLeverMesh->SetupAttachment(RootComponent);
+
+	// Create timeline component
+	LeverTimeline = CreateDefaultSubobject<UTimelineComponent>(TEXT("LeverTimeline"));
+
+	// Initialize animation properties
+	LeverPullAngle = 45.0f;
+	bIsAnimating = false;
+
 }
 
 void APullLever::ExecuteAction()
 {
-	if (AgentPlayerControllerRef && PianoRef)
+	if (bIsAnimating)
 	{
-		TArray<int8> PuzzleSolution = PianoRef->GetPuzzleSolution();
-		AgentPlayerControllerRef->SendArrayCode(PuzzleSolution, GameUserWidget::None);
+		return;
 	}
-	if (GEngine)
+
+	// Start lever animation
+	if (LeverTimeline && LeverCurve)
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("SendPuzzleSolution Piano"));
+		bIsAnimating = true;
+		SetActorTickEnabled(true);
+		LeverTimeline->PlayFromStart();
+	}
+
+	if (AgentPlayerControllerRef && PianoReference)
+	{
+		TArray<int8> PuzzleSolution = PianoReference->GetPuzzleSolution();
+		AgentPlayerControllerRef->SendArrayCode(PuzzleSolution, GameUserWidget::None);
+		
+		if (GEngine)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("SendPuzzleSolution Piano"));
+		}
+	}
+}
+
+void APullLever::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	// Tick the timeline component only when animating
+	if (LeverTimeline && bIsAnimating)
+	{
+		LeverTimeline->TickComponent(DeltaTime, ELevelTick::LEVELTICK_TimeOnly, nullptr);
 	}
 }
 
@@ -40,14 +75,76 @@ void APullLever::ExecuteAction()
 void APullLever::BeginPlay()
 {
 	Super::BeginPlay();
+
 	InteractionCollider->OnComponentBeginOverlap.AddDynamic(this, &APullLever::OnInteractionBoxOverlapBegin);
 	InteractionCollider->OnComponentEndOverlap.AddDynamic(this, &APullLever::OnInteractionBoxOverlapEnd);
-		
-	GameStateRef = GetWorld()->GetGameState<ACoopGameState>();
 
+	GameStateRef = GetWorld()->GetGameState<ACoopGameState>();
 	if (GameStateRef)
 	{
 		AgentPlayerControllerRef = GameStateRef->AgentPlayerController;
+	}
+
+	if (PullLeverMesh)
+	{
+		// Store initial rotation
+		InitialRotation = PullLeverMesh->GetRelativeRotation();
+		TargetRotation = InitialRotation + FRotator(-LeverPullAngle, 0.0f, 0.0f);
+	}
+
+	if (LeverCurve && LeverTimeline)
+	{
+		// Create timeline callback delegates
+		FOnTimelineFloat TimelineCallback;
+		FOnTimelineEventStatic  TimelineFinishedCallback;
+
+		// Bind the callback functions
+		TimelineCallback.BindUFunction(this, FName(TEXT("TimelineUpdate")));
+		TimelineFinishedCallback.BindUFunction(this, FName(TEXT("TimelineFinished")));
+
+		// Configure timeline
+		LeverTimeline->AddInterpFloat(LeverCurve, TimelineCallback);
+		LeverTimeline->SetTimelineFinishedFunc(TimelineFinishedCallback);
+		LeverTimeline->SetLooping(false);
+	}
+}
+
+void APullLever::TimelineUpdate(float Alpha)
+{
+	if (PullLeverMesh)
+	{
+		// Interpolate between initial and target rotation based on Alpha (0-1)
+		FRotator CurrentRotation = FMath::Lerp(InitialRotation, TargetRotation, Alpha);
+		PullLeverMesh->SetRelativeRotation(CurrentRotation);
+	}
+}
+
+void APullLever::TimelineFinished()
+{
+	if (LeverTimeline)
+	{
+		float CurrentPosition = LeverTimeline->GetPlaybackPosition();
+
+		// Check if lever is down
+		if (FMath::IsNearlyEqual(CurrentPosition, LeverTimeline->GetTimelineLength(), 0.01f))
+		{
+			// Delay
+			FTimerHandle ReverseTimer;
+			GetWorld()->GetTimerManager().SetTimer(ReverseTimer, [this]()
+				{
+					if (LeverTimeline)
+					{
+						LeverTimeline->Reverse();
+					}
+				}, 0.3f, false);
+		}
+		
+		// Check if lever is up
+		else if (FMath::IsNearlyEqual(CurrentPosition, 0.0f, 0.01f))
+		{
+			bIsAnimating = false;
+			SetActorTickEnabled(false);
+		}
 	}
 }
 
@@ -62,12 +159,11 @@ void APullLever::OnInteractionBoxOverlapBegin(UPrimitiveComponent* OverlappedCom
 	AAgentCharacter* OverlapCharacter = Cast<AAgentCharacter>(OtherActor);
 	if (OverlapCharacter)
 	{
-		// Check if OverlapChracter is the local player. It's needed to execute this event only in local
+		// Check if OverlapCharacter is the local player. It's needed to execute this event only in local
 		if (!OverlapCharacter->IsLocallyControlled())
 		{
 			return;
 		}
-
 		//UE_LOG(LogTemp, Warning, TEXT("BEGIN OVERLAP"));
 		OverlapCharacter->SetNearbyInteractableObject(this);
 	}
@@ -84,12 +180,11 @@ void APullLever::OnInteractionBoxOverlapEnd(UPrimitiveComponent* OverlappedComp,
 	AAgentCharacter* OverlapCharacter = Cast<AAgentCharacter>(OtherActor);
 	if (OverlapCharacter)
 	{
-		// Check if OverlapChracter is the local player. It's needed to execute this event only in local
+		// Check if OverlapCharacter is the local player. It's needed to execute this event only in local
 		if (!OverlapCharacter->IsLocallyControlled())
 		{
 			return;
 		}
-
 		//UE_LOG(LogTemp, Warning, TEXT("END OVERLAP"));
 		OverlapCharacter->ClearNearbyInteractableObject(this);
 	}
