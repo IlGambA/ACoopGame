@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "Blueprint/WidgetTree.h"
 #include "CoreMinimal.h"
 #include "GameWidgetParentClass.h"
 #include "Components/Border.h"
@@ -21,8 +22,10 @@ class COOPGAME_API UDigitDisplayWidget : public UGameWidgetParentClass
 	GENERATED_BODY()
 
 public:
-	UFUNCTION(BlueprintCallable)
-	void SetDigits(const TArray<int32>& Guess, const TArray<int32>& Secret);
+	UFUNCTION()
+	void SetDigits(const TArray<int8>& Guess, const TArray<int8>& Secret);
+	void CreateDigits(int Size);
+
 protected:
 	virtual void NativeConstruct() override;
 
@@ -39,5 +42,4 @@ protected:
 
 	FString LastGuess;
 	FString PreviousGuess;
-	
 };
