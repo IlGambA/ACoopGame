@@ -123,6 +123,7 @@ void UKeypadWidget::ButtonClickedHandler(const int32 buttonID)
 		if (PcRef)
 		{
 			UE_LOG(LogTemp, Warning, TEXT("agent PC: %s"), *PcRef->GetName());
+			ClearCode();
 		}
 	}
 	else if (buttonID == 11)
