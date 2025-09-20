@@ -4,8 +4,9 @@
 #include "Components/BoxComponent.h"
 #include "CoopGame/Characters/Agent/AgentCharacter.h"
 #include <Kismet/GameplayStatics.h>
-#include "Blueprint/UserWidget.h"
+//#include "Blueprint/UserWidget.h"
 #include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
+#include "Components/WidgetComponent.h"
 
 
 
@@ -16,7 +17,7 @@ AKeypad::AKeypad()
 	PrimaryActorTick.bCanEverTick = true;
 
 	// Create the box collision component
-	KeypadInteractionCollider = CreateDefaultSubobject<UBoxComponent>(TEXT("Collider Component"));
+	KeypadInteractionCollider = CreateDefaultSubobject<UBoxComponent>(TEXT("ColliderComponent"));
 	KeypadInteractionCollider->InitBoxExtent(FVector(30.0f, 30.0f, 30.0f));
 
 	// Set collision as query only for overlaps events only with pawn
@@ -28,10 +29,18 @@ AKeypad::AKeypad()
 	// Set box collision component as root component
 	RootComponent = KeypadInteractionCollider;
 
-
-	// Create the mesh component and attach it to root coponent
-	KeypadMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh Component"));
+	// Create the mesh component and attach it to root component
+	KeypadMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MeshComponent"));
 	KeypadMesh->SetupAttachment(RootComponent);
+
+	// Create and setup Widget Component
+	KeypadWidgetComponent = CreateDefaultSubobject<UWidgetComponent>(TEXT("KeypadWidgetComponent"));
+	KeypadWidgetComponent->SetupAttachment(RootComponent);
+
+	// Configure widget settings
+	KeypadWidgetComponent->SetDrawAtDesiredSize(true);
+	KeypadWidgetComponent->SetWidgetSpace(EWidgetSpace::Screen);
+	KeypadWidgetComponent->SetVisibility(false);
 }
 
 // Called when the game starts or when spawned
@@ -43,20 +52,20 @@ void AKeypad::BeginPlay()
 	KeypadInteractionCollider->OnComponentBeginOverlap.AddDynamic(this, &AKeypad::OnInteractionBoxOverlapBegin);
 	KeypadInteractionCollider->OnComponentEndOverlap.AddDynamic(this, &AKeypad::OnInteractionBoxOverlapEnd);
 
-	// Create KeypadUIWidgetClass istance
-	if (KeypadUIWidgetClass)
-	{
-		KeypadUIWidget = CreateWidget<UUserWidget>(GetWorld(), KeypadUIWidgetClass);
-		if (KeypadUIWidget)
-		{
-			KeypadUIWidget->AddToViewport();
-			KeypadUIWidget->SetVisibility(ESlateVisibility::Hidden);
-		}
-	}
-	else
-	{
-		UE_LOG(LogTemp, Warning, TEXT("KeypadUIWidgetClass not assigned!"));
-	}
+	//// Create KeypadUIWidgetClass istance
+	//if (KeypadUIWidgetClass)
+	//{
+	//	KeypadUIWidget = CreateWidget<UUserWidget>(GetWorld(), KeypadUIWidgetClass);
+	//	if (KeypadUIWidget)
+	//	{
+	//		KeypadUIWidget->AddToViewport();
+	//		KeypadUIWidget->SetVisibility(ESlateVisibility::Hidden);
+	//	}
+	//}
+	//else
+	//{
+	//	UE_LOG(LogTemp, Warning, TEXT("KeypadUIWidgetClass not assigned!"));
+	//}
 }
 
 // Called every frame
@@ -69,32 +78,30 @@ void AKeypad::Tick(float DeltaTime)
 // Do something when player interact with this object
 void AKeypad::ExecuteAction()
 {
-	if (KeypadUIWidget)
+	if (!(KeypadWidgetComponent->IsVisible()))
 	{
-		if (!(KeypadUIWidget->IsVisible()))
-		{
-			ShowUIChangeInputMode();
-		}
-		else
-		{
-			HideUIChangeInputMode();
-		}	
+		ShowUIChangeInputMode();
 	}
+	else
+	{
+		HideUIChangeInputMode();
+	}	
 
-	/*
-	AAgentPlayerController* AgentController = Cast<AAgentPlayerController>(UGameplayStatics::GetPlayerController(this, 0));
-	if (AgentController)
-	{
-		// RPC call
-		AgentController->ServerRequestOpenDoor(this);
-	}
-	*/
+	//
+	//AAgentPlayerController* AgentController = Cast<AAgentPlayerController>(UGameplayStatics::GetPlayerController(this, 0));
+	//if (AgentController)
+	//{
+	//	// RPC call
+	//	AgentController->ServerRequestOpenDoor(this);
+	//}
+	//
 }
 
 
 void AKeypad::ShowUIChangeInputMode()
 {
-	KeypadUIWidget->SetVisibility(ESlateVisibility::Visible);
+	//KeypadUIWidget->SetVisibility(ESlateVisibility::Visible);
+	KeypadWidgetComponent->SetVisibility(true);
 
 	FInputModeGameAndUI InputMode;
 
@@ -110,7 +117,8 @@ void AKeypad::ShowUIChangeInputMode()
 
 void AKeypad::HideUIChangeInputMode()
 {
-	KeypadUIWidget->SetVisibility(ESlateVisibility::Hidden);
+	//KeypadUIWidget->SetVisibility(ESlateVisibility::Hidden);
+	KeypadWidgetComponent->SetVisibility(false);
 
 	FInputModeGameOnly InputMode;
 

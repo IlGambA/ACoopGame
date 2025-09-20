@@ -9,8 +9,8 @@
 #include "Keypad.generated.h"
 
 class UBoxComponent;
-class UUserWidget;
-class UWidgetComponent
+//class UUserWidget;
+class UWidgetComponent;
 
 UCLASS()
 class COOPGAME_API AKeypad : public AActor, public IInteractableObjectInterface
@@ -40,17 +40,17 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Mesh")
 	UStaticMeshComponent* KeypadMesh;
 
-	// UI reference
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI")
-	UUserWidget* KeypadUIWidget;
+	//// Widget BP class reference. Assignable from deatils panel
+	//UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
+	//TSubclassOf<UUserWidget> KeypadUIWidgetClass;
+
+	// UI Keypad Widget Component
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
+	UWidgetComponent* KeypadWidgetComponent;
 
 	// Target actor reference
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TARGET DOOR REFERENCE")
 	AMovingDoor* TargetDoor;
-
-	// UI Keypad Widget Component
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	UWidgetComponent* KeypadWidgetComponent;
 
 protected:
 	// Called when the game starts or when spawned
@@ -65,12 +65,10 @@ protected:
 	UFUNCTION()
 	void OnInteractionBoxOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
 		int32 OtherBodyIndex);
-	
-	// Widget BP class reference. Assignable from deatils panel
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
-	TSubclassOf<UUserWidget> KeypadUIWidgetClass;
 
 private:
+	//UUserWidget* KeypadUIWidget;
+
 	void ShowUIChangeInputMode();
 	void HideUIChangeInputMode();
 };
