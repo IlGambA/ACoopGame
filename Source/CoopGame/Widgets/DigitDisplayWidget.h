@@ -42,5 +42,4 @@ protected:
 
 	FString LastGuess;
 	FString PreviousGuess;
-	
 };
