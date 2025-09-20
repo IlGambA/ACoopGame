@@ -10,6 +10,7 @@
 
 class UBoxComponent;
 class UUserWidget;
+class UWidgetComponent
 
 UCLASS()
 class COOPGAME_API AKeypad : public AActor, public IInteractableObjectInterface
@@ -24,6 +25,32 @@ public:
 	UFUNCTION(BlueprintCallable)
 	virtual void ExecuteAction() override;
 
+	// RPC call from player Character/Controller
+	UFUNCTION(Server, Reliable)
+	void Server_OpenDoor();
+
+	// Called every frame
+	virtual void Tick(float DeltaTime) override;
+
+	// Collider reference
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Collider")
+	UBoxComponent* KeypadInteractionCollider;
+
+	// Static mesh reference. Assignable in BP
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Mesh")
+	UStaticMeshComponent* KeypadMesh;
+
+	// UI reference
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI")
+	UUserWidget* KeypadUIWidget;
+
+	// Target actor reference
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TARGET DOOR REFERENCE")
+	AMovingDoor* TargetDoor;
+
+	// UI Keypad Widget Component
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	UWidgetComponent* KeypadWidgetComponent;
 
 protected:
 	// Called when the game starts or when spawned
@@ -42,26 +69,6 @@ protected:
 	// Widget BP class reference. Assignable from deatils panel
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
 	TSubclassOf<UUserWidget> KeypadUIWidgetClass;
-	
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
-
-	// Collider reference
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Collider")
-	UBoxComponent* KeypadInteractionCollider;
-
-	// Static mesh reference. Assignable in BP
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Mesh")
-	UStaticMeshComponent* KeypadMesh;
-
-	// UI reference
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI")
-	UUserWidget* KeypadUIWidget;
-
-	// Target actor reference
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TARGET ACTOR REFERENCE")
-	AMovingDoor* TargetActor;
 
 private:
 	void ShowUIChangeInputMode();

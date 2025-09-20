@@ -1,6 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "MovingDoor.h"
+#include "Net/UnrealNetwork.h"
 
 // Sets default values
 AMovingDoor::AMovingDoor()
@@ -41,58 +42,49 @@ void AMovingDoor::Tick(float DeltaTime)
 	DoorTimeline.TickTimeline(DeltaTime);
 }
 
-// Check if the door is open
-bool AMovingDoor::IsOpen()
+
+// Open door function
+void AMovingDoor::OpenDoor()
 {
-	return bIsOpen;
+	if (!HasAuthority() || bIsOpen)
+	{
+		return;
+	}
+
+	DoorTimeline.PlayFromStart();
+
+	bIsOpen = true;
 }
 
 // Close door function
-void AMovingDoor::CloseDoor_Implementation()
+void AMovingDoor::CloseDoor()
 {
-	if (!bIsOpen)
+	if (!HasAuthority() || bIsOpen)
+	{
 		return;
-
-	// if (GEngine)
-	// {
-	//		GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("CLOSE"));
-	// }
+	}
 
 	DoorTimeline.Reverse();
 
 	bIsOpen = false;
 }
 
-// Open door function
-void AMovingDoor::OpenDoor_Implementation()
+// Check if the door is open
+bool AMovingDoor::IsOpen()
 {
-	if (bIsOpen)
-		return;
-
-	// if (GEngine)
-	// {
-	//		GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("OPEN"));
-	// }
-
-	DoorTimeline.Play();
-
-	bIsOpen = true;
-}
-
-void AMovingDoor::ExecuteAction()
-{
-	if (!bIsOpen)
-	{
-		OpenDoor();
-	}
-	else
-	{
-		CloseDoor();
-	}
+	return bIsOpen;
 }
 
 void AMovingDoor::HandleProgress(float Value)
 {
 	FVector NewLocation = FMath::Lerp(ClosedLocation, OpenLocation, Value);
 	SetActorLocation(NewLocation);
+}
+
+// Replicated variables
+void AMovingDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	DOREPLIFETIME(AMovingDoor, bIsOpen);
 }

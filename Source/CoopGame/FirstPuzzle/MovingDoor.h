@@ -4,12 +4,11 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "InteractableObjectInterface.h"
 #include "Components/TimelineComponent.h"
 #include "MovingDoor.generated.h"
 
 UCLASS()
-class COOPGAME_API AMovingDoor : public AActor, public IInteractableObjectInterface
+class COOPGAME_API AMovingDoor : public AActor
 {
 	GENERATED_BODY()
 	
@@ -18,16 +17,12 @@ public:
 	AMovingDoor();
 	
 	// Close and open door funtions
-	UFUNCTION(Server, Reliable)
 	void CloseDoor();
-	UFUNCTION(Server, Reliable)
 	void OpenDoor();
 
 	bool IsOpen();
 
-	//Inherited functions from InteractableObjectInterface
-	UFUNCTION(BlueprintCallable)
-	virtual void ExecuteAction() override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 protected:
 	// Called when the game starts or when spawned
@@ -55,7 +50,8 @@ public:
 	void HandleProgress(float Value);
 
 private:
-	bool bIsLocked;		// Lock/Unlock door status
+
+	UPROPERTY(Replicated)
 	bool bIsOpen;		// Open/Close door status
 
 	// Door Locations

@@ -5,6 +5,7 @@
 #include "CoopGame/Characters/Agent/AgentCharacter.h"
 #include <Kismet/GameplayStatics.h>
 #include "Blueprint/UserWidget.h"
+#include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
 
 
 
@@ -68,16 +69,8 @@ void AKeypad::Tick(float DeltaTime)
 // Do something when player interact with this object
 void AKeypad::ExecuteAction()
 {
-	/*
-	if (GEngine)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Green, TEXT("DO DOMETHING"));
-	}
-	*/
-
 	if (KeypadUIWidget)
 	{
-		/*
 		if (!(KeypadUIWidget->IsVisible()))
 		{
 			ShowUIChangeInputMode();
@@ -85,17 +78,17 @@ void AKeypad::ExecuteAction()
 		else
 		{
 			HideUIChangeInputMode();
-		}
-		*/
-
-		if(!(TargetActor->IsOpen()))
-			TargetActor->OpenDoor();
-		else
-			TargetActor->CloseDoor();
-
-	
+		}	
 	}
 
+	/*
+	AAgentPlayerController* AgentController = Cast<AAgentPlayerController>(UGameplayStatics::GetPlayerController(this, 0));
+	if (AgentController)
+	{
+		// RPC call
+		AgentController->ServerRequestOpenDoor(this);
+	}
+	*/
 }
 
 
@@ -131,6 +124,30 @@ void AKeypad::HideUIChangeInputMode()
 	}
 }
 
+
+void AKeypad::Server_OpenDoor_Implementation()
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+
+	if (TargetDoor)
+	{
+		if (!TargetDoor->IsOpen())
+		{
+			TargetDoor->OpenDoor();
+		}
+		else
+		{
+			TargetDoor->CloseDoor();
+		}
+	}		
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("TargetDoor not assigned!"));
+	}
+}
 
 // --- OVERLAPS FUNCTIONS ---
 

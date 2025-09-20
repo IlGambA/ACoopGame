@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "CoopPlayerController.h"
+#include "CoopGame/FirstPuzzle/Keypad.h"
 #include "AgentPlayerController.generated.h"
 
 /**
@@ -20,7 +21,12 @@ public:
 	
 	void SendArrayCode(const TArray<int8>& Array, const GameUserWidget widget );
 
+	UFUNCTION(Server, Reliable)
+	void ServerRequestOpenDoor(AKeypad* Keypad);
+
 private:
 	UFUNCTION(Server, Reliable)
 	void Server_CheckSentCode(const TArray<int8>& Array, const GameUserWidget widget);
+
+
 };
