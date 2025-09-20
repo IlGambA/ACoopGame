@@ -1,6 +1,6 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-#include "HackerSoundDisplay.h"
+#include "HackerPianoWidget.h"
 
 #include "NavigationSystemTypes.h"
 #include "Blueprint/WidgetTree.h"
@@ -8,12 +8,12 @@
 #include "Components/HorizontalBoxSlot.h"
 
 
-void UHackerSoundDisplay::NativeConstruct()
+void UHackerPianoWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
 }
 
-void UHackerSoundDisplay::SetNotes(const TArray<int8>& NoteSequence, const TArray<int8>& Secret)
+void UHackerPianoWidget::SetNotes(const TArray<int8>& NoteSequence, const TArray<int8>& Secret)
 {
 
 	CreateNotes(Secret.Num());
@@ -24,7 +24,7 @@ void UHackerSoundDisplay::SetNotes(const TArray<int8>& NoteSequence, const TArra
 	}
 }
 
-void UHackerSoundDisplay::CreateNotes(int Size)
+void UHackerPianoWidget::CreateNotes(int Size)
 {
 	NoteSequenceContainer->ClearChildren();
 	NoteBorders.Reset();
@@ -50,6 +50,38 @@ void UHackerSoundDisplay::CreateNotes(int Size)
 
 		NoteBorders.Add(Border);
 		NoteBoxes.Add(TextBox);
+		
+	}
+	FadeOutNotes();
+}
+
+void UHackerPianoWidget::FadeOutNotes()
+{
+	
+	if (NoteBoxes.IsEmpty()) return;
+	
+	GetWorld()->GetTimerManager().ClearTimer(FadeHandle);
+	FadeElapsed = 0.0f;
+	GetWorld()->GetTimerManager().SetTimer(FadeHandle, this, &UHackerPianoWidget::UpdateFade, 0.01f, true);
+}
+
+void UHackerPianoWidget::UpdateFade()
+{
+
+	FadeElapsed += 0.01f;
+	float Alpha = 1.0f - (FadeElapsed / FadeDuration);
+
+	for (UTextBlock* NoteBox : NoteBoxes)
+	{
+		NoteBox->SetRenderOpacity(FMath::Clamp(Alpha, 0.0f, 1.0f));
+	}
+
+	if (FadeElapsed >= FadeDuration)
+	{
+		for (UTextBlock* NoteBox : NoteBoxes)
+		{
+			NoteBox->SetRenderOpacity(0.0f);
+		}
 	}
 }
 
