@@ -9,13 +9,13 @@
 #include "Components/Border.h"
 #include "Components/HorizontalBox.h"
 #include "Components/TextBlock.h"
-#include "HackerSoundDisplay.generated.h"
+#include "HackerPianoWidget.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class COOPGAME_API UHackerSoundDisplay : public UGameWidgetParentClass
+class COOPGAME_API UHackerPianoWidget : public UGameWidgetParentClass
 {
 protected:
 	virtual void NativeConstruct() override;
@@ -35,4 +35,12 @@ public:
 	void SetNotes(const TArray<int8>& NoteSequence, const TArray<int8>& Secret);
 	UFUNCTION()
 	void CreateNotes(int Size);
+	void UpdateFade();
+	UFUNCTION()
+	void FadeOutNotes();
+
+private:
+	FTimerHandle FadeHandle;
+	float FadeDuration = 5.0f;
+	float FadeElapsed = 0.0f;
 };
