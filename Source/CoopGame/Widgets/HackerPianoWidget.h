@@ -8,6 +8,7 @@
 #include "GameWidgetParentClass.h"
 #include "Components/Border.h"
 #include "Components/HorizontalBox.h"
+#include "Components/Image.h"
 #include "Components/TextBlock.h"
 #include "HackerPianoWidget.generated.h"
 
@@ -25,14 +26,18 @@ protected:
 	UPROPERTY()
 	TArray<UBorder*> NoteBorders;
 	UPROPERTY()
-	TArray<UTextBlock*> NoteBoxes;
+	TArray<UImage*> NoteBoxes;
 
 	UPROPERTY(meta = (BindWidget))
 	UHorizontalBox* NoteSequenceContainer;
 
 public:
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UTexture2D* NoteTexture;
+	
 	UFUNCTION()
-	void SetNotes(const TArray<int8>& NoteSequence, const TArray<int8>& Secret);
+	void SetNotes(const TArray<int8>& NoteSequence);
 	UFUNCTION()
 	void CreateNotes(int Size);
 	UFUNCTION()

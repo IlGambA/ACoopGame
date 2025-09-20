@@ -82,7 +82,7 @@ void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>
                 UE_LOG(LogTemp, Error, TEXT("Active widget is not HackerSoundDisplay"));
                 return;
             }
-            HackerSoundDisplay->SetNotes(Array, GameStateRef->CodePuzzleSolution); //DA MODIFICARE
+            HackerSoundDisplay->SetNotes(Array); //DA MODIFICARE
             break;
         }
 
