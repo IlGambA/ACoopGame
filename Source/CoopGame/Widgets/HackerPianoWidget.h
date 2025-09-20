@@ -35,12 +35,16 @@ public:
 	void SetNotes(const TArray<int8>& NoteSequence, const TArray<int8>& Secret);
 	UFUNCTION()
 	void CreateNotes(int Size);
+	UFUNCTION()
 	void UpdateFade();
+	UFUNCTION()
+	void ResetTimer();
 	UFUNCTION()
 	void FadeOutNotes();
 
 private:
 	FTimerHandle FadeHandle;
-	float FadeDuration = 5.0f;
+	UPROPERTY(EditAnywhere)
+	float FadeDuration = 5.0f; // default value
 	float FadeElapsed = 0.0f;
 };
