@@ -4,6 +4,7 @@
 #include "Components/BoxComponent.h"
 #include "CoopGame/Characters/Agent/AgentCharacter.h"
 #include <Kismet/GameplayStatics.h>
+#include "Blueprint/UserWidget.h"
 
 
 
@@ -76,6 +77,7 @@ void AKeypad::ExecuteAction()
 
 	if (KeypadUIWidget)
 	{
+		/*
 		if (!(KeypadUIWidget->IsVisible()))
 		{
 			ShowUIChangeInputMode();
@@ -84,6 +86,14 @@ void AKeypad::ExecuteAction()
 		{
 			HideUIChangeInputMode();
 		}
+		*/
+
+		if(!(TargetActor->IsOpen()))
+			TargetActor->OpenDoor();
+		else
+			TargetActor->CloseDoor();
+
+	
 	}
 
 }

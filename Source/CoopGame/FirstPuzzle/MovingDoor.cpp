@@ -14,7 +14,6 @@ AMovingDoor::AMovingDoor()
 
 	// Initializate the status variables of the door. The initial staus of the door is closed and locked
 	bIsOpen = false;
-	bIsLocked = true;
 }
 
 // Called when the game starts or when spawned
@@ -22,50 +21,24 @@ void AMovingDoor::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	ClosedLocation = GetActorLocation();
+	OpenLocation = ClosedLocation + SlideMovementVector;
+
+	if (SlideCurve)
+	{
+		FOnTimelineFloat ProgressFunction;
+		ProgressFunction.BindUFunction(this, FName("HandleProgress"));
+		DoorTimeline.AddInterpFloat(SlideCurve, ProgressFunction);
+	}
 }
 
 // Called every frame
 void AMovingDoor::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-}
 
-
-// Check if the door is locked
-bool AMovingDoor::IsLocked()
-{
-	return bIsLocked;
-}
-
-// Lock door function
-void AMovingDoor::LockDoor()
-{
-	if (!bIsLocked)
-	{
-		if (GEngine)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("LOCKED"));
-		}
-
-		bIsLocked = true;
-	}
-
-	return;
-}
-
-// Unlock the door function
-void AMovingDoor::UnlockDoor()
-{
-	if (bIsLocked)
-	{
-		if (GEngine)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("UNLOCKED"));
-		}
-		bIsLocked = false;
-	}
-
-	return;
+	// Update only if timeline if DoorTimeline  is active
+	DoorTimeline.TickTimeline(DeltaTime);
 }
 
 // Check if the door is open
@@ -75,36 +48,51 @@ bool AMovingDoor::IsOpen()
 }
 
 // Close door function
-void AMovingDoor::CloseDoor()
+void AMovingDoor::CloseDoor_Implementation()
 {
-	if (bIsOpen)
-	{
-		if (GEngine)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("CLOSE"));
-		}
-		bIsOpen = false;
-	}
+	if (!bIsOpen)
+		return;
 
-	return;
+	// if (GEngine)
+	// {
+	//		GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("CLOSE"));
+	// }
+
+	DoorTimeline.Reverse();
+
+	bIsOpen = false;
 }
 
 // Open door function
-void AMovingDoor::OpenDoor()
+void AMovingDoor::OpenDoor_Implementation()
 {
-	if (!bIsOpen)
-	{
-		if (GEngine)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("OPEN"));
-			// move 160 verso +y
-		}
-		bIsOpen = true;
-	}
+	if (bIsOpen)
+		return;
 
-	return;
+	// if (GEngine)
+	// {
+	//		GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("OPEN"));
+	// }
+
+	DoorTimeline.Play();
+
+	bIsOpen = true;
 }
 
 void AMovingDoor::ExecuteAction()
 {
+	if (!bIsOpen)
+	{
+		OpenDoor();
+	}
+	else
+	{
+		CloseDoor();
+	}
+}
+
+void AMovingDoor::HandleProgress(float Value)
+{
+	FVector NewLocation = FMath::Lerp(ClosedLocation, OpenLocation, Value);
+	SetActorLocation(NewLocation);
 }
