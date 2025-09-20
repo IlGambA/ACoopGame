@@ -47,6 +47,12 @@ void APiano::AddNote(Notes NoteID)
 }
 
 
+TArray<int8> APiano::GetPuzzleSolution()
+{
+	auto Solution = Utils::ConvertArrayToInt8(PuzzleSolution);
+	return Solution;
+}
+
 void APiano::OnTimerFinished()
 {
 	NoteArray.Empty();
