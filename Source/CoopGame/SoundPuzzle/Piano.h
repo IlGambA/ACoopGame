@@ -29,10 +29,10 @@ public:
 	float Timer;
 
 	bool b_IsPuzzleSolved = false;
-
+		
+	TArray<int8> GetPuzzleSolution();
 private:
 	TArray <Notes> PuzzleSolution;
-
 	FTimerHandle TimerHandler;
 	
 	void OnTimerFinished();
