@@ -57,12 +57,8 @@ void UHackerPianoWidget::CreateNotes(int Size)
 
 void UHackerPianoWidget::FadeOutNotes()
 {
-	
 	if (NoteBoxes.IsEmpty()) return;
-	
-	GetWorld()->GetTimerManager().ClearTimer(FadeHandle);
-	FadeElapsed = 0.0f;
-	GetWorld()->GetTimerManager().SetTimer(FadeHandle, this, &UHackerPianoWidget::UpdateFade, 0.01f, true);
+	ResetTimer();
 }
 
 void UHackerPianoWidget::UpdateFade()
@@ -83,6 +79,13 @@ void UHackerPianoWidget::UpdateFade()
 			NoteBox->SetRenderOpacity(0.0f);
 		}
 	}
+}
+
+void UHackerPianoWidget::ResetTimer()
+{
+	FadeElapsed = 0.0f;
+	GetWorld()->GetTimerManager().ClearTimer(FadeHandle);
+	GetWorld()->GetTimerManager().SetTimer(FadeHandle, this, &UHackerPianoWidget::UpdateFade, 0.01f, true);
 }
 
 
