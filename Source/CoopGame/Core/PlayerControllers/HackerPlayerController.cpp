@@ -86,6 +86,27 @@ void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>
             HackerSoundDisplay->SetNotes(Array, GameStateRef->CodePuzzleSolution); //DA MODIFICARE
             break;
         }
+        case GameUserWidget::None:
+        {
+            //SOSTITUIRE CON PLAYSOUND
+            if (GEngine)
+            {
+                FString ArrayString = TEXT("Int8 Array: [");
+                for (int32 i = 0; i < Array.Num(); i++)
+                {
+                    ArrayString += FString::Printf(TEXT("%d"), static_cast<int32>(Array[i]));
+                    if (i < Array.Num() - 1)
+                    {
+                        ArrayString += TEXT(", ");
+                    }
+                }
+                ArrayString += TEXT("]");
+
+                GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, ArrayString);
+            }
+
+            break;
+        }
 
         default:
         {
