@@ -29,10 +29,14 @@ void AAgentPlayerController::Server_CheckSentCode_Implementation(const TArray<in
 			break;
 		}
 	}
-	
-	
-	
 }
+
+void AAgentPlayerController::ServerRequestOpenDoor_Implementation(AKeypad* Keypad)
+{
+	if (Keypad)
+		Keypad->Server_OpenDoor();
+}
+
 void AAgentPlayerController::SendArrayCode_Implementation(const TArray<int8>& Array, const GameUserWidget widget)
 {
 	if (!GetWorld()) return;
@@ -45,3 +49,4 @@ void AAgentPlayerController::SendArrayCode_Implementation(const TArray<int8>& Ar
 	
 	Server_CheckSentCode(Array, widget);
 }
+
