@@ -22,7 +22,7 @@ public:
 	void SendArrayCode(const TArray<int8>& Array, const GameUserWidget widget );
 
 	UFUNCTION(Server, Reliable)
-	void ServerRequestOpenDoor(AKeypad* Keypad);
+	void ServerRequestCheckCode(AKeypad* Keypad, const TArray<int8>& SentCode);
 
 private:
 	UFUNCTION(Server, Reliable)

@@ -9,6 +9,7 @@
 #include "Keypad.generated.h"
 
 class UBoxComponent;
+class AAgentPlayerController;
 //class UUserWidget;
 class UWidgetComponent;
 
@@ -21,16 +22,16 @@ public:
 	// Sets default values for this actor's properties
 	AKeypad();
 
+	// Called every frame
+	virtual void Tick(float DeltaTime) override;
+
 	//Inherited functions from IInteractableObjectInterface
 	UFUNCTION(BlueprintCallable)
 	virtual void ExecuteAction() override;
 
 	// RPC call from player Character/Controller
 	UFUNCTION(Server, Reliable)
-	void Server_OpenDoor();
-
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
+	void Server_CheckCode(const TArray<int8>& EnteredCode);
 
 	// Collider reference
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Collider")
@@ -68,7 +69,14 @@ protected:
 
 private:
 	//UUserWidget* KeypadUIWidget;
+	TArray<int8> Code;
+	AAgentPlayerController* AgentPC;
 
 	void ShowUIChangeInputMode();
 	void HideUIChangeInputMode();
+	void GenerateNewCode();
+	void OpenDoor();
+
+	UFUNCTION()
+	void HandleWidgetCodeSent(const TArray<int8>& SentCode);
 };
