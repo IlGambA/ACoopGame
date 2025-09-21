@@ -21,11 +21,15 @@ APullLever::APullLever()
 	RootComponent = InteractionCollider;
 
 	// Create the mesh component and attach it to root component
-	PullLeverMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh Component"));
-	PullLeverMesh->SetupAttachment(RootComponent);
+	StaticBaseMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Static Mesh Component"));
+	StaticBaseMesh->SetupAttachment(RootComponent);
+	
+	MovableLeverMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Movable Mesh Component"));
+	MovableLeverMesh->SetupAttachment(StaticBaseMesh);
 
 	// Create timeline component
 	LeverTimeline = CreateDefaultSubobject<UTimelineComponent>(TEXT("LeverTimeline"));
+	
 
 	// Initialize animation properties
 	LeverPullAngle = 45.0f;
@@ -85,11 +89,11 @@ void APullLever::BeginPlay()
 		AgentPlayerControllerRef = GameStateRef->AgentPlayerController;
 	}
 
-	if (PullLeverMesh)
+	if (MovableLeverMesh)
 	{
 		// Store initial rotation
-		InitialRotation = PullLeverMesh->GetRelativeRotation();
-		TargetRotation = InitialRotation + FRotator(-LeverPullAngle, 0.0f, 0.0f);
+		InitialRotation = MovableLeverMesh->GetRelativeRotation();
+		TargetRotation = InitialRotation + FRotator(0.0f, LeverPullAngle, 0.0f);
 	}
 
 	if (LeverCurve && LeverTimeline)
@@ -111,11 +115,11 @@ void APullLever::BeginPlay()
 
 void APullLever::TimelineUpdate(float Alpha)
 {
-	if (PullLeverMesh)
+	if (MovableLeverMesh)
 	{
 		// Interpolate between initial and target rotation based on Alpha (0-1)
 		FRotator CurrentRotation = FMath::Lerp(InitialRotation, TargetRotation, Alpha);
-		PullLeverMesh->SetRelativeRotation(CurrentRotation);
+		MovableLeverMesh->SetRelativeRotation(CurrentRotation);
 	}
 }
 
