@@ -108,7 +108,7 @@ void AKeypad::Server_SaveCodeIntoGameState_Implementation()
 	if (HasAuthority())		// only on server
 	{
 		ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
-		if (GameStateRef && GameStateRef->CodePuzzleSolution.IsEmpty())
+		if (GameStateRef)
 		{
 			GameStateRef->CodePuzzleSolution = Code;
 			Utils::DebugShowCode(GameStateRef->CodePuzzleSolution);
