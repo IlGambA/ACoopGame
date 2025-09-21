@@ -82,11 +82,11 @@ void AGameplayGameMode::BeginPlay()
 	Super::BeginPlay();
 
 	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
-	if (GameStateRef)
-	{
-		GameStateRef->CodePuzzleSolution =  Utils::GenerateCode(4); //Hardcoded needs to be replaced
-		Utils::DebugShowCode(GameStateRef->CodePuzzleSolution);
-	}
+	//if (GameStateRef)
+	//{
+	//	GameStateRef->CodePuzzleSolution =  Utils::GenerateCode(4); //Hardcoded needs to be replaced
+	//	Utils::DebugShowCode(GameStateRef->CodePuzzleSolution);
+	//}
 
 	UE_LOG(LogGameMode, Log, TEXT("HackerPlayerController Blueprint: %s"),
 		HackerPlayerController ? *HackerPlayerController->GetName() : TEXT("NOT SET"));

@@ -31,12 +31,6 @@ void AAgentPlayerController::Server_CheckSentCode_Implementation(const TArray<in
 	}
 }
 
-void AAgentPlayerController::ServerRequestOpenDoor_Implementation(AKeypad* Keypad)
-{
-	if (Keypad)
-		Keypad->Server_OpenDoor();
-}
-
 void AAgentPlayerController::SendArrayCode_Implementation(const TArray<int8>& Array, const GameUserWidget widget)
 {
 	if (!GetWorld()) return;
@@ -47,6 +41,14 @@ void AAgentPlayerController::SendArrayCode_Implementation(const TArray<int8>& Ar
 		HackerPC->ReceiveArrayCode(Array, widget);
 	}
 	
-	Server_CheckSentCode(Array, widget);
+	//Server_CheckSentCode(Array, widget);
 }
 
+
+void AAgentPlayerController::ServerRequestCheckCode_Implementation(AKeypad* Keypad, const TArray<int8>& SentCode)
+{
+	if (Keypad)
+	{
+		Keypad->Server_CheckCode(SentCode); // Server-authoritative
+	}
+}
