@@ -6,6 +6,7 @@
 #include "Components/WidgetSwitcher.h"
 #include "DigitDisplayWidget.h"
 #include "HackerLaserPuzzleWidget.h"
+#include "HackerPianoWidget.h"
 
 void UHackerMonitorWidget::NativeConstruct()
 {
@@ -25,7 +26,6 @@ void UHackerMonitorWidget::NativeConstruct()
 	if (PianoButton)
 	{
 		PianoButton->OnClicked.AddDynamic(this, &UHackerMonitorWidget::OnPianoButtonClicked);
-		PianoButton->SetVisibility(ESlateVisibility::Hidden); //delete
 	}
 	if (WidgetSwitcher)
 	{
@@ -85,14 +85,14 @@ void UHackerMonitorWidget::CreateAndAddWidgets()
     }
 
 	
-	//if (Widget3Class)
- //   {
- //       Widget3Instance = CreateWidget<UUserWidget>(this, Widget3Class);
- //       if (Widget3Instance)
- //       {
- //           WidgetSwitcher->AddChild(Widget3Instance);
- //       }
- //   }
+	if (HackerPianoWidget)
+    {
+        HackerPianoWidgetInstance = CreateWidget<UHackerPianoWidget>(this, HackerPianoWidget);
+        if (HackerPianoWidgetInstance)
+        {
+            WidgetSwitcher->AddChild(HackerPianoWidgetInstance);
+        }
+    }
 }
 
 UWidgetSwitcher* UHackerMonitorWidget::GetWidgetSwitcher()
