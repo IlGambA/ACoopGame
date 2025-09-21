@@ -15,43 +15,31 @@ void UHackerPianoWidget::NativeConstruct()
 
 void UHackerPianoWidget::SetNotes(const TArray<int8>& NoteSequence)
 {
+	if (!IsValid(NoteTexture) || !IsValid(FlatNoteTexture))
+	{
+		UE_LOG(LogTemp, Error, TEXT("NoteTexture or FlatNoteTexture is NULL"));
+		return;
+	}
+
 	CreateNotes(NoteSequence.Num());
-    
-	for (int i = 0; i < NoteSequence.Num(); i++)
+
+	for (int32 i = 0; i < NoteSequence.Num(); i++)
 	{
 		Notes NoteEnum = static_cast<Notes>(NoteSequence[i]);
 
-		if (IsValid(NoteTexture) && IsValid(FlatNoteTexture))
+		if (UHorizontalBoxSlot* HSlot = Cast<UHorizontalBoxSlot>(NoteBorders[i]->Slot))
 		{
-			if (UHorizontalBoxSlot* HSlot = Cast<UHorizontalBoxSlot>(NoteBorders[i]->Slot))
-			{
-				FNoteVisualInfo Info = GetNoteVisualInfo(NoteEnum);
-				if (Info.bIsFlat)
-				{
-					NoteBoxes[i]->SetDesiredSizeOverride(FVector2D(128.f, 128.f));
-					NoteBoxes[i]->SetBrushFromTexture(FlatNoteTexture);
-				}
-				else
-				{
-					NoteBoxes[i]->SetDesiredSizeOverride(FVector2D(64.f, 64.f));
-					NoteBoxes[i]->SetBrushFromTexture(NoteTexture);
-				}
-				
-				HSlot->SetVerticalAlignment(VAlign_Center);
-				// Example: place notes at different vertical positions
-				float VerticalOffset = Info.StaffIndex * -42.5f;
-				FMargin NewPadding(0.f, VerticalOffset, 0.f, 0.f);
-				HSlot->SetPadding(NewPadding);
+			const FNoteVisualInfo Info = GetNoteVisualInfo(NoteEnum);
 
-				HSlot->SetVerticalAlignment(VAlign_Top);
-			}
-		}
-		else
-		{
-			UE_LOG(LogTemp, Error, TEXT("NoteTexture is NULL"));
+			NoteBoxes[i]->SetDesiredSizeOverride(Info.bIsFlat ? FVector2D(128.f, 128.f) : FVector2D(64.f, 64.f));
+			NoteBoxes[i]->SetBrushFromTexture(Info.bIsFlat ? FlatNoteTexture : NoteTexture);
+
+			HSlot->SetVerticalAlignment(VAlign_Top);
+			HSlot->SetPadding(FMargin(0.f, Info.StaffIndex * -42.5f, 0.f, 0.f));
 		}
 	}
 }
+
 
 
 void UHackerPianoWidget::CreateNotes(int Size)
@@ -66,8 +54,6 @@ void UHackerPianoWidget::CreateNotes(int Size)
 		UImage* NoteImage = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
 		
 		NoteImage->SetBrushFromTexture(nullptr); 
-		//NoteImage->SetBrushTintColor(FColor::Black);
-		NoteImage->SetDesiredSizeOverride(FVector2D(512.f, 512.f));
 
 		Border->SetDesiredSizeScale(FVector2D(512.f, 512.f));
 		Border->SetBrushColor(FLinearColor::Transparent);
@@ -127,36 +113,43 @@ float UHackerPianoWidget::GetNoteOffset(Notes Note)
 
 FNoteVisualInfo UHackerPianoWidget::GetNoteVisualInfo(Notes Note)
 {
-	switch (Note)
-	{
-	case Notes::DO_1:  return { -6, false, false };
-	case Notes::REb_1: return { -5, true,  false };
-	case Notes::RE_1:  return { -5, false, false };
-	case Notes::MIb_1: return { -4, true,  false };
-	case Notes::MI_1:  return { -4, false, false };
-	case Notes::FA_1:  return { -3, false, false };
-	case Notes::SOLb_1:return { -2, true,  false };
-	case Notes::SOL_1: return { -2, false, false };
-	case Notes::LAb_1: return { -1, true,  false };
-	case Notes::LA_1:  return { -1, false, false };
-	case Notes::SIb_1: return { 0,  true,  false };
-	case Notes::SI_1:  return { 0,  false, false };
+	// Static lookup table, initialized once
+	static const TMap<Notes, FNoteVisualInfo> NoteInfoMap = {
+		{ Notes::DO_1,   { -6, false, false } },
+		{ Notes::REb_1,  { -5, true,  false } },
+		{ Notes::RE_1,   { -5, false, false } },
+		{ Notes::MIb_1,  { -4, true,  false } },
+		{ Notes::MI_1,   { -4, false, false } },
+		{ Notes::FA_1,   { -3, false, false } },
+		{ Notes::SOLb_1, { -2, true,  false } },
+		{ Notes::SOL_1,  { -2, false, false } },
+		{ Notes::LAb_1,  { -1, true,  false } },
+		{ Notes::LA_1,   { -1, false, false } },
+		{ Notes::SIb_1,  {  0, true,  false } },
+		{ Notes::SI_1,   {  0, false, false } },
 
-	case Notes::DO_2:  return { 1,  false, false };
-	case Notes::REb_2: return { 2,  true,  false };
-	case Notes::RE_2:  return { 2,  false, false };
-	case Notes::MIb_2: return { 3,  true,  false };
-	case Notes::MI_2:  return { 3,  false, false };
-	case Notes::FA_2:  return { 4,  false, false };
-	case Notes::SOLb_2:return { 5,  true,  false };
-	case Notes::SOL_2: return { 5,  false, false };
-	case Notes::LAb_2: return { 6,  true,  false };
-	case Notes::LA_2:  return { 6,  false, false };
-	case Notes::SIb_2: return { 7,  true,  false };
-	case Notes::SI_2:  return { 7,  false, false };
+		{ Notes::DO_2,   {  1, false, false } },
+		{ Notes::REb_2,  {  2, true,  false } },
+		{ Notes::RE_2,   {  2, false, false } },
+		{ Notes::MIb_2,  {  3, true,  false } },
+		{ Notes::MI_2,   {  3, false, false } },
+		{ Notes::FA_2,   {  4, false, false } },
+		{ Notes::SOLb_2, {  5, true,  false } },
+		{ Notes::SOL_2,  {  5, false, false } },
+		{ Notes::LAb_2,  {  6, true,  false } },
+		{ Notes::LA_2,   {  6, false, false } },
+		{ Notes::SIb_2,  {  7, true,  false } },
+		{ Notes::SI_2,   {  7, false, false } }
+	};
+	
+	if (const FNoteVisualInfo* Info = NoteInfoMap.Find(Note))
+	{
+		return *Info;
 	}
+	
 	return { 0, false, false };
 }
+
 
 
 
