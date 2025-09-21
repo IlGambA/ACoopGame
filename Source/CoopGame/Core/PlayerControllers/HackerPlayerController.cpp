@@ -3,7 +3,7 @@
 
 #include "HackerPlayerController.h"
 #include "CoopGame/Characters/Hacker/HackerCharacter.h"
-#include "CoopGame/Widgets/HackerSoundDisplay.h"
+#include "CoopGame/Widgets/HackerPianoWidget.h"
 
 #include "Kismet/GameplayStatics.h"
 #include "Components/Widget.h"
@@ -79,13 +79,13 @@ void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>
 
         case GameUserWidget::SoundPuzzleWidget:
         {
-            UHackerSoundDisplay* HackerSoundDisplay = Cast<UHackerSoundDisplay>(ActiveWidget);
+            UHackerPianoWidget* HackerSoundDisplay = Cast<UHackerPianoWidget>(ActiveWidget);
             if (!HackerSoundDisplay)
             {
                 UE_LOG(LogTemp, Error, TEXT("Active widget is not HackerSoundDisplay"));
                 return;
             }
-            HackerSoundDisplay->SetNotes(Array, GameStateRef->CodePuzzleSolution); //DA MODIFICARE
+            HackerSoundDisplay->SetNotes(Array); //DA MODIFICARE
             break;
         }
         case GameUserWidget::None:
