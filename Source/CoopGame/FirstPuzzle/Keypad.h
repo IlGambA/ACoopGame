@@ -45,10 +45,6 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Mesh")
 	UStaticMeshComponent* KeypadMesh;
 
-	//// Widget BP class reference. Assignable from deatils panel
-	//UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
-	//TSubclassOf<UUserWidget> KeypadUIWidgetClass;
-
 	// UI Keypad Widget Component
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
 	UWidgetComponent* KeypadWidgetComponent;
