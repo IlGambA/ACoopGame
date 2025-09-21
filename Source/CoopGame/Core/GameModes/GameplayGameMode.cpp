@@ -85,7 +85,7 @@ void AGameplayGameMode::BeginPlay()
 	if (GameStateRef)
 	{
 		GameStateRef->CodePuzzleSolution =  Utils::GenerateCode(4); //Hardcoded needs to be replaced
-		Utils::DebugShowCode(GameStateRef->CodePuzzleSolution);
+		Utils::DebugShowCode(GameStateRef->CodePuzzleSolution, "CodePuzzleSolution");
 	}
 
 	UE_LOG(LogGameMode, Log, TEXT("HackerPlayerController Blueprint: %s"),
