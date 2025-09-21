@@ -4,13 +4,14 @@
 #include "CoopGame/Core/Puzzle/HackerMonitor.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/WidgetComponent.h"
+#include "CoopGame/SoundPuzzle/AudioSequenceComponent.h"
 
 
 // Sets default values
 AHackerMonitor::AHackerMonitor()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;
     // Create and setup Static Mesh Component
     MeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MeshComponent"));
     RootComponent = MeshComponent;
@@ -22,19 +23,42 @@ AHackerMonitor::AHackerMonitor()
     // Configure widget settings
     WidgetComponent->SetDrawAtDesiredSize(true);
     WidgetComponent->SetWidgetSpace(EWidgetSpace::World);
+
+	// Create Audio Sequence Component
+	AudioSequenceComponent = CreateDefaultSubobject<UAudioSequenceComponent>(TEXT("AudioSequenceComponent"));	
 }
 
-// Called when the game starts or when spawned
-void AHackerMonitor::BeginPlay()
+void AHackerMonitor::TriggerAudioSequenceForClient(APlayerController* TargetClient, const TArray<int8>& Notes)
 {
-	Super::BeginPlay();
-	
+	if (!TargetClient)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Invalid TargetClient"));
+		return;
+	}
+
+	// RPC
+	ClientPlayAudioSequence(Notes);
+	UE_LOG(LogTemp, Display, TEXT("Triggering audio sequence for client: %s"), *TargetClient->GetName());
 }
 
-// Called every frame
-void AHackerMonitor::Tick(float DeltaTime)
+void AHackerMonitor::ClientPlayAudioSequence_Implementation(const TArray<int8>& Notes)
 {
-	Super::Tick(DeltaTime);
-
+	if (!AudioSequenceComponent)
+	{
+		UE_LOG(LogTemp, Error, TEXT("AudioSequenceComponent is null on client!"));
+		return;
+	}
+    
+	UE_LOG(LogTemp, Display, TEXT("Playing audio sequence on client"));
+	AudioSequenceComponent->PlayNoteSequence(Notes);
 }
+
+void AHackerMonitor::StopAudioSequence() const
+{
+	if (AudioSequenceComponent)
+	{
+		AudioSequenceComponent->StopSequence();
+	}
+}
+
 

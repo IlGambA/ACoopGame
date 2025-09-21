@@ -6,6 +6,7 @@
 #include "GameFramework/Actor.h"
 #include "HackerMonitor.generated.h"
 
+class UAudioSequenceComponent;
 class UStaticMeshComponent;
 class UWidgetComponent;
 
@@ -17,11 +18,17 @@ class COOPGAME_API AHackerMonitor : public AActor
 public:	
 	// Sets default values for this actor's properties
 	AHackerMonitor();
+	
+	UFUNCTION()
+	void TriggerAudioSequenceForClient(APlayerController* TargetClient, const TArray<int8>& Notes);
+
+	UFUNCTION(Client, Reliable)
+	void ClientPlayAudioSequence(const TArray<int8>& Notes);
+	
+	UFUNCTION()
+	void StopAudioSequence() const;
 
 protected:
-	// Called when the game starts or when spawned
-	virtual void BeginPlay() override;
-	
 	// Static Mesh Component
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	UStaticMeshComponent* MeshComponent;
@@ -29,9 +36,8 @@ protected:
 	// Widget Component
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	UWidgetComponent* WidgetComponent;
-
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
-
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Audio")
+	UAudioSequenceComponent* AudioSequenceComponent;
+	
 };
