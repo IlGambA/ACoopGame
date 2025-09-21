@@ -25,4 +25,7 @@ class COOPGAME_API IInteractableObjectInterface
 public:
 	// Function that implement the execution of an action whe something interact with this object. Must be ovveride in the derived class.
 	virtual void ExecuteAction();
+
+	// Get text for the UI prompt function
+	virtual FText GetUIPromptText() const;
 };
