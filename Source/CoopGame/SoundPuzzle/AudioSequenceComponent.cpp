@@ -76,6 +76,7 @@ void UAudioSequenceComponent::PlayCurrentNote()
     SequenceAudioComponent->SetSound(SoundBase);
     SequenceAudioComponent->SetWorldLocation(GetOwner()->GetActorLocation());
     SequenceAudioComponent->Play();
+    SequenceAudioComponent->FadeOut(0.5f,0.2f);
     
     UE_LOG(LogTemp, Display, TEXT("Playing note %d/%d: %s"), 
            CurrentNoteIndex + 1, PendingNotes.Num(), *SoundBase->GetName());
