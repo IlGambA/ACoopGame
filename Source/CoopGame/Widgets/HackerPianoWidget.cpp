@@ -21,16 +21,25 @@ void UHackerPianoWidget::SetNotes(const TArray<int8>& NoteSequence)
 	{
 		Notes NoteEnum = static_cast<Notes>(NoteSequence[i]);
 
-		if (IsValid(NoteTexture))
+		if (IsValid(NoteTexture) && IsValid(FlatNoteTexture))
 		{
-			NoteBoxes[i]->SetBrushFromTexture(NoteTexture);
-			NoteBoxes[i]->SetDesiredSizeOverride(FVector2D(64.f, 64.f));
-
 			if (UHorizontalBoxSlot* HSlot = Cast<UHorizontalBoxSlot>(NoteBorders[i]->Slot))
 			{
+				FNoteVisualInfo Info = GetNoteVisualInfo(NoteEnum);
+				if (Info.bIsFlat)
+				{
+					NoteBoxes[i]->SetDesiredSizeOverride(FVector2D(128.f, 128.f));
+					NoteBoxes[i]->SetBrushFromTexture(FlatNoteTexture);
+				}
+				else
+				{
+					NoteBoxes[i]->SetDesiredSizeOverride(FVector2D(64.f, 64.f));
+					NoteBoxes[i]->SetBrushFromTexture(NoteTexture);
+				}
+				
 				HSlot->SetVerticalAlignment(VAlign_Center);
 				// Example: place notes at different vertical positions
-				float VerticalOffset = ((NoteSequence[i] - 6) * 42.5f);
+				float VerticalOffset = Info.StaffIndex * -42.5f;
 				FMargin NewPadding(0.f, VerticalOffset, 0.f, 0.f);
 				HSlot->SetPadding(NewPadding);
 
@@ -107,5 +116,48 @@ void UHackerPianoWidget::ResetTimer()
 	GetWorld()->GetTimerManager().ClearTimer(FadeHandle);
 	GetWorld()->GetTimerManager().SetTimer(FadeHandle, this, &UHackerPianoWidget::UpdateFade, 0.01f, true);
 }
+
+float UHackerPianoWidget::GetNoteOffset(Notes Note)
+{
+	constexpr float SemitoneStep = 42.5f;
+	int32 CenterIndex = static_cast<int32>(Notes::SI_1);
+	int32 SemitoneOffset = static_cast<int32>(Note) - CenterIndex;
+	return SemitoneOffset * -SemitoneStep;
+}
+
+FNoteVisualInfo UHackerPianoWidget::GetNoteVisualInfo(Notes Note)
+{
+	switch (Note)
+	{
+	case Notes::DO_1:  return { -6, false, false };
+	case Notes::REb_1: return { -5, true,  false };
+	case Notes::RE_1:  return { -5, false, false };
+	case Notes::MIb_1: return { -4, true,  false };
+	case Notes::MI_1:  return { -4, false, false };
+	case Notes::FA_1:  return { -3, false, false };
+	case Notes::SOLb_1:return { -2, true,  false };
+	case Notes::SOL_1: return { -2, false, false };
+	case Notes::LAb_1: return { -1, true,  false };
+	case Notes::LA_1:  return { -1, false, false };
+	case Notes::SIb_1: return { 0,  true,  false };
+	case Notes::SI_1:  return { 0,  false, false };
+
+	case Notes::DO_2:  return { 1,  false, false };
+	case Notes::REb_2: return { 2,  true,  false };
+	case Notes::RE_2:  return { 2,  false, false };
+	case Notes::MIb_2: return { 3,  true,  false };
+	case Notes::MI_2:  return { 3,  false, false };
+	case Notes::FA_2:  return { 4,  false, false };
+	case Notes::SOLb_2:return { 5,  true,  false };
+	case Notes::SOL_2: return { 5,  false, false };
+	case Notes::LAb_2: return { 6,  true,  false };
+	case Notes::LA_2:  return { 6,  false, false };
+	case Notes::SIb_2: return { 7,  true,  false };
+	case Notes::SI_2:  return { 7,  false, false };
+	}
+	return { 0, false, false };
+}
+
+
 
 
