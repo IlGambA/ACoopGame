@@ -33,13 +33,6 @@ void ASoundPlatform::BeginPlay()
 	Super::BeginPlay();
 	BoxCollision->OnComponentBeginOverlap.AddDynamic(this, &ASoundPlatform::OnBeginOverlap);
 	PianoRef = Cast<APiano>(this->GetParentActor());
-	GameStateRef = GetWorld()->GetGameState<ACoopGameState>();
-
-	if (GameStateRef)
-	{
-		PCRef = GameStateRef->AgentPlayerController;
-	}
-
 }
 
 // Called every frame
@@ -50,8 +43,12 @@ void ASoundPlatform::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 	bool bFromSweep,
 	const FHitResult& SweepResult)
 {
-	if (OtherActor->IsA(AAgentCharacter::StaticClass()) && PianoRef)
+	if (HasAuthority() && OtherActor->IsA(AAgentCharacter::StaticClass()) && PianoRef)
 	{
+		AAgentCharacter* AgentCharacter = Cast<AAgentCharacter>(OtherActor);
+
+		PCRef = Cast<AAgentPlayerController>(AgentCharacter->GetController());
+
 		if (PCRef && !PianoRef->b_IsPuzzleSolved)
 		{
 			PianoRef->AddNote(NoteName); //Populating Array		
@@ -59,10 +56,7 @@ void ASoundPlatform::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 			TArray<int8> ConvertedArray = Utils::ConvertArrayToInt8(PianoRef->NoteArray);
 			PCRef->SendArrayCode(ConvertedArray, GameUserWidget::SoundPuzzleWidget);
 		}
-		if (HasAuthority())
-		{
 			Multicast_PlaySound();
-		}
 	}
 }
 void ASoundPlatform::Multicast_PlaySound_Implementation()
