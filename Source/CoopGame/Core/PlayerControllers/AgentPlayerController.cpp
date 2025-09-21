@@ -44,11 +44,18 @@ void AAgentPlayerController::SendArrayCode_Implementation(const TArray<int8>& Ar
 	//Server_CheckSentCode(Array, widget);
 }
 
-
 void AAgentPlayerController::ServerRequestCheckCode_Implementation(AKeypad* Keypad, const TArray<int8>& SentCode)
 {
 	if (Keypad)
 	{
 		Keypad->Server_CheckCode(SentCode); // Server-authoritative
+	}
+}
+
+void AAgentPlayerController::ServerRequestSaveCodeIntoGameState_Implementation(AKeypad* Keypad)
+{
+	if (Keypad)
+	{
+		Keypad->Server_SaveCodeIntoGameState(); // Server-authoritative
 	}
 }

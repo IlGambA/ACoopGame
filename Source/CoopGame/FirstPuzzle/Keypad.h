@@ -10,7 +10,6 @@
 
 class UBoxComponent;
 class AAgentPlayerController;
-//class UUserWidget;
 class UWidgetComponent;
 
 UCLASS()
@@ -29,9 +28,14 @@ public:
 	UFUNCTION(BlueprintCallable)
 	virtual void ExecuteAction() override;
 
-	// RPC call from player Character/Controller
+	// RPC call for check code solution
 	UFUNCTION(Server, Reliable)
 	void Server_CheckCode(const TArray<int8>& EnteredCode);
+
+	// RPC call for save code into gamestate
+	UFUNCTION(Server, Reliable)
+	void Server_SaveCodeIntoGameState();
+
 
 	// Collider reference
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Collider")

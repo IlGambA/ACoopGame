@@ -24,6 +24,9 @@ public:
 	UFUNCTION(Server, Reliable)
 	void ServerRequestCheckCode(AKeypad* Keypad, const TArray<int8>& SentCode);
 
+	UFUNCTION(Server, Reliable)
+	void ServerRequestSaveCodeIntoGameState(AKeypad* Keypad);
+
 private:
 	UFUNCTION(Server, Reliable)
 	void Server_CheckSentCode(const TArray<int8>& Array, const GameUserWidget widget);

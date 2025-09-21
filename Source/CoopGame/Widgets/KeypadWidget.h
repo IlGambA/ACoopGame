@@ -4,16 +4,13 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
-#include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
 #include "Delegates/Delegate.h"
 #include "KeypadWidget.generated.h"
 
-/**
- * 
- */
+
 class UTextBlock;
 class UButton;
-class ACoopPlayerController;
+
 
 // Create a delegate function to execute somewhere when SendCode() function is called
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCodeEntered, const TArray<int8>&, EnteredCode);
@@ -67,8 +64,6 @@ private:
 	int MaxCodeNumbers;
 	TArray <int8> InputCode;
 
-	UPROPERTY()
-	AAgentPlayerController* PcRef;
 
 	void ButtonClickedHandler(const int32);
 	void AddCodeNumber(const int32);
