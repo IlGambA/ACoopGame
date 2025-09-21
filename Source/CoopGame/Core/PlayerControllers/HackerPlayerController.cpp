@@ -14,6 +14,7 @@
 #include "CoopGame/Core/Puzzle/HackerMonitor.h"
 #include "CoopGame/Widgets/DigitDisplayWidget.h"
 
+
 void AHackerPlayerController::BeginPlay()
 {
     Super::BeginPlay();
@@ -35,9 +36,11 @@ void AHackerPlayerController::BeginPlay()
     }
 }
 
-
-void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>& Array, const GameUserWidget widget)
+void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>& Array, const GameUserWidget Widget)
 {
+    if (!HasAuthority())
+        return;
+    
     if (!HackerMonitor) return;
     ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
 
@@ -59,7 +62,7 @@ void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>
     UWidget* ActiveWidget = HackerMonitorWidget->GetWidgetSwitcher()->GetActiveWidget();
     if (!ActiveWidget) return;
 
-    switch (widget)
+    switch (Widget)
     {
         case GameUserWidget::DigitDisplay:
         {
@@ -83,6 +86,11 @@ void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>
                 return;
             }
             HackerSoundDisplay->SetNotes(Array); //DA MODIFICARE
+            break;
+        }
+        case GameUserWidget::None:
+        {
+            HackerMonitor->TriggerAudioSequenceForClient(this,Array);
             break;
         }
 
