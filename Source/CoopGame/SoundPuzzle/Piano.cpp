@@ -39,7 +39,7 @@ void APiano::AddNote(Notes NoteID)
 		if (Utils::CheckEquals(NoteArray, PuzzleSolution))
 		{
 			UE_LOG(LogTemp, Warning, TEXT("Correct combination")) //Debug Purpose
-			b_IsPuzzleSolved = true;
+			bIsPuzzleSolved = true;
 			GetWorld()->GetTimerManager().ClearTimer(TimerHandler); //Deleting timer to avoid array erasing
 		}
 	

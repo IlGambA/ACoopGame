@@ -28,7 +28,7 @@ public:
 	UPROPERTY(EditAnywhere)
 	float Timer;
 
-	bool b_IsPuzzleSolved = false;
+	bool bIsPuzzleSolved = false;
 		
 	TArray<int8> GetPuzzleSolution();
 private:
