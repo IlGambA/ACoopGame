@@ -1,12 +1,12 @@
 #include "PullLever.h"
-#include "CoopGame/Characters/Agent/AgentCharacter.h"
+
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TimelineComponent.h"
-#include "Curves/CurveFloat.h"
+#include "CoopGame/Characters/Agent/AgentCharacter.h"
 #include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
 #include "CoopGame/SoundPuzzle/Piano.h"
-#include "CoopGame/Core/Puzzle/Utils.h"
+#include "Curves/CurveFloat.h"
 
 // Sets default values
 APullLever::APullLever()
@@ -54,7 +54,7 @@ void APullLever::ExecuteAction()
 
 	if (AgentPlayerControllerRef && PianoReference)
 	{
-		TArray<int8> PuzzleSolution = PianoReference->GetPuzzleSolution();
+		const TArray<int8> PuzzleSolution = PianoReference->GetPuzzleSolution();
 		AgentPlayerControllerRef->SendArrayCode(PuzzleSolution, GameUserWidget::None);
 		
 		if (GEngine)
@@ -113,12 +113,12 @@ void APullLever::BeginPlay()
 	}
 }
 
-void APullLever::TimelineUpdate(float Alpha)
+void APullLever::TimelineUpdate(const float Alpha) const
 {
 	if (MovableLeverMesh)
 	{
 		// Interpolate between initial and target rotation based on Alpha (0-1)
-		FRotator CurrentRotation = FMath::Lerp(InitialRotation, TargetRotation, Alpha);
+		const FRotator CurrentRotation = FMath::Lerp(InitialRotation, TargetRotation, Alpha);
 		MovableLeverMesh->SetRelativeRotation(CurrentRotation);
 	}
 }
@@ -127,7 +127,7 @@ void APullLever::TimelineFinished()
 {
 	if (LeverTimeline)
 	{
-		float CurrentPosition = LeverTimeline->GetPlaybackPosition();
+		const float CurrentPosition = LeverTimeline->GetPlaybackPosition();
 
 		// Check if lever is down
 		if (FMath::IsNearlyEqual(CurrentPosition, LeverTimeline->GetTimelineLength(), 0.01f))

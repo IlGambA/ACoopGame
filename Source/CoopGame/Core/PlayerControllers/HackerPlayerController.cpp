@@ -13,7 +13,7 @@
 #include "CoopGame/Widgets/HackerMonitorWidget.h"
 #include "CoopGame/Core/Puzzle/HackerMonitor.h"
 #include "CoopGame/Widgets/DigitDisplayWidget.h"
-#include "CoopGame/Widgets/HackerSoundDisplay.h"
+
 
 void AHackerPlayerController::BeginPlay()
 {
@@ -36,9 +36,11 @@ void AHackerPlayerController::BeginPlay()
     }
 }
 
-
-void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>& Array, const GameUserWidget widget)
+void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>& Array, const GameUserWidget Widget)
 {
+    if (!HasAuthority())
+        return;
+    
     if (!HackerMonitor) return;
     ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
 
@@ -60,7 +62,7 @@ void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>
     UWidget* ActiveWidget = HackerMonitorWidget->GetWidgetSwitcher()->GetActiveWidget();
     if (!ActiveWidget) return;
 
-    switch (widget)
+    switch (Widget)
     {
         case GameUserWidget::DigitDisplay:
         {
@@ -88,23 +90,7 @@ void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>
         }
         case GameUserWidget::None:
         {
-            //SOSTITUIRE CON PLAYSOUND
-            if (GEngine)
-            {
-                FString ArrayString = TEXT("Int8 Array: [");
-                for (int32 i = 0; i < Array.Num(); i++)
-                {
-                    ArrayString += FString::Printf(TEXT("%d"), static_cast<int32>(Array[i]));
-                    if (i < Array.Num() - 1)
-                    {
-                        ArrayString += TEXT(", ");
-                    }
-                }
-                ArrayString += TEXT("]");
-
-                GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, ArrayString);
-            }
-
+            HackerMonitor->TriggerAudioSequenceForClient(this,Array);
             break;
         }
 

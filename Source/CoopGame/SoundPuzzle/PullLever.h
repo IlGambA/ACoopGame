@@ -44,7 +44,7 @@ protected:
 
 	// Timeline callback functions
 	UFUNCTION()
-	void TimelineUpdate(float Alpha);
+	void TimelineUpdate(float Alpha) const;
 
 	UFUNCTION()
 	void TimelineFinished();

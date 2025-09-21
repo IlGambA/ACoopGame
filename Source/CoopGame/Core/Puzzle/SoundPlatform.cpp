@@ -52,7 +52,7 @@ void ASoundPlatform::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 {
 	if (OtherActor->IsA(AAgentCharacter::StaticClass()) && PianoRef)
 	{
-		if (PCRef && !PianoRef->b_IsPuzzleSolved)
+		if (PCRef && !PianoRef->bIsPuzzleSolved)
 		{
 			PianoRef->AddNote(NoteName); //Populating Array		
 
