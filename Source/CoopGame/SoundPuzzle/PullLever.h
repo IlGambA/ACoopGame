@@ -52,7 +52,10 @@ protected:
 private:
 	//Components
 	UPROPERTY(EditDefaultsOnly)
-	TObjectPtr<UStaticMeshComponent> PullLeverMesh;
+	TObjectPtr<UStaticMeshComponent> StaticBaseMesh;
+
+	UPROPERTY(EditDefaultsOnly)
+	TObjectPtr<UStaticMeshComponent> MovableLeverMesh;
 
 	UPROPERTY(EditDefaultsOnly)
 	TObjectPtr<UBoxComponent> InteractionCollider;
