@@ -2,8 +2,6 @@
 
 #include "HackerCharacter.h"
 
-#include "CoopGame/Core/PlayerControllers/HackerPlayerController.h"
-
 // Sets default values
 AHackerCharacter::AHackerCharacter()
 {
@@ -29,29 +27,7 @@ void AHackerCharacter::Tick(float DeltaTime)
 void AHackerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
-	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(InputComponent))
-	{
-		EIC->BindAction(IA_OpenPuzzle1Widget, ETriggerEvent::Started, this, &AHackerCharacter::ForwardOpenPuzzle1Widget);
-		EIC->BindAction(IA_OpenPuzzle2Widget, ETriggerEvent::Started, this, &AHackerCharacter::ForwardOpenPuzzle2Widget);
-	}
 }
 
-void AHackerCharacter::ForwardOpenPuzzle1Widget(const FInputActionValue& Value)
-{
-	UE_LOG( LogTemp, Warning, TEXT("HackerCharacter::ForwardOpenPuzzle1Widget"));
-	if (AHackerPlayerController* PC = Cast<AHackerPlayerController>(GetController()))
-	{
-		PC->HandleOpenWidget(Value, GameUserWidget::DigitDisplay);
-	}
-}
-
-void AHackerCharacter::ForwardOpenPuzzle2Widget(const FInputActionValue& Value)
-{
-	UE_LOG( LogTemp, Warning, TEXT("HackerCharacter::ForwardOpenPuzzle2Widget"));
-	if (AHackerPlayerController* PC = Cast<AHackerPlayerController>(GetController()))
-	{
-		PC->HandleOpenWidget(Value, GameUserWidget::HackerLaserMonitor);
-	}
-}
 
 

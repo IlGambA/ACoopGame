@@ -6,70 +6,164 @@
 #include "CoopGame/Core/CoopPlayerState.h"
 #include "CoopGame/Core/CoopGameState.h"
 #include "CoopGame/Characters/CharacterDefinition.h"
-#include "../Puzzle/KeycodePuzzle.h"
+
+#include "CoopGame/Core/Puzzle/Utils.h"
 #include "CoopGame/Characters/Agent/AgentCharacter.h"
 #include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
 #include "CoopGame/Core/PlayerControllers/CoopPlayerController.h"
 #include "CoopGame/Core/PlayerControllers/HackerPlayerController.h"
-#include "Kismet/GameplayStatics.h"
 
 
 AGameplayGameMode::AGameplayGameMode()
 {
 	bUseSeamlessTravel = true;
-	CodePuzzleRef = new KeycodePuzzle;
+
+
+#ifdef UE_BUILD_DEVELOPMENT
+	if (HackerPlayerController)
+	{
+		PlayerControllerClass = HackerPlayerController;
+		UE_LOG(LogGameMode, Log, TEXT("Development: Set default PlayerController to HackerPlayerController Blueprint"));
+	}
+	else
+	{
+		PlayerControllerClass = ACoopPlayerController::StaticClass();
+	}
+#else
+	PlayerControllerClass = ACoopPlayerController::StaticClass();
+#endif
+}
+
+
+TSubclassOf<APlayerController> AGameplayGameMode::GetPlayerControllerClassForIndex(int32 PlayerIndex)
+{
+	switch (PlayerIndex)
+	{
+	case 0:
+		return HackerPlayerController ?
+			TSubclassOf<APlayerController>(HackerPlayerController) :
+			TSubclassOf<APlayerController>(ACoopPlayerController::StaticClass());
+
+	case 1:
+		return AgentPlayerController ?
+			TSubclassOf<APlayerController>(AgentPlayerController) :
+			TSubclassOf<APlayerController>(ACoopPlayerController::StaticClass());
+
+	default:
+		return ACoopPlayerController::StaticClass();
+	}
+}
+
+
+APlayerController* AGameplayGameMode::SpawnPlayerController(ENetRole InRemoteRole, const FString& Options)
+{
+#ifdef UE_BUILD_DEVELOPMENT
+	int32 CurrentPlayerCount = GetNumPlayers();
+	TSubclassOf<APlayerController> ControllerClass = GetPlayerControllerClassForIndex(CurrentPlayerCount);
+
+	UE_LOG(LogGameMode, Log, TEXT("SpawnPlayerController: Player %d using %s"),
+		CurrentPlayerCount + 1, ControllerClass ? *ControllerClass->GetName() : TEXT("Default"));
+
+	if (ControllerClass)
+	{
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.ObjectFlags |= RF_Transient;
+		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+		return GetWorld()->SpawnActor<APlayerController>(ControllerClass, SpawnParams);
+	}
+#endif
+
+	return Super::SpawnPlayerController(InRemoteRole, Options);
 }
 
 void AGameplayGameMode::BeginPlay()
 {
 	Super::BeginPlay();
+
 	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
-	if (CodePuzzleRef && GameStateRef)
+	//if (GameStateRef)
+	//{
+	//	GameStateRef->CodePuzzleSolution =  Utils::GenerateCode(4); //Hardcoded needs to be replaced
+	//	Utils::DebugShowCode(GameStateRef->CodePuzzleSolution);
+	//}
+
+	UE_LOG(LogGameMode, Log, TEXT("HackerPlayerController Blueprint: %s"),
+		HackerPlayerController ? *HackerPlayerController->GetName() : TEXT("NOT SET"));
+	UE_LOG(LogGameMode, Log, TEXT("AgentPlayerController Blueprint: %s"),
+		AgentPlayerController ? *AgentPlayerController->GetName() : TEXT("NOT SET"));
+
+	if (GameStateRef)
 	{
-		GameStateRef->PuzzleSolution =  CodePuzzleRef->CodeGeneration();
-		CodePuzzleRef->DebugShowCode();
+		GameStateRef->GameTimer = GameDuration; 
+		StartCountdown(GameStateRef->GameTimer);
 	}
 }
 
-
-UClass* AGameplayGameMode::GetDefaultPawnClassForController_Implementation(AController* InController)
+void AGameplayGameMode::PostLogin(APlayerController* NewPlayer)
 {
-	UE_LOG( LogGameMode, Log, TEXT("GetDefaultPawnClassForController: Called for controller %s."), *InController->GetName());
-	if (ACoopPlayerState* PlayerState = InController->GetPlayerState<ACoopPlayerState>())
+	Super::PostLogin(NewPlayer);
+
+	if (!NewPlayer) return;
+
+	ACoopPlayerState* PlayerState = NewPlayer->GetPlayerState<ACoopPlayerState>();
+	ACoopGameState* GameStateRef = GetGameState<ACoopGameState>();
+
+	if (PlayerState && !PlayerState->GetCurrentSelectedCharacter())
 	{
-		// Prova a ripristinare la selezione del personaggio se non � presente
-		if (!PlayerState->GetCurrentSelectedCharacter())
+#ifdef UE_BUILD_DEVELOPMENT
+		UCharacterDefinition* AssignedCharacter = nullptr;
+
+		if (Cast<AHackerPlayerController>(NewPlayer))
 		{
-			if (ACoopGameState* CoopGS = GetGameState<ACoopGameState>())
-			{
-				CoopGS->RestorePlayerCharacterSelection(PlayerState);
-			}
+			AssignedCharacter = HackerCharacterDefinition;
+			if (GameStateRef) GameStateRef->HackerPlayerController = Cast<AHackerPlayerController>(NewPlayer);
+			UE_LOG(LogGameMode, Log, TEXT("Development: HackerPlayerController assigned Hacker character"));
 		}
-
-		UClass* PickedClass = PlayerState->GetPickedCharacterClass();
-
-		if (PickedClass)
+		else if (Cast<AAgentPlayerController>(NewPlayer))
 		{
-			UE_LOG(LogGameMode, Log, TEXT("GetDefaultPawnClassForController: Using picked class '%s' for player %s"),
-				*PickedClass->GetName(), *InController->GetName());
-			return PickedClass;
+			AssignedCharacter = AgentCharacterDefinition;
+			if (GameStateRef) GameStateRef->AgentPlayerController = Cast<AAgentPlayerController>(NewPlayer);
+			UE_LOG(LogGameMode, Log, TEXT("Development: AgentPlayerController assigned Agent character"));
 		}
 		else
 		{
-			UE_LOG(LogGameMode, Warning, TEXT("GetDefaultPawnClassForController: No picked class for player %s, using default"),
-			*InController->GetName());
-			#ifdef UE_BUILD_DEVELOPMENT
-			// Development only purpose. A level is selected by bypassing the lobby level
-			if (Cast<AHackerPlayerController>(InController))
-			{
-				return HackerCharacterDefinition->CharacterClass;
-			}
-			else if (Cast<AAgentPlayerController>(InController))
-			{
-				return AgentCharacterDefinition->CharacterClass;
-			}
-			#endif
+			if (DevelopmentPlayerCounter == 0)
+				AssignedCharacter = HackerCharacterDefinition;
+			else if (DevelopmentPlayerCounter == 1)
+				AssignedCharacter = AgentCharacterDefinition;
 		}
+
+		if (AssignedCharacter)
+		{
+			PlayerState->SetCurrentSelectedCharacter(const_cast<UCharacterDefinition*>(AssignedCharacter));
+		}
+
+		DevelopmentPlayerCounter++;
+#endif
+	}
+}
+
+UClass* AGameplayGameMode::GetDefaultPawnClassForController_Implementation(AController* InController)
+{
+	if (!InController) return Super::GetDefaultPawnClassForController_Implementation(InController);
+
+	ACoopPlayerState* PlayerState = InController->GetPlayerState<ACoopPlayerState>();
+	if (!PlayerState) return Super::GetDefaultPawnClassForController_Implementation(InController);
+
+	UClass* PickedClass = PlayerState->GetPickedCharacterClass();
+	if (PickedClass)
+	{
+		UE_LOG(LogGameMode, Log, TEXT("Using character class from PlayerState: %s"), *PickedClass->GetName());
+		return PickedClass;
+	}
+	if (Cast<AHackerPlayerController>(InController) && HackerCharacterDefinition)
+	{
+		return HackerCharacterDefinition->CharacterClass;
+	}
+	else if (Cast<AAgentPlayerController>(InController) && AgentCharacterDefinition)
+	{
+		return AgentCharacterDefinition->CharacterClass;
 	}
 
 	return Super::GetDefaultPawnClassForController_Implementation(InController);
@@ -77,77 +171,36 @@ UClass* AGameplayGameMode::GetDefaultPawnClassForController_Implementation(ACont
 
 AActor* AGameplayGameMode::FindPlayerStart_Implementation(AController* Player, const FString& IncomingName)
 {
-	UE_LOG( LogGameMode, Log, TEXT("FindPlayerStart: Called for player %s with incoming name '%s'."), *Player->GetName(), *IncomingName);
-	ACoopPlayerState* CoopPS = Player ? Player->GetPlayerState<ACoopPlayerState>() : nullptr;
-	if (!CoopPS)
-	{
-		UE_LOG(LogGameMode, Warning, TEXT("FindPlayerStart: Cannot find CoopPlayerState for %s. Falling back to default spawn."), *Player->GetName());
-		return Super::FindPlayerStart_Implementation(Player, IncomingName);
-	}
+	if (!Player) return Super::FindPlayerStart_Implementation(Player, IncomingName);
 
-	// Prova a ripristinare la selezione del personaggio se non � presente
-	if (!CoopPS->GetCurrentSelectedCharacter())
-	{
-		if (ACoopGameState* CoopGS = GetGameState<ACoopGameState>())
-		{
-			CoopGS->RestorePlayerCharacterSelection(CoopPS);
-		}
-	}
+	ACoopPlayerState* CoopPS = Player->GetPlayerState<ACoopPlayerState>();
+	if (!CoopPS) return Super::FindPlayerStart_Implementation(Player, IncomingName);
 
-	
+	const UCharacterDefinition* PickedDefinition = CoopPS->GetCurrentSelectedCharacter();
 
-	UCharacterDefinition* PickedDefinition = CoopPS->GetPickedCharacterDefinition();
-	if (!PickedDefinition)
-	{
-		UE_LOG(LogGameMode, Warning, TEXT("FindPlayerStart: PlayerState for %s has no picked character definition. Falling back to default spawn."), *Player->GetName());
-		// Development only purpose. A level is selected by bypassing the lobby level
-		#ifdef UE_BUILD_DEVELOPMENT
-		ACoopGameState* GameStateRef = GetGameState<ACoopGameState>();
-		if (AHackerPlayerController* HackerPC = Cast<AHackerPlayerController>(Player))
-		{
-			PickedDefinition = HackerCharacterDefinition;
-			CoopPS->SetCurrentSelectedCharacter(HackerCharacterDefinition);
-			GameStateRef->HackerPlayerController = HackerPC;
-		}
-		else if (AAgentPlayerController* AgentPC = Cast<AAgentPlayerController>(Player))
-		{
-			PickedDefinition = AgentCharacterDefinition;
-			CoopPS->SetCurrentSelectedCharacter(AgentCharacterDefinition);
-			GameStateRef->AgentPlayerController = AgentPC;
-		}
-		#endif
-	}
-
-	FName TargetTag;
-	if (PickedDefinition == HackerCharacterDefinition)
+	FName TargetTag = NAME_None;
+	if (PickedDefinition == HackerCharacterDefinition || Cast<AHackerPlayerController>(Player))
 	{
 		TargetTag = FName("HackerSpawn");
 	}
-	else if (PickedDefinition == AgentCharacterDefinition)
+	else if (PickedDefinition == AgentCharacterDefinition || Cast<AAgentPlayerController>(Player))
 	{
 		TargetTag = FName("AgentSpawn");
 	}
-	else
-	{
-		UE_LOG(LogGameMode, Warning, TEXT("FindPlayerStart: Picked definition '%s' does not have a designated spawn point. Falling back to default spawn."), *PickedDefinition->GetName());
-		return Super::FindPlayerStart_Implementation(Player, IncomingName);
-	}
 
-	UWorld* World = GetWorld();
-	if (World)
+	if (TargetTag != NAME_None)
 	{
-		for (TActorIterator<APlayerStart> It(World); It; ++It)
+		for (TActorIterator<APlayerStart> It(GetWorld()); It; ++It)
 		{
 			APlayerStart* StartPoint = *It;
 			if (StartPoint && StartPoint->PlayerStartTag == TargetTag)
 			{
-				UE_LOG(LogGameMode, Log, TEXT("Found spawn point with tag '%s' for player %s."), *TargetTag.ToString(), *Player->GetName());
+				UE_LOG(LogGameMode, Log, TEXT("Found spawn point with tag '%s'"), *TargetTag.ToString());
 				return StartPoint;
 			}
 		}
 	}
 
-	UE_LOG(LogGameMode, Error, TEXT("FindPlayerStart: Could not find a PlayerStart with tag '%s' in the level! Check your map setup."), *TargetTag.ToString());
 	return Super::FindPlayerStart_Implementation(Player, IncomingName);
 }
 
@@ -155,76 +208,60 @@ TSubclassOf<APlayerController> AGameplayGameMode::GetPlayerControllerClassToSpaw
 {
 	if (PreviousPlayerController)
 	{
-		if (ACoopPlayerState* CoopPS = PreviousPlayerController->GetPlayerState<ACoopPlayerState>())
+		if (Cast<AHackerPlayerController>(PreviousPlayerController))
 		{
-			FString CharacterName = CoopPS->GetCurrentSelectedCharacter()->CharacterName.ToString();
-			UE_LOG(LogGameMode, Log, TEXT("GetPlayerControllerClassToSpawnForSeamlessTravel for character: %s"), *CharacterName);
-
-			if (CharacterName.Equals("Hacker"))
-			{
-				return AHackerPlayerController::StaticClass();
-			}
-			if (CharacterName.Equals("Agent"))
-			{
-				return AAgentPlayerController::StaticClass();
-			}
+			return HackerPlayerController;
+		}
+		else if (Cast<AAgentPlayerController>(PreviousPlayerController))
+		{
+			return AgentPlayerController;
 		}
 	}
+
 	return ACoopPlayerController::StaticClass();
 }
 
 void AGameplayGameMode::HandleSeamlessTravelPlayer(AController*& C)
 {
 	Super::HandleSeamlessTravelPlayer(C);
-	
+
 	ACoopGameState* GameStateRef = GetGameState<ACoopGameState>();
-	if (!C || !GameStateRef)
-	{
-		return;
-	}
-	
+	if (!C || !GameStateRef) return;
+
 	if (AHackerPlayerController* HackerPC = Cast<AHackerPlayerController>(C))
 	{
-		UE_LOG(LogGameMode, Log, TEXT("Seamless travel: Assigning HackerPlayerController to GameState."));
 		GameStateRef->HackerPlayerController = HackerPC;
+		UE_LOG(LogGameMode, Log, TEXT("Seamless travel: Restored HackerPlayerController reference"));
 	}
 	else if (AAgentPlayerController* AgentPC = Cast<AAgentPlayerController>(C))
 	{
-		UE_LOG(LogGameMode, Log, TEXT("Seamless travel: Assigning AgentPlayerController to GameState."));
 		GameStateRef->AgentPlayerController = AgentPC;
+		UE_LOG(LogGameMode, Log, TEXT("Seamless travel: Restored AgentPlayerController reference"));
 	}
 }
 
-
-APlayerController* AGameplayGameMode::SpawnPlayerController(ENetRole InRemoteRole, const FString& Options)
+void AGameplayGameMode::StartCountdown(int32 Duration)
 {
-	// Development only purpose. A level is selected by bypassing the lobby level
-	#ifdef UE_BUILD_DEVELOPMENT
-	TSubclassOf<APlayerController> ControllerClass = ACoopPlayerController::StaticClass();
-	
-	if (static_cast<int32>(InRemoteRole) == 1)
+	if (ACoopGameState* GameStateRef = GetGameState<ACoopGameState>())
 	{
-		ControllerClass = AHackerPlayerController::StaticClass();
+		// Tick every second
+		GameStateRef->GameTimer = Duration;
+		GetWorldTimerManager().SetTimer(CountdownTimerHandle, this, &AGameplayGameMode::TickCountdown, 1.0f, true);
 	}
-	else if (static_cast<int32>(InRemoteRole) == 2)
-	{
-		ControllerClass = AAgentPlayerController::StaticClass();
-	}
-
-	FActorSpawnParameters SpawnParams;
-	SpawnParams.ObjectFlags |= RF_Transient;
-	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	
-	APlayerController* NewPC = GetWorld()->SpawnActor<APlayerController>(ControllerClass, SpawnParams);
-	return NewPC;
-	#endif
-	return Super::SpawnPlayerController(InRemoteRole, Options);
 }
 
-
-
-AGameplayGameMode::~AGameplayGameMode()
+void AGameplayGameMode::TickCountdown()
 {
-	delete CodePuzzleRef;
-	CodePuzzleRef = nullptr;
+	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
+	if (GameStateRef && GameStateRef->GameTimer > 0)
+	{
+		GameStateRef->GameTimer--;
+		// uncomment to print remaining timer on screen
+		//GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, FString::Printf(TEXT("GameTime: %d"), GameStateRef->GameTimer));
+		if (GameStateRef->GameTimer <= 0)
+		{
+			GetWorldTimerManager().ClearTimer(CountdownTimerHandle);
+			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, TEXT("Finish Countdown Timer"));
+		}
+	}
 }

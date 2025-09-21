@@ -4,20 +4,25 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
-#include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
+#include "Delegates/Delegate.h"
 #include "KeypadWidget.generated.h"
 
-/**
- * 
- */
+
 class UTextBlock;
 class UButton;
-class ACoopPlayerController;
+
+
+// Create a delegate function to execute somewhere when SendCode() function is called
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCodeEntered, const TArray<int8>&, EnteredCode);
 
 UCLASS(Blueprintable)
 class COOPGAME_API UKeypadWidget : public UUserWidget
 {
 	GENERATED_BODY()
+
+public:
+	FOnCodeEntered OnCodeEntered;	// Delegate event variable
+
 protected:
 	virtual bool Initialize() override;
 
@@ -57,10 +62,7 @@ private:
 	UButton* KeyButtonEnter;
 
 	int MaxCodeNumbers;
-	TArray <int32> InputCode;
-
-	UPROPERTY()
-	AAgentPlayerController* PcRef;
+	TArray <int8> InputCode;
 
 
 	void ButtonClickedHandler(const int32);
@@ -94,9 +96,4 @@ private:
 	void OnButtonEnterClicked();
 	UFUNCTION()
 	void OnButtonCancelClicked();
-
-	
-
-	
-
 };
