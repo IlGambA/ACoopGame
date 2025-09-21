@@ -10,11 +10,21 @@
 #include "Components/HorizontalBox.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
+#include "CoopGame/SoundPuzzle/SoundDataAsset.h"
 #include "HackerPianoWidget.generated.h"
 
 /**
  * 
  */
+
+struct FNoteVisualInfo
+{
+	int32 StaffIndex;   
+	bool bIsFlat;       
+	bool bIsSharp;
+};
+
+
 UCLASS()
 class COOPGAME_API UHackerPianoWidget : public UGameWidgetParentClass
 {
@@ -35,6 +45,8 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	UTexture2D* NoteTexture;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UTexture2D* FlatNoteTexture;
 	
 	UFUNCTION()
 	void SetNotes(const TArray<int8>& NoteSequence);
@@ -44,6 +56,8 @@ public:
 	void UpdateFade();
 	UFUNCTION()
 	void ResetTimer();
+	float GetNoteOffset(Notes Note);
+	FNoteVisualInfo GetNoteVisualInfo(Notes Note);
 	UFUNCTION()
 	void FadeOutNotes();
 
