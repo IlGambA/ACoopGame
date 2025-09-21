@@ -4,6 +4,7 @@
 #include "Components/BoxComponent.h"
 #include <Kismet/GameplayStatics.h>
 #include "Components/WidgetComponent.h"
+#include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
 #include "CoopGame/Characters/Agent/AgentCharacter.h"
 #include "CoopGame/Widgets/KeypadWidget.h"
 #include "CoopGame/Core/Puzzle/Utils.h"
@@ -52,8 +53,6 @@ void AKeypad::BeginPlay()
 	KeypadInteractionCollider->OnComponentBeginOverlap.AddDynamic(this, &AKeypad::OnInteractionBoxOverlapBegin);
 	KeypadInteractionCollider->OnComponentEndOverlap.AddDynamic(this, &AKeypad::OnInteractionBoxOverlapEnd);
 
-	GenerateNewCode();
-
 	// "Subscribe" to a delegate event on KeypadWideg 
 	// when the event occour, execute HandleWidgetCodeSent function
 	if (KeypadWidgetComponent)
@@ -66,6 +65,8 @@ void AKeypad::BeginPlay()
 			}
 		}
 	}
+
+	GenerateNewCode();
 }
 
 // Called every frame
@@ -79,6 +80,7 @@ void AKeypad::ExecuteAction()
 {
 	if (!(KeypadWidgetComponent->IsVisible()))
 	{
+		AgentPC->ServerRequestSaveCodeIntoGameState(this);
 		ShowUIChangeInputMode();
 	}
 	else
@@ -98,6 +100,19 @@ void AKeypad::Server_CheckCode_Implementation(const TArray<int8>& Array)
 	if (Utils::CheckEquals(Array, Code))
 	{
 		OpenDoor();
+	}
+}
+
+void AKeypad::Server_SaveCodeIntoGameState_Implementation()
+{
+	if (HasAuthority())		// only on server
+	{
+		ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
+		if (GameStateRef && GameStateRef->CodePuzzleSolution.IsEmpty())
+		{
+			GameStateRef->CodePuzzleSolution = Code;
+			Utils::DebugShowCode(GameStateRef->CodePuzzleSolution);
+		}
 	}
 }
 
@@ -133,18 +148,8 @@ void AKeypad::HideUIChangeInputMode()
 
 void AKeypad::GenerateNewCode()
 {
-	if (HasAuthority())		// only on server
-	{
-		Code.Empty();
-		Code = Utils::GenerateCode(4);
-
-		ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
-		if (GameStateRef)
-		{
-			GameStateRef->CodePuzzleSolution = Code;
-			Utils::DebugShowCode(GameStateRef->CodePuzzleSolution);
-		}
-	}
+	Code.Empty();
+	Code = Utils::GenerateCode(4);
 }
 
 void AKeypad::OpenDoor()
