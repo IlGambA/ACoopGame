@@ -9,8 +9,6 @@ bool UKeypadWidget::Initialize()
 {
 	Super::Initialize();
 
-	//PcRef = Cast<AAgentPlayerController>(GetOwningPlayer());
-
 	//Binding all the buttons
 
 	if (KeyButton0)
@@ -121,13 +119,6 @@ void UKeypadWidget::ButtonClickedHandler(const int32 buttonID)
 	{
 		SendCode();
 		ClearCode();
-
-		//if (PcRef)
-		//{
-		//	UE_LOG(LogTemp, Warning, TEXT("agent PC: %s"), *PcRef->GetName());
-		//	
-		//}
-
 	}
 	else if (buttonID == 11)
 	{
@@ -139,8 +130,6 @@ void UKeypadWidget::SendCode()
 {
 	if (InputCode.Num() == MaxCodeNumbers) //checking if all digits are inserted
 	{
-		//PcRef->SendArrayCode(InputCode, GameUserWidget::DigitDisplay);	// MOVED IN KEYPAD.CPP
-
 		OnCodeEntered.Broadcast(InputCode);		// Send a delegate event
 
 		//Debug purpose

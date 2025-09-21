@@ -194,8 +194,6 @@ void AKeypad::OnInteractionBoxOverlapBegin(UPrimitiveComponent* OverlappedComp, 
 		{
 			return;
 		}
-
-		//UE_LOG(LogTemp, Warning, TEXT("BEGIN OVERLAP"));
 		OverlapCharacter->SetNearbyInteractableObject(this);
 		AgentPC = Cast<AAgentPlayerController>(OverlapCharacter->GetController());
 	}
