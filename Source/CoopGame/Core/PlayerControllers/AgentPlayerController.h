@@ -7,9 +7,6 @@
 #include "CoopGame/FirstPuzzle/Keypad.h"
 #include "AgentPlayerController.generated.h"
 
-/**
- * 
- */
 UCLASS()
 class COOPGAME_API AAgentPlayerController : public ACoopPlayerController
 {
