@@ -54,7 +54,7 @@ void ALaserSpawner::SpawnCalculator()
 
 		LaserWidth = LaserBoxExtent.X * 2.0f;
 
-		LaserOffset = FVector(LaserWidth, 0.f, 0.f);
+		LaserOffset = FVector(LaserWidth, 0.f, 0.f); // LaserOffset is the FVector built from BoxExtent, used for the offset between lasers
 
 		LaserNumber = SpawnerWidth / (LaserWidth + Offset.X);
 	}
@@ -66,7 +66,7 @@ void ALaserSpawner::SpawnCalculator()
 
 		LaserWidth = LaserBoxExtent.Y * 2.0f;
 
-		LaserOffset = FVector(LaserWidth, 0.f, 0.f);
+		LaserOffset = FVector(0.f, LaserWidth, 0.f);
 
 		LaserNumber = SpawnerWidth / (LaserWidth + Offset.Y);
 	}
@@ -85,13 +85,17 @@ void ALaserSpawner::SpawnLaser()
 	}
 	else {
 		int SafeLaserNumber = FMath::RandRange(0, LaserNumber - 1);
-		FVector SpawnLocation = (SpawnerOrigin - SpawnerBoxExtent) + SpawnOffset; //Setting initial spawn location
+		FVector SpawnLocation = (SpawnerOrigin - SpawnerBoxExtent) + SpawnOffset; //Setting initial spawn location, SpawnOffset is offset from borders
 
 		for (int i = 0; i < LaserNumber; ++i)
 		{
 			if (LaserClass && FakeLaserClass)
 			{
 				ALaserHandler* LaserRef;
+				if (SpawnerBoxExtent.Y > SpawnerBoxExtent.X)
+				{
+					SpawnRotation = FRotator(0, 90, 0);
+				}
 				if (i == SafeLaserNumber)
 				{
 					LaserRef = GetWorld()->SpawnActor<ALaserHandler>(FakeLaserClass, SpawnLocation, SpawnRotation, SpawnParams);
