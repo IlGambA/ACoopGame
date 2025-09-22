@@ -55,13 +55,13 @@ private:
 	UUserWidget* HackerPianoWidgetInstance;
 
 	UFUNCTION()
-	void OnKeypadButtonClicked();
+	void OnKeypadButtonPressed();
 
 	UFUNCTION()
-	void OnCameraButtonClicked();
+	void OnCameraButtonPressed();
 
 	UFUNCTION()
-	void OnPianoButtonClicked();
+	void OnPianoButtonPressed();
 	
 	UFUNCTION()
 	void SwitchToWidget(int32 WidgetIndex);
