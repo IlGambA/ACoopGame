@@ -44,14 +44,32 @@ void ALaserSpawner::SpawnCalculator()
 {
 	//Calculating widhts and bounds
 	GetActorBounds(false, SpawnerOrigin, SpawnerBoxExtent);
-	float SpawnerWidth = SpawnerBoxExtent.X * 2.0f;
-	
-	SpawnParams.Owner = this;
+	float SpawnerWidth;
+	float LaserWidth;
+	if (SpawnerBoxExtent.X > SpawnerBoxExtent.Y)
+	{
+		SpawnerWidth = SpawnerBoxExtent.X * 2.0f;
 
-	float LaserWidth = LaserBoxExtent.X * 2.0f;
-	LaserOffset = FVector(LaserWidth, 0.f , 0.f);
+		SpawnParams.Owner = this;
 
-	LaserNumber = SpawnerWidth / (LaserWidth + Offset.X);
+		LaserWidth = LaserBoxExtent.X * 2.0f;
+
+		LaserOffset = FVector(LaserWidth, 0.f, 0.f);
+
+		LaserNumber = SpawnerWidth / (LaserWidth + Offset.X);
+	}
+	else
+	{
+		SpawnerWidth = SpawnerBoxExtent.Y * 2.0f;
+
+		SpawnParams.Owner = this;
+
+		LaserWidth = LaserBoxExtent.Y * 2.0f;
+
+		LaserOffset = FVector(LaserWidth, 0.f, 0.f);
+
+		LaserNumber = SpawnerWidth / (LaserWidth + Offset.Y);
+	}
 }
 
 void ALaserSpawner::SpawnLaser()
