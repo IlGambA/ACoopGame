@@ -16,6 +16,8 @@
 class USpringArmComponent;
 class UCameraComponent;
 class UUserWidget;
+class UWidgetInteractionComponent;
+class UInputAction;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
@@ -71,6 +73,9 @@ public:
 	UInputMappingContext* UIMappingContext;
 
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI")
+	UWidgetInteractionComponent* WidgetInteractionComp;
+
 	
 	// Sets default values for this character's properties
 	ACharacterParentClass();
@@ -95,6 +100,11 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
 	TSubclassOf<UUserWidget> InteractUIWidgetClass;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI Navigation Input")
+	TObjectPtr<UInputAction> LeftClickAction; 
+	
+	void OnLeftClickPressed();
+	void OnLeftClickReleased();
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
