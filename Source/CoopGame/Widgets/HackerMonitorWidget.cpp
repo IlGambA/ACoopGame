@@ -16,16 +16,16 @@ void UHackerMonitorWidget::NativeConstruct()
 	//Binding all the buttons
 	if (KeypadButton)
 	{
-		KeypadButton->OnClicked.AddDynamic(this, &UHackerMonitorWidget::OnKeypadButtonClicked);
+		KeypadButton->OnPressed.AddDynamic(this, &UHackerMonitorWidget::OnKeypadButtonPressed);
 	}
 	if (CameraButton)
 	{
-		CameraButton->OnClicked.AddDynamic(this, &UHackerMonitorWidget::OnCameraButtonClicked);
+		CameraButton->OnPressed.AddDynamic(this, &UHackerMonitorWidget::OnCameraButtonPressed);
 	}
 
 	if (PianoButton)
 	{
-		PianoButton->OnClicked.AddDynamic(this, &UHackerMonitorWidget::OnPianoButtonClicked);
+		PianoButton->OnPressed.AddDynamic(this, &UHackerMonitorWidget::OnPianoButtonPressed);
 	}
 	if (WidgetSwitcher)
 	{
@@ -33,7 +33,7 @@ void UHackerMonitorWidget::NativeConstruct()
 	}
 }
 
-void UHackerMonitorWidget::OnKeypadButtonClicked()
+void UHackerMonitorWidget::OnKeypadButtonPressed()
 {
 	if (UDigitDisplayWidget* DigitWidget = Cast<UDigitDisplayWidget>(WidgetSwitcher->GetWidgetAtIndex(0)))
 	{
@@ -42,12 +42,12 @@ void UHackerMonitorWidget::OnKeypadButtonClicked()
 
 }
 
-void UHackerMonitorWidget::OnCameraButtonClicked()
+void UHackerMonitorWidget::OnCameraButtonPressed()
 {
 	SwitchToWidget(1);
 }
 
-void UHackerMonitorWidget::OnPianoButtonClicked()
+void UHackerMonitorWidget::OnPianoButtonPressed()
 {
 	SwitchToWidget(2);
 }

@@ -10,6 +10,8 @@
 #include "Components/CapsuleComponent.h"
 #include "CoopGame/FirstPuzzle/InteractableObjectInterface.h"
 #include "Blueprint/UserWidget.h"
+#include "Components/TextBlock.h"
+#include "Components/WidgetInteractionComponent.h"
 
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
@@ -53,7 +55,9 @@ ACharacterParentClass::ACharacterParentClass()
 
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
-
+	WidgetInteractionComp = CreateDefaultSubobject<UWidgetInteractionComponent>(TEXT("WidgetInteraction"));
+	WidgetInteractionComp->SetupAttachment(RootComponent);
+	WidgetInteractionComp->InteractionSource = EWidgetInteractionSource::Mouse;
 }
 
 void ACharacterParentClass::Move(const FInputActionValue& Value)
@@ -163,6 +167,7 @@ void ACharacterParentClass::SetupPlayerInputComponent(UInputComponent* PlayerInp
 		// Interact
 		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started, this, &ACharacterParentClass::Interact);
 
+		
 	}
 	else
 	{
@@ -175,9 +180,26 @@ void ACharacterParentClass::SetupPlayerInputComponent(UInputComponent* PlayerInp
 		EIC->BindAction(IA_Right, ETriggerEvent::Triggered, this, &ACharacterParentClass::ForwardHandleRight);
 		EIC->BindAction(IA_Left,  ETriggerEvent::Triggered, this, &ACharacterParentClass::ForwardHandleLeft);
 		EIC->BindAction(IA_CloseWidget, ETriggerEvent::Triggered, this, &ACharacterParentClass::ForwardCloseWidget);
+		EIC->BindAction(LeftClickAction, ETriggerEvent::Triggered, this, &ACharacterParentClass::OnLeftClickPressed);
+		EIC->BindAction(LeftClickAction, ETriggerEvent::Completed, this, &ACharacterParentClass::OnLeftClickReleased);
+        
+	}
+}
+void ACharacterParentClass::OnLeftClickPressed()
+{
+	if (WidgetInteractionComp)
+	{
+		WidgetInteractionComp->PressPointerKey(EKeys::LeftMouseButton);
 	}
 }
 
+void ACharacterParentClass::OnLeftClickReleased()
+{
+	if (WidgetInteractionComp)
+	{
+		WidgetInteractionComp->ReleasePointerKey(EKeys::LeftMouseButton);
+	}
+}
 void ACharacterParentClass::ForwardHandleLeft(const FInputActionValue& Value)
 {
 	if (ACoopPlayerController* PC = Cast<ACoopPlayerController>(GetController()))
