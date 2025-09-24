@@ -26,6 +26,7 @@ class COOPGAME_API UGlobalTimerWidget : public UUserWidget
 	UPROPERTY()
 	TObjectPtr<ACoopGameState> GameStateRef;
 
+	FNumberFormattingOptions NumberFormat;
 protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;

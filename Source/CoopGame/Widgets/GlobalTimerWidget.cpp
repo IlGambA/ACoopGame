@@ -14,6 +14,7 @@ void UGlobalTimerWidget::NativeConstruct()
 	TimerMinutes->SetText(Text);
 	TimerSeconds->SetText(Text);
 	GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
+	NumberFormat.MinimumIntegralDigits = 2;
 }
 
 void UGlobalTimerWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
@@ -22,8 +23,10 @@ void UGlobalTimerWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTi
 		
 	if (GameStateRef)
 	{
-		FText Minutes = FText::FromString(FString::FromInt( GameStateRef->GameTimer / 60));
-		FText Seconds = FText::FromString(FString::FromInt( GameStateRef->GameTimer % 60  ));
+		int32 GameTimerMinutes =  GameStateRef->GameTimer / 60;
+		int32 GameTimerSeconds = GameStateRef->GameTimer % 60;
+		FText Minutes = FText::AsNumber(GameTimerMinutes, &NumberFormat);
+		FText Seconds = FText::AsNumber(GameTimerSeconds, &NumberFormat);
 		TimerMinutes->SetText(Minutes);
 		TimerSeconds->SetText(Seconds);
 	}
