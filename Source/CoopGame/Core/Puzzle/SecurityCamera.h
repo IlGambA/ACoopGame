@@ -20,6 +20,9 @@ public:
 	UPROPERTY(EditDefaultsOnly)
 	TObjectPtr<USceneCaptureComponent2D> CameraCaptureComponent;
 
+	UPROPERTY(EditInstanceOnly)
+	int8 SortingOrder;
+	
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
