@@ -22,4 +22,3 @@ protected:
 	virtual void BeginPlay();
 
 };
-
