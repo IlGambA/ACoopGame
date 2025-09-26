@@ -38,13 +38,13 @@ void AHackerPlayerController::BeginPlay()
 
 void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>& Array, const GameUserWidget Widget)
 {
-    if (!HasAuthority())
-        return;
+    // Client is supposed to receive Arrays
+    // if (!HasAuthority())
+    //     return;
     
     if (!HackerMonitor) return;
     ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
-
-
+    
     UWidgetComponent* WidgetComponent = HackerMonitor->FindComponentByClass<UWidgetComponent>();
     if (!WidgetComponent)
     {
@@ -72,6 +72,7 @@ void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>
                 UE_LOG(LogTemp, Error, TEXT("Active widget is not DigitDisplayWidget"));
                 return;
             }
+
 
             DigitDisplayWidget->SetDigits(Array, GameStateRef->CodePuzzleSolution);
             break;
