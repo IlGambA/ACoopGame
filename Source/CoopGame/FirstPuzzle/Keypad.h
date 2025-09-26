@@ -24,7 +24,7 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
-	//Inherited functions from IInteractableObjectInterface
+	// Inherited functions from IInteractableObjectInterface
 	UFUNCTION(BlueprintCallable)
 	virtual void ExecuteAction() override;
 
@@ -57,15 +57,15 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
-	// Overlap begin function for interaction box collider
+	// Overlap begin function for interaction box collider. Inherited functions from IInteractableObjectInterface
 	UFUNCTION()
-	void OnInteractionBoxOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, 
-		int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+	virtual void OnInteractionBoxOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
+		int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult) override;
 
-	// Overlap end function for interaction box collider
+	// Overlap end function for interaction box collider. Inherited functions from IInteractableObjectInterface
 	UFUNCTION()
-	void OnInteractionBoxOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
-		int32 OtherBodyIndex);
+	virtual void OnInteractionBoxOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
+		int32 OtherBodyIndex) override;
 
 private:
 	//UUserWidget* KeypadUIWidget;
