@@ -35,8 +35,6 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Sound")
 	USoundDataAsset* SoundAsset;
 	UPROPERTY()
-	ACoopGameState* GameStateRef;
-	UPROPERTY()
 	AAgentPlayerController* PCRef;
 
 	UPROPERTY()
