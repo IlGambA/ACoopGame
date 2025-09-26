@@ -39,8 +39,7 @@ AKeypad::AKeypad()
 	KeypadWidgetComponent->SetupAttachment(RootComponent);
 
 	// Configure widget settings
-	KeypadWidgetComponent->SetDrawAtDesiredSize(true);
-	KeypadWidgetComponent->SetWidgetSpace(EWidgetSpace::Screen);
+	KeypadWidgetComponent->SetWidgetSpace(EWidgetSpace::World);
 	KeypadWidgetComponent->SetVisibility(false);
 }
 
