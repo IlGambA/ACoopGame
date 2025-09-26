@@ -4,7 +4,6 @@
 
 #include "CoreMinimal.h"
 #include "CoopPlayerController.h"
-#include "CoopGame/Characters/Hacker/HackerCharacter.h"
 #include "HackerPlayerController.generated.h"
 
 class AHackerMonitor;
@@ -21,11 +20,10 @@ protected:
 	virtual void BeginPlay() override;
 	
 	UPROPERTY()
-	AHackerMonitor* HackerMonitor;
+	TObjectPtr<AHackerMonitor> HackerMonitor;
 
 public:
 	UFUNCTION(Client, Reliable)
-	void ReceiveArrayCode(const TArray<int8>& Array, const GameUserWidget widget);
-
+	void ReceiveArrayCode(const TArray<int8>& Array, const GameUserWidget Widget);
 
 };

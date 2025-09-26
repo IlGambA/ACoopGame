@@ -4,26 +4,27 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "Components/SceneCaptureComponent2D.h"
 #include "SecurityCamera.generated.h"
 
 UCLASS()
 class COOPGAME_API ASecurityCamera : public AActor
 {
 	GENERATED_BODY()
-	
+
 public:	
 	// Sets default values for this actor's properties
 	ASecurityCamera();
+	
+	void SetActive(bool bIsActive);
+
+	UPROPERTY(EditDefaultsOnly)
+	TObjectPtr<USceneCaptureComponent2D> CameraCaptureComponent;
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
-
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Security Camera")
-	USceneCaptureComponent2D* CameraCapture;
-	void SetActive(bool bIsActive);
+	
+	UPROPERTY(EditDefaultsOnly)
+	TObjectPtr<UStaticMeshComponent> CameraStaticMeshComponent;
+	
 };
