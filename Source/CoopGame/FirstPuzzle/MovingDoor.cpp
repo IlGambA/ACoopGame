@@ -1,6 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "MovingDoor.h"
+#include "Net/UnrealNetwork.h"
 
 // Sets default values
 AMovingDoor::AMovingDoor()
@@ -14,7 +15,6 @@ AMovingDoor::AMovingDoor()
 
 	// Initializate the status variables of the door. The initial staus of the door is closed and locked
 	bIsOpen = false;
-	bIsLocked = true;
 }
 
 // Called when the game starts or when spawned
@@ -22,50 +22,51 @@ void AMovingDoor::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	ClosedLocation = GetActorLocation();
+	OpenLocation = ClosedLocation + SlideMovementVector;
+
+	if (SlideCurve)
+	{
+		FOnTimelineFloat ProgressFunction;
+		ProgressFunction.BindUFunction(this, FName("HandleProgress"));
+		DoorTimeline.AddInterpFloat(SlideCurve, ProgressFunction);
+	}
 }
 
 // Called every frame
 void AMovingDoor::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	// Update only if timeline if DoorTimeline  is active
+	DoorTimeline.TickTimeline(DeltaTime);
 }
 
 
-// Check if the door is locked
-bool AMovingDoor::IsLocked()
+// Open door function
+void AMovingDoor::OpenDoor()
 {
-	return bIsLocked;
-}
-
-// Lock door function
-void AMovingDoor::LockDoor()
-{
-	if (!bIsLocked)
+	if (!HasAuthority() || bIsOpen)
 	{
-		if (GEngine)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("LOCKED"));
-		}
-
-		bIsLocked = true;
+		return;
 	}
 
-	return;
+	DoorTimeline.PlayFromStart();
+
+	bIsOpen = true;
 }
 
-// Unlock the door function
-void AMovingDoor::UnlockDoor()
+// Close door function
+void AMovingDoor::CloseDoor()
 {
-	if (bIsLocked)
+	if (!HasAuthority() || bIsOpen)
 	{
-		if (GEngine)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("UNLOCKED"));
-		}
-		bIsLocked = false;
+		return;
 	}
 
-	return;
+	DoorTimeline.Reverse();
+
+	bIsOpen = false;
 }
 
 // Check if the door is open
@@ -74,37 +75,16 @@ bool AMovingDoor::IsOpen()
 	return bIsOpen;
 }
 
-// Close door function
-void AMovingDoor::CloseDoor()
+void AMovingDoor::HandleProgress(float Value)
 {
-	if (bIsOpen)
-	{
-		if (GEngine)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("CLOSE"));
-		}
-		bIsOpen = false;
-	}
-
-	return;
+	FVector NewLocation = FMath::Lerp(ClosedLocation, OpenLocation, Value);
+	SetActorLocation(NewLocation);
 }
 
-// Open door function
-void AMovingDoor::OpenDoor()
+// Replicated variables
+void AMovingDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	if (!bIsOpen)
-	{
-		if (GEngine)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("OPEN"));
-			// move 160 verso +y
-		}
-		bIsOpen = true;
-	}
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
-	return;
-}
-
-void AMovingDoor::ExecuteAction()
-{
+	DOREPLIFETIME(AMovingDoor, bIsOpen);
 }
