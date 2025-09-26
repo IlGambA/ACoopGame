@@ -45,7 +45,11 @@ public:
 	UPROPERTY(Replicated)
 	TObjectPtr<AAgentPlayerController> AgentPlayerController;
 	UPROPERTY(Replicated)
-	TArray<int32> PuzzleSolution;
+	TArray<int8> CodePuzzleSolution = {1, 2, 3, 4};
+	UPROPERTY(Replicated)
+	bool IsAlarmActive;
+	UPROPERTY(Replicated)
+	int32 GameTimer;
 	// Funzione modificata per includere il PlayerState
 	void UpdateCharacterSelection(const UCharacterDefinition* selected, const UCharacterDefinition* deselected, class APlayerState* Player);
 
@@ -62,6 +66,9 @@ public:
 	// Funzione per ripristinare la selezione dopo il travel
 	UFUNCTION(BlueprintCallable)
 	void RestorePlayerCharacterSelection(class APlayerState* Player);
+
+	UFUNCTION()
+	void SetAlarm(bool Value);
 
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_SessionName)
