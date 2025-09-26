@@ -23,8 +23,6 @@ ASoundPlatform::ASoundPlatform()
 	{
 		BoxCollision->SetupAttachment(RootComponent);
 	}
-	
-
 }
 
 // Called when the game starts or when spawned
@@ -46,7 +44,6 @@ void ASoundPlatform::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 	if (HasAuthority() && OtherActor->IsA(AAgentCharacter::StaticClass()) && PianoRef)
 	{
 		AAgentCharacter* AgentCharacter = Cast<AAgentCharacter>(OtherActor);
-
 		PCRef = Cast<AAgentPlayerController>(AgentCharacter->GetController());
 
 		if (PCRef && !PianoRef->bIsPuzzleSolved)

@@ -23,7 +23,7 @@ void APiano::BeginPlay()
 	if (HasAuthority())
 	{
 		PuzzleSolution = PickRandomMelody();
-		NoteArray.SetNum(PuzzleSolution.Num(), EAllowShrinking::No);
+		NoteArray.Init(Notes::None, PuzzleSolution.Num());
 		TArray<int8> Temp = Utils::ConvertArrayToInt8(PuzzleSolution);
 		UE_LOG(LogTemp, Warning, TEXT("Test: %d"), PuzzleSolution.Num());
 
@@ -70,7 +70,7 @@ TArray<int8> APiano::GetPuzzleSolution()
 void APiano::OnTimerFinished()
 {
 	NoteArray.Empty();
-	NoteArray.SetNum(PuzzleSolution.Num());
+	NoteArray.Init(Notes::None, PuzzleSolution.Num());
 	UE_LOG(LogTemp, Warning, TEXT("Clear Array")) //Debug purpose
 }
 void APiano::ResetStartTimer()
