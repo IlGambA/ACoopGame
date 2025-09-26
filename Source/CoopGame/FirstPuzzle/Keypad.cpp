@@ -67,6 +67,7 @@ void AKeypad::BeginPlay()
 	}
 
 	GenerateNewCode();
+	
 }
 
 // Called every frame
@@ -150,6 +151,7 @@ void AKeypad::GenerateNewCode()
 {
 	Code.Empty();
 	Code = Utils::GenerateCode(4);
+	UE_LOG(LogTemp, Warning, TEXT("CODE GENERATED"));
 }
 
 void AKeypad::OpenDoor()
