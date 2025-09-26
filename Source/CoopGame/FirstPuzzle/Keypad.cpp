@@ -149,9 +149,12 @@ void AKeypad::HideUIChangeInputMode()
 
 void AKeypad::GenerateNewCode()
 {
-	Code.Empty();
-	Code = Utils::GenerateCode(4);
-	UE_LOG(LogTemp, Warning, TEXT("CODE GENERATED"));
+	if (HasAuthority())
+	{
+		Code.Empty();
+		Code = Utils::GenerateCode(4);
+		UE_LOG(LogTemp, Warning, TEXT("CODE GENERATED"));
+	}
 }
 
 void AKeypad::OpenDoor()
