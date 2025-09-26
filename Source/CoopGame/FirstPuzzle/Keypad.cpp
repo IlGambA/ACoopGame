@@ -4,11 +4,11 @@
 #include "Components/BoxComponent.h"
 #include <Kismet/GameplayStatics.h>
 #include "Components/WidgetComponent.h"
+#include "CoopGame/Core/GameModes/GameplayGameMode.h"
 #include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
-#include "CoopGame/Characters/Agent/AgentCharacter.h"
+#include "CoopGame/Characters/CharacterParentClass.h"
 #include "CoopGame/Widgets/KeypadWidget.h"
 #include "CoopGame/Core/Puzzle/Utils.h"
-
 
 
 // Sets default values
@@ -67,7 +67,10 @@ void AKeypad::BeginPlay()
 	}
 
 	GenerateNewCode();
-	
+
+	// Set Agent Player Controller
+	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
+	AgentPC = GameStateRef->AgentPlayerController;
 }
 
 // Called every frame
@@ -79,7 +82,7 @@ void AKeypad::Tick(float DeltaTime)
 // Do something when player interact with this object
 void AKeypad::ExecuteAction()
 {
-	if (!(KeypadWidgetComponent->IsVisible()))
+	if (!(KeypadWidgetComponent->IsVisible()) && AgentPC)
 	{
 		AgentPC->ServerRequestSaveCodeIntoGameState(this);
 		ShowUIChangeInputMode();
@@ -106,14 +109,11 @@ void AKeypad::Server_CheckCode_Implementation(const TArray<int8>& Array)
 
 void AKeypad::Server_SaveCodeIntoGameState_Implementation()
 {
-	if (HasAuthority())		// only on server
+	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
+	if (GameStateRef)
 	{
-		ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
-		if (GameStateRef)
-		{
-			GameStateRef->CodePuzzleSolution = Code;
-			Utils::DebugShowCode(GameStateRef->CodePuzzleSolution);
-		}
+		GameStateRef->CodePuzzleSolution = Code;
+		Utils::DebugShowCode(GameStateRef->CodePuzzleSolution);
 	}
 }
 
@@ -125,8 +125,8 @@ void AKeypad::ShowUIChangeInputMode()
 
 	if (AgentPC)
 	{
-		AAgentCharacter* AgentRef = Cast<AAgentCharacter>(AgentPC->GetPawn());
-		AgentRef->LockCharacterMovement();
+		ACharacterParentClass* CharRef = Cast<ACharacterParentClass>(AgentPC->GetPawn());
+		CharRef->LockCharacterMovement();
 		AgentPC->SetInputMode(InputMode);
 		AgentPC->SetShowMouseCursor(true);
 	}
@@ -140,8 +140,8 @@ void AKeypad::HideUIChangeInputMode()
 
 	if (AgentPC)
 	{
-		AAgentCharacter* AgentRef = Cast<AAgentCharacter>(AgentPC->GetPawn());
-		AgentRef->UnlockCharacterMovement();
+		ACharacterParentClass* CharRef = Cast<ACharacterParentClass>(AgentPC->GetPawn());
+		CharRef->UnlockCharacterMovement();
 		AgentPC->SetInputMode(InputMode);
 		AgentPC->SetShowMouseCursor(false);
 	}
@@ -191,7 +191,7 @@ void AKeypad::OnInteractionBoxOverlapBegin(UPrimitiveComponent* OverlappedComp, 
 		return;
 	}
 
-	AAgentCharacter* OverlapCharacter = Cast<AAgentCharacter>(OtherActor);
+	ACharacterParentClass* OverlapCharacter = Cast<ACharacterParentClass>(OtherActor);
 	if (OverlapCharacter)
 	{
 		// Check if OverlapChracter is the local player. It's needed to execute this event only in local
@@ -212,7 +212,7 @@ void AKeypad::OnInteractionBoxOverlapEnd(UPrimitiveComponent* OverlappedComp, AA
 		return;
 	}
 
-	AAgentCharacter* OverlapCharacter = Cast<AAgentCharacter>(OtherActor);
+	ACharacterParentClass* OverlapCharacter = Cast<ACharacterParentClass>(OtherActor);
 	if (OverlapCharacter)
 	{
 		// Check if OverlapChracter is the local player. It's needed to execute this event only in local
@@ -223,6 +223,5 @@ void AKeypad::OnInteractionBoxOverlapEnd(UPrimitiveComponent* OverlappedComp, AA
 
 		//UE_LOG(LogTemp, Warning, TEXT("END OVERLAP"));
 		OverlapCharacter->ClearNearbyInteractableObject(this);
-		AgentPC = nullptr;
 	}
 }
