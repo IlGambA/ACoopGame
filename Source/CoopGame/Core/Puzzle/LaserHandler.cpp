@@ -6,6 +6,7 @@
 #include "RespawnPoint.h"
 #include "Kismet/GameplayStatics.h"
 #include "CoopGame/Characters/Agent/AgentCharacter.h"
+#include "CoopGame/Core/Puzzle/LaserEndPoint.h"
 
 // Sets default values
 ALaserHandler::ALaserHandler()
@@ -16,7 +17,7 @@ ALaserHandler::ALaserHandler()
 	Collider = CreateDefaultSubobject<UBoxComponent>(TEXT("Collider"));
 	RootComponent = Collider;
 	bReplicates = true;
-	SetReplicateMovement(true);
+    AActor::SetReplicateMovement(false); // ReplicateMovement handled manually from the LaserMovementComponent
 	
 }
 
@@ -56,8 +57,10 @@ void ALaserHandler::HandleCollision(AActor* ActorHit)
 		{
 			ActorHit->SetActorLocation(RespawnPointRef->RespawnPosition, false);
 			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, "Hit");
+			ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
+			GameStateRef->SetAlarm(true);
 		}
-		else if (ActorHit->ActorHasTag("LaserEndPoint"))
+		else if (ActorHit->IsA(ALaserEndPoint::StaticClass()))
 		{
 			Destroy();
 		}

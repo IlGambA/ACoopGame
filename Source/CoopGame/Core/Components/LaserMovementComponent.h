@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Net/UnrealNetwork.h"
 #include "LaserMovementComponent.generated.h"
 
 
@@ -34,5 +35,11 @@ private:
 	UPROPERTY(VisibleAnywhere)
 	FVector StartPoint;
 
-		
+	// TargetLocation is calculated Server side. Used by clients to interpolate to such location
+	UPROPERTY(ReplicatedUsing=OnRep_TargetLocation, VisibleAnywhere)
+	FVector TargetLocation;
+
+	UFUNCTION()
+	void OnRep_TargetLocation();
+	
 };
