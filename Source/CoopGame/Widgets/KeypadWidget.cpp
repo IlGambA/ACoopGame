@@ -107,11 +107,6 @@ void UKeypadWidget::AddCodeNumber(const int32 number)
 //Centralizing buttons functions
 void UKeypadWidget::ButtonClickedHandler(const int32 buttonID)
 {
-	if (GEngine)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, TEXT("Key Pressed"));
-	}
-	
 	if (buttonID < 10)
 	{
 		AddCodeNumber(buttonID);
