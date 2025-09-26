@@ -107,4 +107,5 @@ void ACoopGameState::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>&
 	DOREPLIFETIME(ACoopGameState, HackerPlayerController);
 	DOREPLIFETIME(ACoopGameState, AgentPlayerController);
 	DOREPLIFETIME(ACoopGameState, IsAlarmActive);
+	DOREPLIFETIME(ACoopGameState, GameTimer);
 }
