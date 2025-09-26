@@ -8,7 +8,7 @@
 #include "Engine/LocalPlayer.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
-#include "CoopGame/FirstPuzzle/InteractableObjectInterface.h"
+#include "CoopGame/FirstPuzzle/InteractableActor.h"
 #include "Blueprint/UserWidget.h"
 #include "Components/TextBlock.h"
 #include "Components/WidgetInteractionComponent.h"
@@ -100,9 +100,9 @@ void ACharacterParentClass::Interact()
 {
 	ShowUIPrompt();
 
-	if (NearbyInteractableObject && NearbyInteractableObject->Implements<UInteractableObjectInterface>())
+	if (NearbyInteractableObject && NearbyInteractableObject->IsA(AInteractableActor::StaticClass()))
 	{
-		(Cast<IInteractableObjectInterface>(NearbyInteractableObject))->ExecuteAction();
+		(Cast<AInteractableActor>(NearbyInteractableObject))->ExecuteAction();
 	}
 
 	HideUIPrompt();
@@ -240,8 +240,8 @@ void ACharacterParentClass::SetNearbyInteractableObject(AActor* InteractableObje
 {
 	NearbyInteractableObject = InteractableObject;
 
-	// Check if any of this objects are nullptr and if InteractableObject implements InteractableObjectInterface
-	if (!InteractableObject || !InteractUIWidget || !(InteractableObject->Implements<UInteractableObjectInterface>()))
+	// Check if any of this objects are nullptr and if implements AInteractableActor class
+	if (!InteractableObject || !InteractUIWidget || !(InteractableObject->IsA(AInteractableActor::StaticClass())))
 	{
 		UE_LOG(LogTemp, Warning, TEXT("ERROR INTERACTABLE OBJECT REFERENCE"));
 		return;
@@ -249,10 +249,10 @@ void ACharacterParentClass::SetNearbyInteractableObject(AActor* InteractableObje
 
 	// Get object's prompt text
 	FText InteractionText;
-	IInteractableObjectInterface* obj = Cast<IInteractableObjectInterface>(InteractableObject);
-	if (obj)
+	AInteractableActor* InteractableActor = Cast<AInteractableActor>(InteractableObject);
+	if (InteractableActor)
 	{
-		InteractionText = obj->GetUIPromptText();
+		InteractionText = InteractableActor->GetUIPromptText();
 		//UE_LOG(LogTemp, Warning, TEXT("TEXT OK"));
 	}
 

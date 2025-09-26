@@ -1,7 +1,6 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-#include "Keypad.h"
-#include "Components/BoxComponent.h"
+#include "CoopGame/FirstPuzzle/Keypad.h"
 #include <Kismet/GameplayStatics.h>
 #include "Components/WidgetComponent.h"
 #include "CoopGame/Core/GameModes/GameplayGameMode.h"
@@ -15,20 +14,7 @@
 AKeypad::AKeypad()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
-
-	// Create the box collision component
-	KeypadInteractionCollider = CreateDefaultSubobject<UBoxComponent>(TEXT("ColliderComponent"));
-	KeypadInteractionCollider->InitBoxExtent(FVector(30.0f, 30.0f, 30.0f));
-
-	// Set collision as query only for overlaps events only with pawn
-	KeypadInteractionCollider->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-	KeypadInteractionCollider->SetCollisionObjectType(ECollisionChannel::ECC_WorldDynamic);
-	KeypadInteractionCollider->SetCollisionResponseToAllChannels(ECollisionResponse::ECR_Ignore);
-	KeypadInteractionCollider->SetCollisionResponseToChannel(ECollisionChannel::ECC_Pawn, ECollisionResponse::ECR_Overlap);
-
-	// Set box collision component as root component
-	RootComponent = KeypadInteractionCollider;
+	PrimaryActorTick.bCanEverTick = false;
 
 	// Create the mesh component and attach it to root component
 	KeypadMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MeshComponent"));
@@ -42,16 +28,14 @@ AKeypad::AKeypad()
 	KeypadWidgetComponent->SetDrawAtDesiredSize(true);
 	KeypadWidgetComponent->SetWidgetSpace(EWidgetSpace::Screen);
 	KeypadWidgetComponent->SetVisibility(false);
+
+	AgentPC = nullptr;
 }
 
 // Called when the game starts or when spawned
 void AKeypad::BeginPlay()
 {
 	Super::BeginPlay();
-
-	// Delegate the overlap functions
-	KeypadInteractionCollider->OnComponentBeginOverlap.AddDynamic(this, &AKeypad::OnInteractionBoxOverlapBegin);
-	KeypadInteractionCollider->OnComponentEndOverlap.AddDynamic(this, &AKeypad::OnInteractionBoxOverlapEnd);
 
 	// "Subscribe" to a delegate event on KeypadWideg 
 	// when the event occour, execute HandleWidgetCodeSent function
@@ -71,12 +55,6 @@ void AKeypad::BeginPlay()
 	// Set Agent Player Controller
 	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
 	AgentPC = GameStateRef->AgentPlayerController;
-}
-
-// Called every frame
-void AKeypad::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
 }
 
 // Do something when player interact with this object
@@ -178,50 +156,5 @@ void AKeypad::OpenDoor()
 	else
 	{
 		UE_LOG(LogTemp, Warning, TEXT("TargetDoor not assigned!"));
-	}
-}
-
-
-// ------ OVERLAPS FUNCTIONS -------
-void AKeypad::OnInteractionBoxOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
-	int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
-{
-	if (!OtherActor || (OtherActor == this))
-	{
-		return;
-	}
-
-	ACharacterParentClass* OverlapCharacter = Cast<ACharacterParentClass>(OtherActor);
-	if (OverlapCharacter)
-	{
-		// Check if OverlapChracter is the local player. It's needed to execute this event only in local
-		if (!OverlapCharacter->IsLocallyControlled())
-		{
-			return;
-		}
-		OverlapCharacter->SetNearbyInteractableObject(this);
-		AgentPC = Cast<AAgentPlayerController>(OverlapCharacter->GetController());
-	}
-}
-
-void AKeypad::OnInteractionBoxOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
-	int32 OtherBodyIndex)
-{
-	if (!OtherActor || (OtherActor == this))
-	{
-		return;
-	}
-
-	ACharacterParentClass* OverlapCharacter = Cast<ACharacterParentClass>(OtherActor);
-	if (OverlapCharacter)
-	{
-		// Check if OverlapChracter is the local player. It's needed to execute this event only in local
-		if (!OverlapCharacter->IsLocallyControlled())
-		{
-			return;
-		}
-
-		//UE_LOG(LogTemp, Warning, TEXT("END OVERLAP"));
-		OverlapCharacter->ClearNearbyInteractableObject(this);
 	}
 }
