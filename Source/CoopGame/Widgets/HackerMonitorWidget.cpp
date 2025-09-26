@@ -6,6 +6,7 @@
 #include "Components/WidgetSwitcher.h"
 #include "DigitDisplayWidget.h"
 #include "HackerLaserPuzzleWidget.h"
+#include "HackerPianoWidget.h"
 
 void UHackerMonitorWidget::NativeConstruct()
 {
@@ -15,17 +16,16 @@ void UHackerMonitorWidget::NativeConstruct()
 	//Binding all the buttons
 	if (KeypadButton)
 	{
-		KeypadButton->OnClicked.AddDynamic(this, &UHackerMonitorWidget::OnKeypadButtonClicked);
+		KeypadButton->OnPressed.AddDynamic(this, &UHackerMonitorWidget::OnKeypadButtonPressed);
 	}
 	if (CameraButton)
 	{
-		CameraButton->OnClicked.AddDynamic(this, &UHackerMonitorWidget::OnCameraButtonClicked);
+		CameraButton->OnPressed.AddDynamic(this, &UHackerMonitorWidget::OnCameraButtonPressed);
 	}
 
 	if (PianoButton)
 	{
-		PianoButton->OnClicked.AddDynamic(this, &UHackerMonitorWidget::OnPianoButtonClicked);
-		PianoButton->SetVisibility(ESlateVisibility::Hidden); //delete
+		PianoButton->OnPressed.AddDynamic(this, &UHackerMonitorWidget::OnPianoButtonPressed);
 	}
 	if (WidgetSwitcher)
 	{
@@ -33,7 +33,7 @@ void UHackerMonitorWidget::NativeConstruct()
 	}
 }
 
-void UHackerMonitorWidget::OnKeypadButtonClicked()
+void UHackerMonitorWidget::OnKeypadButtonPressed()
 {
 	if (UDigitDisplayWidget* DigitWidget = Cast<UDigitDisplayWidget>(WidgetSwitcher->GetWidgetAtIndex(0)))
 	{
@@ -42,12 +42,12 @@ void UHackerMonitorWidget::OnKeypadButtonClicked()
 
 }
 
-void UHackerMonitorWidget::OnCameraButtonClicked()
+void UHackerMonitorWidget::OnCameraButtonPressed()
 {
 	SwitchToWidget(1);
 }
 
-void UHackerMonitorWidget::OnPianoButtonClicked()
+void UHackerMonitorWidget::OnPianoButtonPressed()
 {
 	SwitchToWidget(2);
 }
@@ -85,14 +85,14 @@ void UHackerMonitorWidget::CreateAndAddWidgets()
     }
 
 	
-	//if (Widget3Class)
- //   {
- //       Widget3Instance = CreateWidget<UUserWidget>(this, Widget3Class);
- //       if (Widget3Instance)
- //       {
- //           WidgetSwitcher->AddChild(Widget3Instance);
- //       }
- //   }
+	if (HackerPianoWidget)
+    {
+        HackerPianoWidgetInstance = CreateWidget<UHackerPianoWidget>(this, HackerPianoWidget);
+        if (HackerPianoWidgetInstance)
+        {
+            WidgetSwitcher->AddChild(HackerPianoWidgetInstance);
+        }
+    }
 }
 
 UWidgetSwitcher* UHackerMonitorWidget::GetWidgetSwitcher()
