@@ -21,6 +21,8 @@ public:
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 public:	
 	void AddNote(Notes);
 
@@ -28,10 +30,13 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	float Timer;
-	bool b_IsPuzzleSolved = false;
 
-private:
+	bool bIsPuzzleSolved = false;
+		
+	TArray<int8> GetPuzzleSolution();
+	UPROPERTY(Replicated)
 	TArray <Notes> PuzzleSolution;
+private:
 	FTimerHandle TimerHandler;
 	UPROPERTY(EditDefaultsOnly)
 	UDataTable* MelodiesTable;

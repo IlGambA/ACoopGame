@@ -49,7 +49,7 @@ void ASoundPlatform::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 
 		PCRef = Cast<AAgentPlayerController>(AgentCharacter->GetController());
 
-		if (PCRef && !PianoRef->b_IsPuzzleSolved)
+		if (PCRef && !PianoRef->bIsPuzzleSolved)
 		{
 			PianoRef->AddNote(NoteName); //Populating Array		
 

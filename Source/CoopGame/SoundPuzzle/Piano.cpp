@@ -6,6 +6,7 @@
 #include "CoopGame/Core/Puzzle/Utils.h"
 #include "CoopGame/SoundPuzzle/MelodiesDataTable.h"
 
+#include"Net/UnrealNetwork.h"
 
 // Sets default values
 APiano::APiano()
@@ -18,14 +19,18 @@ APiano::APiano()
 void APiano::BeginPlay()
 {
 	Super::BeginPlay();
+	
 	if (HasAuthority())
 	{
-		PuzzleSolution = PickRandomMelody(); 
-
+		PuzzleSolution = PickRandomMelody();
 		NoteArray.SetNum(PuzzleSolution.Num(), EAllowShrinking::No);
 		TArray<int8> Temp = Utils::ConvertArrayToInt8(PuzzleSolution);
-		Utils::DebugShowCode(Temp, "Piano Solution: ");
+		UE_LOG(LogTemp, Warning, TEXT("Test: %d"), PuzzleSolution.Num());
+
+		//Utils::DebugShowCode(Temp, "Piano Solution: ");
 	}
+		
+	
 	
 
 }
@@ -50,11 +55,17 @@ void APiano::AddNote(Notes NoteID)
 		if (Utils::CheckEquals(NoteArray, PuzzleSolution))
 		{
 			UE_LOG(LogTemp, Warning, TEXT("Correct combination")) //Debug Purpose
-				b_IsPuzzleSolved = true;
+			bIsPuzzleSolved = true;
 			GetWorld()->GetTimerManager().ClearTimer(TimerHandler); //Deleting timer to avoid array erasing
 		}
 }
 
+
+TArray<int8> APiano::GetPuzzleSolution()
+{
+	auto Solution = Utils::ConvertArrayToInt8(PuzzleSolution);
+	return Solution;
+}
 
 void APiano::OnTimerFinished()
 {
@@ -86,4 +97,9 @@ TArray<Notes> APiano::PickRandomMelody()
 
 
 	return RandomRow->Notes;
+}
+void APiano::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(APiano, PuzzleSolution);
 }
