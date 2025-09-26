@@ -11,7 +11,7 @@ class UButton;
 class UWidgetSwitcher;
 class UDigitDisplayWidget;
 class UHackerLaserPuzzleWidget;
-//class UGameWidgetParentClass; //change with 3rd widget when ready
+class UHackerPianoWidget;
 
 /**
  * 
@@ -41,10 +41,9 @@ private:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Widgets")
 	TSubclassOf<UHackerLaserPuzzleWidget> HackerLaserPuzzleWidget;
-
-	//change with 3rd widget when ready
-	//UPROPERTY(EditDefaultsOnly, Category = "Widgets")
-	//TSubclassOf<UGameWidgetParentClass> Widget3Class;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Widgets")
+	TSubclassOf<UHackerPianoWidget> HackerPianoWidget;
 
 	UPROPERTY()
 	UUserWidget* DigitDisplayWidgetInstance;
@@ -52,17 +51,17 @@ private:
 	UPROPERTY()
 	UUserWidget* HackerLaserPuzzleWidgetInstance;
 
-	//UPROPERTY()
-	//UUserWidget* Widget3Instance;
+	UPROPERTY()
+	UUserWidget* HackerPianoWidgetInstance;
 
 	UFUNCTION()
-	void OnKeypadButtonClicked();
+	void OnKeypadButtonPressed();
 
 	UFUNCTION()
-	void OnCameraButtonClicked();
+	void OnCameraButtonPressed();
 
 	UFUNCTION()
-	void OnPianoButtonClicked();
+	void OnPianoButtonPressed();
 	
 	UFUNCTION()
 	void SwitchToWidget(int32 WidgetIndex);

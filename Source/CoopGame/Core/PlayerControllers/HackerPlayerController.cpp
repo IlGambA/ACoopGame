@@ -3,7 +3,7 @@
 
 #include "HackerPlayerController.h"
 #include "CoopGame/Characters/Hacker/HackerCharacter.h"
-#include "CoopGame/Widgets/HackerSoundDisplay.h"
+#include "CoopGame/Widgets/HackerPianoWidget.h"
 
 #include "Kismet/GameplayStatics.h"
 #include "Components/Widget.h"
@@ -13,7 +13,7 @@
 #include "CoopGame/Widgets/HackerMonitorWidget.h"
 #include "CoopGame/Core/Puzzle/HackerMonitor.h"
 #include "CoopGame/Widgets/DigitDisplayWidget.h"
-#include "CoopGame/Widgets/HackerSoundDisplay.h"
+
 
 void AHackerPlayerController::BeginPlay()
 {
@@ -36,13 +36,15 @@ void AHackerPlayerController::BeginPlay()
     }
 }
 
-
-void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>& Array, const GameUserWidget widget)
+void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>& Array, const GameUserWidget Widget)
 {
+    // Client is supposed to receive Arrays
+    // if (!HasAuthority())
+    //     return;
+    
     if (!HackerMonitor) return;
     ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
-
-
+    
     UWidgetComponent* WidgetComponent = HackerMonitor->FindComponentByClass<UWidgetComponent>();
     if (!WidgetComponent)
     {
@@ -60,7 +62,7 @@ void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>
     UWidget* ActiveWidget = HackerMonitorWidget->GetWidgetSwitcher()->GetActiveWidget();
     if (!ActiveWidget) return;
 
-    switch (widget)
+    switch (Widget)
     {
         case GameUserWidget::DigitDisplay:
         {
@@ -71,19 +73,25 @@ void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>
                 return;
             }
 
+
             DigitDisplayWidget->SetDigits(Array, GameStateRef->CodePuzzleSolution);
             break;
         }
 
         case GameUserWidget::SoundPuzzleWidget:
         {
-            UHackerSoundDisplay* HackerSoundDisplay = Cast<UHackerSoundDisplay>(ActiveWidget);
+            UHackerPianoWidget* HackerSoundDisplay = Cast<UHackerPianoWidget>(ActiveWidget);
             if (!HackerSoundDisplay)
             {
                 UE_LOG(LogTemp, Error, TEXT("Active widget is not HackerSoundDisplay"));
                 return;
             }
-            HackerSoundDisplay->SetNotes(Array, GameStateRef->CodePuzzleSolution); //DA MODIFICARE
+            HackerSoundDisplay->SetNotes(Array); //DA MODIFICARE
+            break;
+        }
+        case GameUserWidget::None:
+        {
+            HackerMonitor->TriggerAudioSequenceForClient(this,Array);
             break;
         }
 
