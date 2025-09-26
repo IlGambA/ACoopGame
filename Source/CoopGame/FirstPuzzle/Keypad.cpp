@@ -2,8 +2,12 @@
 
 #include "Keypad.h"
 #include "Components/BoxComponent.h"
-#include "CoopGame/Characters/Agent/AgentCharacter.h"
 #include <Kismet/GameplayStatics.h>
+#include "Components/WidgetComponent.h"
+#include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
+#include "CoopGame/Characters/Agent/AgentCharacter.h"
+#include "CoopGame/Widgets/KeypadWidget.h"
+#include "CoopGame/Core/Puzzle/Utils.h"
 
 
 
@@ -14,7 +18,7 @@ AKeypad::AKeypad()
 	PrimaryActorTick.bCanEverTick = true;
 
 	// Create the box collision component
-	KeypadInteractionCollider = CreateDefaultSubobject<UBoxComponent>(TEXT("Collider Component"));
+	KeypadInteractionCollider = CreateDefaultSubobject<UBoxComponent>(TEXT("ColliderComponent"));
 	KeypadInteractionCollider->InitBoxExtent(FVector(30.0f, 30.0f, 30.0f));
 
 	// Set collision as query only for overlaps events only with pawn
@@ -26,10 +30,18 @@ AKeypad::AKeypad()
 	// Set box collision component as root component
 	RootComponent = KeypadInteractionCollider;
 
-
-	// Create the mesh component and attach it to root coponent
-	KeypadMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh Component"));
+	// Create the mesh component and attach it to root component
+	KeypadMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MeshComponent"));
 	KeypadMesh->SetupAttachment(RootComponent);
+
+	// Create and setup Widget Component
+	KeypadWidgetComponent = CreateDefaultSubobject<UWidgetComponent>(TEXT("KeypadWidgetComponent"));
+	KeypadWidgetComponent->SetupAttachment(RootComponent);
+
+	// Configure widget settings
+	KeypadWidgetComponent->SetDrawAtDesiredSize(true);
+	KeypadWidgetComponent->SetWidgetSpace(EWidgetSpace::Screen);
+	KeypadWidgetComponent->SetVisibility(false);
 }
 
 // Called when the game starts or when spawned
@@ -41,89 +53,136 @@ void AKeypad::BeginPlay()
 	KeypadInteractionCollider->OnComponentBeginOverlap.AddDynamic(this, &AKeypad::OnInteractionBoxOverlapBegin);
 	KeypadInteractionCollider->OnComponentEndOverlap.AddDynamic(this, &AKeypad::OnInteractionBoxOverlapEnd);
 
-	// Create KeypadUIWidgetClass istance
-	if (KeypadUIWidgetClass)
+	// "Subscribe" to a delegate event on KeypadWideg 
+	// when the event occour, execute HandleWidgetCodeSent function
+	if (KeypadWidgetComponent)
 	{
-		KeypadUIWidget = CreateWidget<UUserWidget>(GetWorld(), KeypadUIWidgetClass);
-		if (KeypadUIWidget)
+		if (UUserWidget* UIWidget = KeypadWidgetComponent->GetUserWidgetObject())
 		{
-			KeypadUIWidget->AddToViewport();
-			KeypadUIWidget->SetVisibility(ESlateVisibility::Hidden);
+			if (UKeypadWidget* KeypadUI = Cast<UKeypadWidget>(UIWidget))
+			{
+				KeypadUI->OnCodeEntered.AddDynamic(this, &AKeypad::HandleWidgetCodeSent);
+			}
 		}
 	}
-	else
-	{
-		UE_LOG(LogTemp, Warning, TEXT("KeypadUIWidgetClass not assigned!"));
-	}
+
+	GenerateNewCode();
+	
 }
 
 // Called every frame
 void AKeypad::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
 }
 
 // Do something when player interact with this object
 void AKeypad::ExecuteAction()
 {
-	/*
-	if (GEngine)
+	if (!(KeypadWidgetComponent->IsVisible()))
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Green, TEXT("DO DOMETHING"));
+		AgentPC->ServerRequestSaveCodeIntoGameState(this);
+		ShowUIChangeInputMode();
 	}
-	*/
-
-	if (KeypadUIWidget)
+	else
 	{
-		if (!(KeypadUIWidget->IsVisible()))
-		{
-			ShowUIChangeInputMode();
-		}
-		else
-		{
-			HideUIChangeInputMode();
-		}
+		HideUIChangeInputMode();
 	}
-
 }
 
+void AKeypad::HandleWidgetCodeSent(const TArray<int8>& SentCode)
+{
+	AgentPC->SendArrayCode(SentCode, GameUserWidget::DigitDisplay);
+	AgentPC->ServerRequestCheckCode(this, SentCode);
+}
+
+void AKeypad::Server_CheckCode_Implementation(const TArray<int8>& Array)
+{
+	if (Utils::CheckEquals(Array, Code))
+	{
+		OpenDoor();
+	}
+}
+
+void AKeypad::Server_SaveCodeIntoGameState_Implementation()
+{
+	if (HasAuthority())		// only on server
+	{
+		ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
+		if (GameStateRef)
+		{
+			GameStateRef->CodePuzzleSolution = Code;
+			Utils::DebugShowCode(GameStateRef->CodePuzzleSolution);
+		}
+	}
+}
 
 void AKeypad::ShowUIChangeInputMode()
 {
-	KeypadUIWidget->SetVisibility(ESlateVisibility::Visible);
+	KeypadWidgetComponent->SetVisibility(true);
 
 	FInputModeGameAndUI InputMode;
 
-	APlayerController* PlayerController = Cast<APlayerController>(UGameplayStatics::GetPlayerController(GetWorld(), 0));
-	if (PlayerController)
+	if (AgentPC)
 	{
-		AAgentCharacter* AgentRef = Cast<AAgentCharacter>(PlayerController->GetPawn());
+		AAgentCharacter* AgentRef = Cast<AAgentCharacter>(AgentPC->GetPawn());
 		AgentRef->LockCharacterMovement();
-		PlayerController->SetInputMode(InputMode);
-		PlayerController->SetShowMouseCursor(true);
+		AgentPC->SetInputMode(InputMode);
+		AgentPC->SetShowMouseCursor(true);
 	}
 }
 
 void AKeypad::HideUIChangeInputMode()
 {
-	KeypadUIWidget->SetVisibility(ESlateVisibility::Hidden);
+	KeypadWidgetComponent->SetVisibility(false);
 
 	FInputModeGameOnly InputMode;
 
-	APlayerController* PlayerController = Cast<APlayerController>(UGameplayStatics::GetPlayerController(GetWorld(), 0));
-	if (PlayerController)
+	if (AgentPC)
 	{
-		AAgentCharacter* AgentRef = Cast<AAgentCharacter>(PlayerController->GetPawn());
+		AAgentCharacter* AgentRef = Cast<AAgentCharacter>(AgentPC->GetPawn());
 		AgentRef->UnlockCharacterMovement();
-		PlayerController->SetInputMode(InputMode);
-		PlayerController->SetShowMouseCursor(false);
+		AgentPC->SetInputMode(InputMode);
+		AgentPC->SetShowMouseCursor(false);
+	}
+}
+
+void AKeypad::GenerateNewCode()
+{
+	if (HasAuthority())
+	{
+		Code.Empty();
+		Code = Utils::GenerateCode(4);
+		UE_LOG(LogTemp, Warning, TEXT("CODE GENERATED"));
+	}
+}
+
+void AKeypad::OpenDoor()
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+
+	if (TargetDoor)
+	{
+		if (!TargetDoor->IsOpen())
+		{
+			TargetDoor->OpenDoor();
+		}
+		else
+		{
+			TargetDoor->CloseDoor();
+		}
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("TargetDoor not assigned!"));
 	}
 }
 
 
-// --- OVERLAPS FUNCTIONS ---
-
+// ------ OVERLAPS FUNCTIONS -------
 void AKeypad::OnInteractionBoxOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
 	int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
@@ -140,9 +199,8 @@ void AKeypad::OnInteractionBoxOverlapBegin(UPrimitiveComponent* OverlappedComp, 
 		{
 			return;
 		}
-
-		//UE_LOG(LogTemp, Warning, TEXT("BEGIN OVERLAP"));
 		OverlapCharacter->SetNearbyInteractableObject(this);
+		AgentPC = Cast<AAgentPlayerController>(OverlapCharacter->GetController());
 	}
 }
 
@@ -165,5 +223,6 @@ void AKeypad::OnInteractionBoxOverlapEnd(UPrimitiveComponent* OverlappedComp, AA
 
 		//UE_LOG(LogTemp, Warning, TEXT("END OVERLAP"));
 		OverlapCharacter->ClearNearbyInteractableObject(this);
+		AgentPC = nullptr;
 	}
 }
