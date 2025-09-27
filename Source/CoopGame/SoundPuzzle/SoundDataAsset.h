@@ -10,8 +10,9 @@
  * 
  */
 UENUM()
-enum  class Notes : uint8
+enum  class Notes : int8
 {
+	None = -1,
 	DO_1,
 	REb_1,
 	RE_1,

@@ -20,14 +20,14 @@ TArray<int8> Utils::GenerateCode(int8 ArraySize)
 	return Temp;
 }
 
-void Utils::DebugShowCode(TArray<int8>& Array)
+void Utils::DebugShowCode(TArray<int8>& Array, FString message)
 {
-	FString message = "puzzle code solution: ";
+	
 	if (GEngine)
 	{
 		for (int i = 0; i < Array.Num(); ++i)
 		{
-			message += FString::Printf(TEXT("%d"), Array[i]);
+			message += FString::Printf(TEXT("%d "), Array[i]);
 		}
 		GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, message);
 	}
