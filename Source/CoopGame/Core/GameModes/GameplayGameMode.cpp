@@ -13,7 +13,7 @@
 AGameplayGameMode::AGameplayGameMode()
 {
 	bUseSeamlessTravel = true;
-
+	bIsHackerServer = true;
 #ifdef UE_BUILD_DEVELOPMENT
 	if (HackerPlayerController)
 	{
@@ -24,6 +24,7 @@ AGameplayGameMode::AGameplayGameMode()
 	{
 		PlayerControllerClass = ACoopPlayerController::StaticClass();
 	}
+	
 #else
 	PlayerControllerClass = ACoopPlayerController::StaticClass();
 #endif
@@ -31,20 +32,41 @@ AGameplayGameMode::AGameplayGameMode()
 
 TSubclassOf<APlayerController> AGameplayGameMode::GetPlayerControllerClassForIndex(int32 PlayerIndex)
 {
-	switch (PlayerIndex)
+	if (bIsHackerServer)
 	{
-	case 0:
-		return HackerPlayerController ?
-		TSubclassOf<APlayerController>(HackerPlayerController) :
-		TSubclassOf<APlayerController>(ACoopPlayerController::StaticClass());
+		switch (PlayerIndex)
+		{
+		case 0:
+			return HackerPlayerController ?
+			TSubclassOf<APlayerController>(HackerPlayerController) :
+			TSubclassOf<APlayerController>(ACoopPlayerController::StaticClass());
 
-	case 1:
-		return AgentPlayerController ?
-		TSubclassOf<APlayerController>(AgentPlayerController) :
-		TSubclassOf<APlayerController>(ACoopPlayerController::StaticClass());
+		case 1:
+			return AgentPlayerController ?
+			TSubclassOf<APlayerController>(AgentPlayerController) :
+			TSubclassOf<APlayerController>(ACoopPlayerController::StaticClass());
+		
+		default:
+			return ACoopPlayerController::StaticClass();
+		}
+	}
+	else
+	{
+		switch (PlayerIndex)
+		{
+		case 1:
+			return HackerPlayerController ?
+			TSubclassOf<APlayerController>(HackerPlayerController) :
+			TSubclassOf<APlayerController>(ACoopPlayerController::StaticClass());
 
-	default:
-		return ACoopPlayerController::StaticClass();
+		case 0:
+			return AgentPlayerController ?
+			TSubclassOf<APlayerController>(AgentPlayerController) :
+			TSubclassOf<APlayerController>(ACoopPlayerController::StaticClass());
+		
+		default:
+			return ACoopPlayerController::StaticClass();
+		}
 	}
 }
 
@@ -198,14 +220,23 @@ AActor* AGameplayGameMode::FindPlayerStart_Implementation(AController* Player, c
 
 TSubclassOf<APlayerController> AGameplayGameMode::GetPlayerControllerClassToSpawnForSeamlessTravel(APlayerController* PreviousPlayerController)
 {
-	if (!PreviousPlayerController) return ACoopPlayerController::StaticClass();
+	if (PreviousPlayerController)
+	{
+		if (ACoopPlayerState* CoopPS = PreviousPlayerController->GetPlayerState<ACoopPlayerState>())
+		{
+			FString CharacterName = CoopPS->GetCurrentSelectedCharacter()->CharacterName.ToString();
+			UE_LOG(LogGameMode, Log, TEXT("GetPlayerControllerClassToSpawnForSeamlessTravel for character: %s"), *CharacterName);
 
-	if (Cast<AHackerPlayerController>(PreviousPlayerController))
-		return HackerPlayerController;
-	
-	if (Cast<AAgentPlayerController>(PreviousPlayerController))
-		return AgentPlayerController;
-
+			if (CharacterName.Equals("Hacker"))
+			{
+				return HackerPlayerController;
+			}
+			if (CharacterName.Equals("Agent"))
+			{
+				return AgentPlayerController;
+			}
+		}
+	}
 	return ACoopPlayerController::StaticClass();
 }
 
