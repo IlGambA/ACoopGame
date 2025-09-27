@@ -17,7 +17,10 @@ void UHackerLaserPuzzleWidget::NativeConstruct()
 
 	PrevCameraButton->OnPressed.AddDynamic(this, &UHackerLaserPuzzleWidget::OnPrevCameraPressed);
 	NextCameraButton->OnPressed.AddDynamic(this, &UHackerLaserPuzzleWidget::OnNextCameraPressed);
+}
 
+bool UHackerLaserPuzzleWidget::Initialize()
+{
 	TArray<AActor*> FoundCameras;
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ASecurityCamera::StaticClass(), FoundCameras);
 	UE_LOG(LogTemp, Display, TEXT("Cameras: %d"), FoundCameras.Num());
@@ -44,6 +47,7 @@ void UHackerLaserPuzzleWidget::NativeConstruct()
 	}
 	
 	SetFeed();
+	return Super::Initialize();
 }
 
 void UHackerLaserPuzzleWidget::NativeDestruct()
@@ -54,7 +58,8 @@ void UHackerLaserPuzzleWidget::NativeDestruct()
 	{
 		Camera->SetActive(false);
 	}
-	UE_LOG(LogTemp, Error, TEXT("HackerLaserPuzzleWidget DESTRUCTED!"));
+	UE_LOG(LogTemp, Warning, TEXT("HackerLaserPuzzleWidget DESTRUCTED!"));
+	
 }
 
 void UHackerLaserPuzzleWidget::SetFeed()
@@ -108,5 +113,6 @@ void UHackerLaserPuzzleWidget::OnPrevCameraPressed()
 	CameraFeedIndex--;
 	SetFeed();
 }
+
 
 
