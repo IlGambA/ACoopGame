@@ -25,12 +25,17 @@ public:
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 	void Movement(float);
-private:
 	UPROPERTY(EditAnywhere)
 	FVector Direction;
 
+	void SetDirection(FVector);
+	
 	UPROPERTY(EditAnywhere)
 	float Speed;
+
+	void SetSpeed(float);
+
+private:
 
 	UPROPERTY(VisibleAnywhere)
 	FVector StartPoint;
