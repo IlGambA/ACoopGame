@@ -23,7 +23,7 @@ class COOPGAME_API UHackerLaserPuzzleWidget : public UGameWidgetParentClass
 		
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
-
+	
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UImage> CameraFeedImage;
 
@@ -54,4 +54,7 @@ class COOPGAME_API UHackerLaserPuzzleWidget : public UGameWidgetParentClass
 	void OnNextCameraPressed();
 	UFUNCTION()
 	void OnPrevCameraPressed();
+
+public:
+	virtual bool Initialize() override;
 };
