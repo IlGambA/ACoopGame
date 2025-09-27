@@ -50,11 +50,28 @@ void AKeypad::BeginPlay()
 		}
 	}
 
-	GenerateNewCode();
-
 	// Set Agent Player Controller
 	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
 	AgentPC = GameStateRef->AgentPlayerController;
+
+	Code.Empty();
+
+	switch (this->GetNetMode())
+	{
+	case ENetMode::NM_ListenServer:
+	{
+		GenerateNewCode();
+		UE_LOG(LogTemp, Warning, TEXT("LISTENER SERVER CODE GENERATED"));
+		break;
+	}
+		
+
+	case ENetMode::NM_Client:
+		break;
+
+	default:
+		UE_LOG(LogTemp, Warning, TEXT("DIFFERENT NETMODE ERROR"));
+	}
 }
 
 // Do something when player interact with this object
@@ -73,14 +90,30 @@ void AKeypad::ExecuteAction()
 
 void AKeypad::HandleWidgetCodeSent(const TArray<int8>& SentCode)
 {
-	AgentPC->SendArrayCode(SentCode, GameUserWidget::DigitDisplay);
-	AgentPC->ServerRequestCheckCode(this, SentCode);
+	if (HasAuthority())
+	{
+		AgentPC->SendArrayCode(SentCode, GameUserWidget::DigitDisplay);
+		AgentPC->ServerRequestCheckCode(this, SentCode);
+		UE_LOG(LogTemp, Warning, TEXT("CODE SENT"));
+	}
+	else
+	{
+		ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
+		Code = GameStateRef->CodePuzzleSolution;
+	}
+	// Check code locally only to close UI
+	if (CheckCode(SentCode))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("CODE Check"));
+		HideUIChangeInputMode();
+	}
 }
 
 void AKeypad::Server_CheckCode_Implementation(const TArray<int8>& Array)
 {
-	if (Utils::CheckEquals(Array, Code))
+	if (CheckCode(Array))
 	{
+		HideUIChangeInputMode();
 		OpenDoor();
 	}
 }
@@ -127,21 +160,13 @@ void AKeypad::HideUIChangeInputMode()
 
 void AKeypad::GenerateNewCode()
 {
-	if (HasAuthority())
-	{
-		Code.Empty();
-		Code = Utils::GenerateCode(4);
-		UE_LOG(LogTemp, Warning, TEXT("CODE GENERATED"));
-	}
+	Code.Empty();
+	Code = Utils::GenerateCode(4);
+	//UE_LOG(LogTemp, Warning, TEXT("CODE GENERATED"));
 }
 
 void AKeypad::OpenDoor()
 {
-	if (!HasAuthority())
-	{
-		return;
-	}
-
 	if (TargetDoor)
 	{
 		if (!TargetDoor->IsOpen())
@@ -157,4 +182,9 @@ void AKeypad::OpenDoor()
 	{
 		UE_LOG(LogTemp, Warning, TEXT("TargetDoor not assigned!"));
 	}
+}
+
+bool AKeypad::CheckCode(const TArray<int8>& Array)
+{
+	return Utils::CheckEquals(Array, Code);
 }
