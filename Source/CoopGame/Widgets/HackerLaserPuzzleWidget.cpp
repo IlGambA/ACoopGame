@@ -17,10 +17,7 @@ void UHackerLaserPuzzleWidget::NativeConstruct()
 
 	PrevCameraButton->OnPressed.AddDynamic(this, &UHackerLaserPuzzleWidget::OnPrevCameraPressed);
 	NextCameraButton->OnPressed.AddDynamic(this, &UHackerLaserPuzzleWidget::OnNextCameraPressed);
-}
 
-bool UHackerLaserPuzzleWidget::Initialize()
-{
 	TArray<AActor*> FoundCameras;
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ASecurityCamera::StaticClass(), FoundCameras);
 	UE_LOG(LogTemp, Display, TEXT("Cameras: %d"), FoundCameras.Num());
@@ -47,6 +44,11 @@ bool UHackerLaserPuzzleWidget::Initialize()
 	}
 	
 	SetFeed();
+	
+}
+
+bool UHackerLaserPuzzleWidget::Initialize()
+{
 	return Super::Initialize();
 }
 
