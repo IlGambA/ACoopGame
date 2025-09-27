@@ -28,8 +28,8 @@ public:
 private:
 	UPROPERTY(EditAnywhere)
 	UBoxComponent* BoxRef;
-	UPROPERTY()
-	ALaserHandler* LaserRef;
+	//UPROPERTY()
+	//ALaserHandler* LaserRef;
 
 	UPROPERTY(EditAnywhere)
 	FVector SpawnOffset;
@@ -44,6 +44,14 @@ private:
 	FRotator SpawnRotation;
 	FActorSpawnParameters SpawnParams;
 
+	UPROPERTY(EditInstanceOnly)
+	FVector LaserDirection;
+
+	UPROPERTY(EditInstanceOnly)
+	float Speed;
+
+	UPROPERTY(EditInstanceOnly)
+	FRotator LaserRotation;
 
 	UPROPERTY(EditAnywhere)
 	FVector Offset;
@@ -54,6 +62,9 @@ private:
 	TSubclassOf<ALaserHandler> LaserClass;
 	UPROPERTY(EditAnywhere, Category = "Spawning")
 	TSubclassOf<ALaserHandler> FakeLaserClass;
+	UPROPERTY(EditAnywhere, Category = "Spawning")
+	TSubclassOf<ALaserHandler> SingleLaser;
+
 
 	int LaserNumber = 7;
 	UPROPERTY(EditAnywhere)
@@ -61,5 +72,4 @@ private:
 
 	void SpawnCalculator();
 	void SpawnLaser();
-	
 };
