@@ -30,7 +30,12 @@ void UHackerLaserPuzzleWidget::NativeConstruct()
 			SecurityCameras.Add(SecurityCamera);
 		}
 	}	
-	FoundCameras.Empty();
+
+	SecurityCameras.Sort([](const ASecurityCamera& A, const  ASecurityCamera& B)
+	{
+		return A.SortingOrder < B.SortingOrder;
+	});
+	
 	CameraFeedIndex = 0;
 
 	if (CameraFeedImage)
