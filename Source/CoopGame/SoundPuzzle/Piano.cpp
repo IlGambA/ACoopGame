@@ -25,7 +25,7 @@ void APiano::BeginPlay()
 		PuzzleSolution = PickRandomMelody();
 		NoteArray.Init(Notes::None, PuzzleSolution.Num());
 		TArray<int8> Temp = Utils::ConvertArrayToInt8(PuzzleSolution);
-		UE_LOG(LogTemp, Warning, TEXT("Test: %d"), PuzzleSolution.Num());
+		UE_LOG(LogTemp, Warning, TEXT("Size PuzzleSolution: %d"), PuzzleSolution.Num());
 
 		//Utils::DebugShowCode(Temp, "Piano Solution: ");
 	}
@@ -91,7 +91,7 @@ TArray<Notes> APiano::PickRandomMelody()
 	
 	int32 RandomIndex = FMath::RandRange(0, AllRows.Num()-1); //picking random row
 
-	UE_LOG(LogTemp, Warning, TEXT("index: %d"), RandomIndex) //Debug Purpose
+	UE_LOG(LogTemp, Warning, TEXT("RandomIndex Picked: %d"), RandomIndex) //Debug Purpose
 
 	FMelodyRow* RandomRow = AllRows[RandomIndex];
 
