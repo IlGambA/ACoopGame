@@ -111,7 +111,7 @@ void AKeypad::Server_SaveCodeIntoGameState_Implementation()
 		if (GameStateRef)
 		{
 			GameStateRef->CodePuzzleSolution = Code;
-			Utils::DebugShowCode(GameStateRef->CodePuzzleSolution);
+			Utils::DebugShowCode(GameStateRef->CodePuzzleSolution, "CodePuzzleSolution: ");
 		}
 	}
 }

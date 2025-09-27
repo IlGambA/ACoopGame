@@ -14,7 +14,7 @@ public:
 	~Utils();
 
 	static TArray<int8> GenerateCode(int8);
-	static void DebugShowCode(TArray<int8>&);
+	static void DebugShowCode(TArray<int8>&, FString);
 
 public:
 	template <typename T>
