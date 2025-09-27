@@ -39,8 +39,7 @@ AKeypad::AKeypad()
 	KeypadWidgetComponent->SetupAttachment(RootComponent);
 
 	// Configure widget settings
-	KeypadWidgetComponent->SetDrawAtDesiredSize(true);
-	KeypadWidgetComponent->SetWidgetSpace(EWidgetSpace::Screen);
+	KeypadWidgetComponent->SetWidgetSpace(EWidgetSpace::World);
 	KeypadWidgetComponent->SetVisibility(false);
 }
 
@@ -112,7 +111,7 @@ void AKeypad::Server_SaveCodeIntoGameState_Implementation()
 		if (GameStateRef)
 		{
 			GameStateRef->CodePuzzleSolution = Code;
-			Utils::DebugShowCode(GameStateRef->CodePuzzleSolution);
+			Utils::DebugShowCode(GameStateRef->CodePuzzleSolution, "CodePuzzleSolution: ");
 		}
 	}
 }
