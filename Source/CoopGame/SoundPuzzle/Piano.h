@@ -5,9 +5,11 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "SoundDataAsset.h"
+#include "Net/UnrealNetwork.h"
 #include "Piano.generated.h"
 
 class Utils;
+class UMelodiesDataTable;
 UCLASS()
 class COOPGAME_API APiano : public AActor
 {
@@ -19,9 +21,10 @@ public:
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 public:	
 	void AddNote(Notes);
-
 
 	TArray<Notes> NoteArray;
 
@@ -31,11 +34,15 @@ public:
 	bool bIsPuzzleSolved = false;
 		
 	TArray<int8> GetPuzzleSolution();
-private:
+	UPROPERTY(Replicated)
 	TArray <Notes> PuzzleSolution;
+private:
 	FTimerHandle TimerHandler;
+	UPROPERTY(EditDefaultsOnly)
+	UDataTable* MelodiesTable;
 	
 	void OnTimerFinished();
 	void ResetStartTimer();
+	TArray<Notes> PickRandomMelody();
 
 };

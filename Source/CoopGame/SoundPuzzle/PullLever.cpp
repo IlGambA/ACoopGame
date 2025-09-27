@@ -8,6 +8,8 @@
 #include "CoopGame/SoundPuzzle/Piano.h"
 #include "Curves/CurveFloat.h"
 
+#include "CoopGame/Core/Puzzle/Utils.h"
+
 // Sets default values
 APullLever::APullLever()
 {
