@@ -54,7 +54,4 @@ class COOPGAME_API UHackerLaserPuzzleWidget : public UGameWidgetParentClass
 	void OnNextCameraPressed();
 	UFUNCTION()
 	void OnPrevCameraPressed();
-
-public:
-	virtual bool Initialize() override;
 };
