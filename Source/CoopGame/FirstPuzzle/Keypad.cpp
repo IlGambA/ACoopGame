@@ -100,6 +100,7 @@ void AKeypad::Server_CheckCode_Implementation(const TArray<int8>& Array)
 	if (Utils::CheckEquals(Array, Code))
 	{
 		OpenDoor();
+		GenerateNewCode();
 	}
 }
 
