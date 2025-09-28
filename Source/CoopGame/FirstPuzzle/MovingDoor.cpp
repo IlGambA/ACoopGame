@@ -23,13 +23,54 @@ void AMovingDoor::BeginPlay()
 	Super::BeginPlay();
 	
 	ClosedLocation = GetActorLocation();
-	OpenLocation = ClosedLocation + SlideMovementVector;
+	//Convert local space vector to world space vector so that the door can move correctly in the world
+	if (FixedOffsetMovement)
+	{
+		OpenLocation = ClosedLocation + GetActorTransform().TransformVector(SlideMovementVector);
+	}
+	else
+	{
+		
+		float DoorLength = DoorMesh->Bounds.BoxExtent.Y * 2.0f;
+		float DoorHeight = DoorMesh->Bounds.BoxExtent.Z * 2.0f;
+		float DoorWidth = DoorMesh->Bounds.BoxExtent.X * 2.0f;
+
+		FVector LocalOffset = FVector::ZeroVector;
+
+		switch (OpenAxis)
+		{
+		case EDoorOpenAxis::X:
+			LocalOffset = FVector(DoorLength, 0.f, 0.f);
+			break;
+		case EDoorOpenAxis::Y:
+			LocalOffset = FVector(0.f, DoorWidth, 0.f);
+			break;
+		case EDoorOpenAxis::Z:
+			LocalOffset = FVector(0.f, 0.f, DoorHeight);
+			break;
+		}
+
+		if (ReverseMovement)
+		{
+			LocalOffset *= -1.f;
+		}
+
+		// Move along **local axes** relative to the door’s orientation
+		OpenLocation = ClosedLocation + DoorMesh->GetComponentTransform().GetUnitAxis(EAxis::X) * LocalOffset.X
+									 + DoorMesh->GetComponentTransform().GetUnitAxis(EAxis::Y) * LocalOffset.Y
+									 + DoorMesh->GetComponentTransform().GetUnitAxis(EAxis::Z) * LocalOffset.Z;
+
+	}
+
 
 	if (SlideCurve)
 	{
 		FOnTimelineFloat ProgressFunction;
 		ProgressFunction.BindUFunction(this, FName("HandleProgress"));
 		DoorTimeline.AddInterpFloat(SlideCurve, ProgressFunction);
+
+		// Apply speed multiplier
+		DoorTimeline.SetPlayRate(DoorOpenSpeed);
 	}
 }
 
