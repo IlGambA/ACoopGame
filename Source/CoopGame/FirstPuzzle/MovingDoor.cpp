@@ -96,7 +96,6 @@ void AMovingDoor::OpenDoor()
 	{
 		return;
 	}
-
 	DoorTimeline.PlayFromStart();
 
 	bIsOpen = true;
@@ -105,12 +104,10 @@ void AMovingDoor::OpenDoor()
 // Close door function
 void AMovingDoor::CloseDoor()
 {
-	UE_LOG(LogTemp, Warning, TEXT("Closing Door 1"));
 	if (!HasAuthority() || !bIsOpen)
 	{
 		return;
 	}
-	UE_LOG(LogTemp, Warning, TEXT("Closing Door 2"));
 	DoorTimeline.Reverse();
 
 	bIsOpen = false;
@@ -130,10 +127,8 @@ void AMovingDoor::HandleProgress(float Value)
 
 void AMovingDoor::HandleAlarmChanged(bool bNewState)
 {
-	UE_LOG(LogTemp, Warning, TEXT("Handle Alarm Changed"));
 	if (DoorType == EDoorType::Gate && bNewState)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Closing Door"));
 		CloseDoor();
 	}
 }
