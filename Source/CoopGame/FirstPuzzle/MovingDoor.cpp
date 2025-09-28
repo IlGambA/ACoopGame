@@ -34,7 +34,7 @@ void AMovingDoor::BeginPlay()
 		float DoorLength = DoorMesh->Bounds.BoxExtent.Y * 2.0f;
 		float DoorHeight = DoorMesh->Bounds.BoxExtent.Z * 2.0f;
 		float DoorWidth = DoorMesh->Bounds.BoxExtent.X * 2.0f;
-
+		
 		FVector LocalOffset = FVector::ZeroVector;
 
 		switch (OpenAxis)
