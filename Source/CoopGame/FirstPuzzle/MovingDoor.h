@@ -15,6 +15,13 @@ enum class EDoorOpenAxis : uint8
 	Z UMETA(DisplayName="Z Axis")
 };
 
+UENUM(BlueprintType)
+enum class EDoorType : uint8
+{
+	Door UMETA(DisplayName="Door"),
+	Gate UMETA(DisplayName="Blocking Gate"),
+};
+
 UCLASS()
 class COOPGAME_API AMovingDoor : public AActor
 {
@@ -67,10 +74,16 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Door animation")
 	EDoorOpenAxis OpenAxis = EDoorOpenAxis::X;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Door animation")
+	EDoorType DoorType = EDoorType::Door;
+
 	UFUNCTION()
 	void HandleProgress(float Value);
 
 private:
+
+	UFUNCTION()
+	void HandleAlarmChanged(bool bNewState);
 
 	UPROPERTY(Replicated, EditAnywhere, Category = "Door animation")
 	bool bIsOpen;		// Open/Close door status

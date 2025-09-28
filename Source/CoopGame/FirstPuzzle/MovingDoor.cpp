@@ -1,6 +1,8 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "MovingDoor.h"
+
+#include "CoopGame/Core/CoopGameState.h"
 #include "Net/UnrealNetwork.h"
 
 // Sets default values
@@ -21,7 +23,10 @@ AMovingDoor::AMovingDoor()
 void AMovingDoor::BeginPlay()
 {
 	Super::BeginPlay();
-	
+	if (ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState()))
+	{
+		GameStateRef->OnAlarmChanged.AddDynamic(this, &AMovingDoor::HandleAlarmChanged);
+	}
 	ClosedLocation = GetActorLocation();
 	//Convert local space vector to world space vector so that the door can move correctly in the world
 	if (FixedOffsetMovement)
@@ -100,11 +105,12 @@ void AMovingDoor::OpenDoor()
 // Close door function
 void AMovingDoor::CloseDoor()
 {
-	if (!HasAuthority() || bIsOpen)
+	UE_LOG(LogTemp, Warning, TEXT("Closing Door 1"));
+	if (!HasAuthority() || !bIsOpen)
 	{
 		return;
 	}
-
+	UE_LOG(LogTemp, Warning, TEXT("Closing Door 2"));
 	DoorTimeline.Reverse();
 
 	bIsOpen = false;
@@ -120,6 +126,16 @@ void AMovingDoor::HandleProgress(float Value)
 {
 	FVector NewLocation = FMath::Lerp(ClosedLocation, OpenLocation, Value);
 	SetActorLocation(NewLocation);
+}
+
+void AMovingDoor::HandleAlarmChanged(bool bNewState)
+{
+	UE_LOG(LogTemp, Warning, TEXT("Handle Alarm Changed"));
+	if (DoorType == EDoorType::Gate && bNewState)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Closing Door"));
+		CloseDoor();
+	}
 }
 
 // Replicated variables

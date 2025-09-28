@@ -84,9 +84,14 @@ void ACoopGameState::RestorePlayerCharacterSelection(APlayerState* Player)
 
 void ACoopGameState::SetAlarm(bool Value)
 {
-	// print alarm state
 	IsAlarmActive = Value;
-	GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, FString::Printf(TEXT("Is Alarm Active: %d"), IsAlarmActive));
+	OnAlarmChanged.Broadcast(IsAlarmActive);
+	GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, FString::Printf(TEXT("Alarm State changed to: %s"), IsAlarmActive ? TEXT("ACTIVE") : TEXT("INACTIVE")));
+}
+
+void ACoopGameState::OnRep_IsAlarmActive()
+{
+	OnAlarmChanged.Broadcast(IsAlarmActive);
 }
 
 void ACoopGameState::OnRep_SessionName()
