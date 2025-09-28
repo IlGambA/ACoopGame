@@ -86,7 +86,7 @@ void ACoopGameState::SetAlarm(bool Value)
 {
 	IsAlarmActive = Value;
 	OnAlarmChanged.Broadcast(IsAlarmActive);
-	GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, FString::Printf(TEXT("Alarm State changed to: %s"), IsAlarmActive ? TEXT("ACTIVE") : TEXT("INACTIVE")));
+	UE_LOG( LogTemp, Warning, TEXT("Alarm State changed to: %s"), IsAlarmActive ? TEXT("ACTIVE") : TEXT("INACTIVE"));
 }
 
 void ACoopGameState::OnRep_IsAlarmActive()
