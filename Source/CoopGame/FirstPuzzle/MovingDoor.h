@@ -72,7 +72,7 @@ public:
 
 private:
 
-	UPROPERTY(Replicated)
+	UPROPERTY(Replicated, EditAnywhere, Category = "Door animation")
 	bool bIsOpen;		// Open/Close door status
 
 	// Door Locations
