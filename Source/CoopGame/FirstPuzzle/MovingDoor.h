@@ -7,6 +7,21 @@
 #include "Components/TimelineComponent.h"
 #include "MovingDoor.generated.h"
 
+UENUM(BlueprintType)
+enum class EDoorOpenAxis : uint8
+{
+	X UMETA(DisplayName="X Axis"),
+	Y UMETA(DisplayName="Y Axis"),
+	Z UMETA(DisplayName="Z Axis")
+};
+
+UENUM(BlueprintType)
+enum class EDoorType : uint8
+{
+	Door UMETA(DisplayName="Door"),
+	Gate UMETA(DisplayName="Blocking Gate"),
+};
+
 UCLASS()
 class COOPGAME_API AMovingDoor : public AActor
 {
@@ -41,17 +56,36 @@ public:
 	UCurveFloat* SlideCurve;
 
 	UPROPERTY(EditAnywhere, Category = "Door movement distance vector")
-	FVector SlideMovementVector = FVector(0.f, 149.0f, 0.0f);
+	FVector SlideMovementVector = FVector(149.0f, 0.f, 0.0f);
 
 	// Timeline
 	FTimeline DoorTimeline;
+
+	// Speed of the door opening/closing animation
+	UPROPERTY(EditAnywhere, Category = "Door animation")
+	float DoorOpenSpeed = 1.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Door animation")
+	bool FixedOffsetMovement = true;
+
+	UPROPERTY(EditAnywhere, Category = "Door animation")
+	bool ReverseMovement = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Door animation")
+	EDoorOpenAxis OpenAxis = EDoorOpenAxis::X;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Door animation")
+	EDoorType DoorType = EDoorType::Door;
 
 	UFUNCTION()
 	void HandleProgress(float Value);
 
 private:
 
-	UPROPERTY(Replicated)
+	UFUNCTION()
+	void HandleAlarmChanged(bool bNewState);
+
+	UPROPERTY(Replicated, EditAnywhere, Category = "Door animation")
 	bool bIsOpen;		// Open/Close door status
 
 	// Door Locations
