@@ -101,7 +101,7 @@ void AKeypad::Server_CheckCode_Implementation(const TArray<int8>& Array)
 	{
 		OpenDoor();
 		GenerateNewCode();
-		if (TargetDoor->DoorType == EDoorType::Gate)
+		if (IsValid(TargetDoor) && TargetDoor->DoorType == EDoorType::Gate)
 		{
 			Cast<ACoopGameState>(GetWorld()->GetGameState())->SetAlarm(false);
 		}

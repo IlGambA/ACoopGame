@@ -127,7 +127,7 @@ void AMovingDoor::HandleProgress(float Value)
 
 void AMovingDoor::HandleAlarmChanged(bool bNewState)
 {
-	if (DoorType == EDoorType::Gate && bNewState)
+	if (DoorType == EDoorType::Gate && bNewState && HasAuthority())
 	{
 		CloseDoor();
 	}
@@ -135,8 +135,7 @@ void AMovingDoor::HandleAlarmChanged(bool bNewState)
 
 // Replicated variables
 void AMovingDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
-{
-	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+{Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AMovingDoor, bIsOpen);
 }
