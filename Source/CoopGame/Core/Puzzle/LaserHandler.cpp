@@ -53,7 +53,7 @@ void ALaserHandler::HandleCollision(AActor* ActorHit)
 {
 	if (ActorHit)
 	{
-		if (ActorHit->IsA(AAgentCharacter::StaticClass()) && bIsReal)
+		if (ActorHit->IsA(AAgentCharacter::StaticClass()) && bIsReal && HasAuthority())
 		{
 			//ActorHit->SetActorLocation(RespawnPointRef->RespawnPosition, false);
 			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, "Hit");
