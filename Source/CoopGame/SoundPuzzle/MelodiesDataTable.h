@@ -16,7 +16,7 @@ struct FMelodyRow : public FTableRowBase
     GENERATED_BODY()
 
     UPROPERTY(EditDefaultsOnly)
-    int8 MelodyID;
+    int8 MelodyID = 0;
 
     UPROPERTY(EditDefaultsOnly)
     TArray<Notes> Notes;

@@ -114,6 +114,11 @@ void AKeypad::Server_CheckCode_Implementation(const TArray<int8>& Array)
 	{
 		HideUIChangeInputMode();
 		OpenDoor();
+		GenerateNewCode();
+		if (IsValid(TargetDoor) && TargetDoor->DoorType == EDoorType::Gate)
+		{
+			Cast<ACoopGameState>(GetWorld()->GetGameState())->SetAlarm(false);
+		}
 	}
 }
 

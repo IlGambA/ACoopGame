@@ -6,7 +6,6 @@
 #include "GameFramework/GameModeBase.h"
 #include "GameplayGameMode.generated.h"
 
-class KeycodePuzzle;
 class AHackerPlayerController;
 class AAgentPlayerController;
 
@@ -18,8 +17,6 @@ class COOPGAME_API AGameplayGameMode : public AGameModeBase
 public:
 	AGameplayGameMode();
 	void TickCountdown();
-
-	KeycodePuzzle* CodePuzzleRef;
 
 protected:
 	virtual void BeginPlay() override;
@@ -56,4 +53,8 @@ private:
 	int32 DevelopmentPlayerCounter = 0;
 	TSubclassOf<APlayerController> GetPlayerControllerClassForIndex(int32 PlayerIndex);
 	FTimerHandle CountdownTimerHandle;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "DEBUG")
+	bool bIsHackerServer;
+
 };
