@@ -35,6 +35,5 @@ public:
 	// Collider reference
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Collider")
 	UBoxComponent* InteractionCollider;
-
-	AAgentPlayerController* AgentPC;
+	
 };

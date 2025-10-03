@@ -65,33 +65,29 @@ void AKeypad::BeginPlay()
 // Do something when player interact with this object
 void AKeypad::ExecuteAction()
 {
-	if (!(KeypadWidgetComponent->IsVisible()) && AgentPC)
+	if (!IsActive && AgentPC)
 	{
 		AgentPC->ServerRequestSaveCodeIntoGameState(this);
-		ShowUIChangeInputMode();
+		LoadInputMode();
 	}
 	else
 	{
-		HideUIChangeInputMode();
+		RestoreInputMode();
 	}
 }
 
 void AKeypad::HandleWidgetCodeSent(const TArray<int8>& SentCode)
 {
+	if (Utils::CheckEquals(SentCode, Code))
+	{
+		RestoreInputMode();
+	}
 	AgentPC->SendArrayCode(SentCode, GameUserWidget::DigitDisplay);
 	AgentPC->ServerRequestCheckCode(this, SentCode);
 	UE_LOG(LogTemp, Warning, TEXT("CODE SENT"));
 
 	// Hide UI and create a new code on server
-	if (Utils::CheckEquals(SentCode, Code))
-	{
-		HideUIChangeInputMode();
 
-		if (HasAuthority())
-		{
-			GenerateNewCode();
-		}
-	}
 }
 
 void AKeypad::Server_CheckCode_Implementation(const TArray<int8>& Array)
@@ -99,6 +95,11 @@ void AKeypad::Server_CheckCode_Implementation(const TArray<int8>& Array)
 	if (Utils::CheckEquals(Array, Code))
 	{
 		OpenDoor();
+		
+		if (HasAuthority())
+		{
+			GenerateNewCode();
+		}
 
 		if (IsValid(TargetDoor) && TargetDoor->DoorType == EDoorType::Gate)
 		{
@@ -117,10 +118,10 @@ void AKeypad::Server_SaveCodeIntoGameState_Implementation()
 	}
 }
 
-void AKeypad::ShowUIChangeInputMode()
+void AKeypad::LoadInputMode()
 {
-	KeypadWidgetComponent->SetVisibility(true);
-
+	IsActive = true;
+	
 	FInputModeGameAndUI InputMode;
 
 	if (AgentPC)
@@ -128,13 +129,16 @@ void AKeypad::ShowUIChangeInputMode()
 		ACharacterParentClass* CharRef = Cast<ACharacterParentClass>(AgentPC->GetPawn());
 		CharRef->LockCharacterMovement();
 		AgentPC->SetInputMode(InputMode);
+		AgentPC->SetViewTargetWithBlend(this, 0.5f);
+		CharRef->GetMesh()->SetVisibility(false);
 		AgentPC->SetShowMouseCursor(true);
 	}
 }
 
-void AKeypad::HideUIChangeInputMode()
+void AKeypad::RestoreInputMode()
 {
-	KeypadWidgetComponent->SetVisibility(false);
+	//KeypadWidgetComponent->SetVisibility(false);
+	IsActive = false;
 
 	FInputModeGameOnly InputMode;
 
@@ -143,6 +147,8 @@ void AKeypad::HideUIChangeInputMode()
 		ACharacterParentClass* CharRef = Cast<ACharacterParentClass>(AgentPC->GetPawn());
 		CharRef->UnlockCharacterMovement();
 		AgentPC->SetInputMode(InputMode);
+		AgentPC->SetViewTargetWithBlend(CharRef, 0.5f);
+		CharRef->GetMesh()->SetVisibility(true);
 		AgentPC->SetShowMouseCursor(false);
 	}
 }
@@ -164,10 +170,6 @@ void AKeypad::OpenDoor()
 		if (!TargetDoor->IsOpen())
 		{
 			TargetDoor->OpenDoor();
-		}
-		else
-		{
-			TargetDoor->CloseDoor();
 		}
 	}
 	else
