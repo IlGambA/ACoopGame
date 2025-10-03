@@ -92,10 +92,12 @@ void AMovingDoor::Tick(float DeltaTime)
 // Open door function
 void AMovingDoor::OpenDoor()
 {
+	GEngine-> AddOnScreenDebugMessage(-1, 5.f, FColor::Red, "OpenDoor1");
 	if (!HasAuthority() || bIsOpen)
 	{
 		return;
 	}
+	GEngine-> AddOnScreenDebugMessage(-1, 5.f, FColor::Red, "OpenDoor2");
 	DoorTimeline.PlayFromStart();
 
 	bIsOpen = true;
@@ -127,8 +129,10 @@ void AMovingDoor::HandleProgress(float Value)
 
 void AMovingDoor::HandleAlarmChanged(bool bNewState)
 {
+	GEngine-> AddOnScreenDebugMessage(-1, 5.f, FColor::Red, "Alarm changed");
 	if (DoorType == EDoorType::Gate && bNewState && HasAuthority())
 	{
+		GEngine-> AddOnScreenDebugMessage(-1, 5.f, FColor::Red, "Alarm changed1");
 		CloseDoor();
 	}
 }
