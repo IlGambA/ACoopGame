@@ -1,6 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "CoopGame/FirstPuzzle/Keypad.h"
+#include "Net/UnrealNetwork.h"
 #include <Kismet/GameplayStatics.h>
 #include "Components/WidgetComponent.h"
 #include "CoopGame/Core/GameModes/GameplayGameMode.h"
@@ -15,6 +16,8 @@ AKeypad::AKeypad()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = false;
+
+	bReplicates = true;
 
 	// Create the mesh component and attach it to root component
 	KeypadMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MeshComponent"));
@@ -53,23 +56,9 @@ void AKeypad::BeginPlay()
 	ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
 	AgentPC = GameStateRef->AgentPlayerController;
 
-	Code.Empty();
-
-	switch (this->GetNetMode())
-	{
-	case ENetMode::NM_ListenServer:
+	if (HasAuthority())
 	{
 		GenerateNewCode();
-		UE_LOG(LogTemp, Warning, TEXT("LISTENER SERVER CODE GENERATED"));
-		break;
-	}
-		
-
-	case ENetMode::NM_Client:
-		break;
-
-	default:
-		UE_LOG(LogTemp, Warning, TEXT("DIFFERENT NETMODE ERROR"));
 	}
 }
 
@@ -89,22 +78,19 @@ void AKeypad::ExecuteAction()
 
 void AKeypad::HandleWidgetCodeSent(const TArray<int8>& SentCode)
 {
-	if (HasAuthority())
-	{
-		AgentPC->SendArrayCode(SentCode, GameUserWidget::DigitDisplay);
-		AgentPC->ServerRequestCheckCode(this, SentCode);
-		UE_LOG(LogTemp, Warning, TEXT("CODE SENT"));
-	}
-	else
-	{
-		ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
-		Code = GameStateRef->CodePuzzleSolution;
-	}
-	// Check code locally only to close UI
+	AgentPC->SendArrayCode(SentCode, GameUserWidget::DigitDisplay);
+	AgentPC->ServerRequestCheckCode(this, SentCode);
+	UE_LOG(LogTemp, Warning, TEXT("CODE SENT"));
+
+	// Hide UI and create a new code on server
 	if (CheckCode(SentCode))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("CODE Check"));
 		HideUIChangeInputMode();
+
+		if (HasAuthority())
+		{
+			GenerateNewCode();
+		}
 	}
 }
 
@@ -112,9 +98,8 @@ void AKeypad::Server_CheckCode_Implementation(const TArray<int8>& Array)
 {
 	if (CheckCode(Array))
 	{
-		HideUIChangeInputMode();
 		OpenDoor();
-		GenerateNewCode();
+
 		if (IsValid(TargetDoor) && TargetDoor->DoorType == EDoorType::Gate)
 		{
 			Cast<ACoopGameState>(GetWorld()->GetGameState())->SetAlarm(false);
@@ -128,7 +113,7 @@ void AKeypad::Server_SaveCodeIntoGameState_Implementation()
 	if (GameStateRef)
 	{
 		GameStateRef->CodePuzzleSolution = Code;
-		Utils::DebugShowCode(GameStateRef->CodePuzzleSolution);
+		Utils::DebugShowCode(GameStateRef->CodePuzzleSolution, "CodePuzzleSolution: ");
 	}
 }
 
@@ -166,11 +151,14 @@ void AKeypad::GenerateNewCode()
 {
 	Code.Empty();
 	Code = Utils::GenerateCode(4);
-	//UE_LOG(LogTemp, Warning, TEXT("CODE GENERATED"));
+	//Utils::DebugShowCode(Code, "CodeGenerated: ");
 }
 
 void AKeypad::OpenDoor()
 {
+	if (!HasAuthority())
+		return;
+
 	if (TargetDoor)
 	{
 		if (!TargetDoor->IsOpen())
@@ -191,4 +179,10 @@ void AKeypad::OpenDoor()
 bool AKeypad::CheckCode(const TArray<int8>& Array)
 {
 	return Utils::CheckEquals(Array, Code);
+}
+
+void AKeypad::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AKeypad, Code);
 }

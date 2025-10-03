@@ -92,6 +92,7 @@ void AMovingDoor::Tick(float DeltaTime)
 // Open door function
 void AMovingDoor::OpenDoor()
 {
+	//UE_LOG(LogTemp, Warning, TEXT("OPEN DOOR FUNCTION CALL"));
 	if (!HasAuthority() || bIsOpen)
 	{
 		return;

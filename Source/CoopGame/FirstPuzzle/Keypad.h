@@ -44,13 +44,17 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TARGET DOOR REFERENCE")
 	AMovingDoor* TargetDoor;
 
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
 private:
-	//UUserWidget* KeypadUIWidget;
+	UPROPERTY(Replicated)
 	TArray<int8> Code;
+
+	UPROPERTY()
 	AAgentPlayerController* AgentPC;
 
 	void ShowUIChangeInputMode();
