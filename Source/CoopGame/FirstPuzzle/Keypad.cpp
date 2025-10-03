@@ -83,7 +83,7 @@ void AKeypad::HandleWidgetCodeSent(const TArray<int8>& SentCode)
 	UE_LOG(LogTemp, Warning, TEXT("CODE SENT"));
 
 	// Hide UI and create a new code on server
-	if (CheckCode(SentCode))
+	if (Utils::CheckEquals(SentCode, Code))
 	{
 		HideUIChangeInputMode();
 
@@ -96,7 +96,7 @@ void AKeypad::HandleWidgetCodeSent(const TArray<int8>& SentCode)
 
 void AKeypad::Server_CheckCode_Implementation(const TArray<int8>& Array)
 {
-	if (CheckCode(Array))
+	if (Utils::CheckEquals(Array, Code))
 	{
 		OpenDoor();
 
@@ -174,11 +174,6 @@ void AKeypad::OpenDoor()
 	{
 		UE_LOG(LogTemp, Warning, TEXT("TargetDoor not assigned!"));
 	}
-}
-
-bool AKeypad::CheckCode(const TArray<int8>& Array)
-{
-	return Utils::CheckEquals(Array, Code);
 }
 
 void AKeypad::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const

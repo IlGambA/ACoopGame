@@ -61,7 +61,6 @@ private:
 	void HideUIChangeInputMode();
 	void GenerateNewCode();
 	void OpenDoor();
-	bool CheckCode(const TArray<int8>& Array);
 
 	UFUNCTION()
 	void HandleWidgetCodeSent(const TArray<int8>& SentCode);
