@@ -77,6 +77,13 @@ void AMovingDoor::BeginPlay()
 		// Apply speed multiplier
 		DoorTimeline.SetPlayRate(DoorOpenSpeed);
 	}
+
+
+	if (DoorType == EDoorType::Gate)
+	{
+		OpenDoor();
+	}
+	
 }
 
 // Called every frame

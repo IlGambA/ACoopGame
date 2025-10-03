@@ -53,12 +53,13 @@ protected:
 private:
 	UPROPERTY(Replicated)
 	TArray<int8> Code;
+	bool IsActive = false;
 
 	UPROPERTY()
 	AAgentPlayerController* AgentPC;
 
-	void ShowUIChangeInputMode();
-	void HideUIChangeInputMode();
+	void LoadInputMode();
+	void RestoreInputMode();
 	void GenerateNewCode();
 	void OpenDoor();
 
