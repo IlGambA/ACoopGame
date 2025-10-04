@@ -45,9 +45,9 @@ public:
 	UPROPERTY(Replicated)
 	TObjectPtr<AAgentPlayerController> AgentPlayerController;
 	UPROPERTY(Replicated)
-	TArray<int8> CodePuzzleSolution;
-	UPROPERTY(Replicated)
-	bool IsAlarmActive;
+	TArray<int8> CodePuzzleSolution = {1, 2, 3, 4};
+	UPROPERTY(ReplicatedUsing = OnRep_IsAlarmActive)
+	bool IsAlarmActive = false;
 	UPROPERTY(Replicated)
 	int32 GameTimer;
 	// Funzione modificata per includere il PlayerState
@@ -70,12 +70,20 @@ public:
 	UFUNCTION()
 	void SetAlarm(bool Value);
 
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAlarmChanged, bool, bNewState);
+
+	UPROPERTY(BlueprintAssignable, Category="Events")
+	FOnAlarmChanged OnAlarmChanged;
+
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_SessionName)
 	FName SessionName;
 
 	UFUNCTION()
 	void OnRep_SessionName();
+
+	UFUNCTION()
+	void OnRep_IsAlarmActive();
 
 	UPROPERTY(EditDefaultsOnly)
 	TArray<UCharacterDefinition*> Characters;
