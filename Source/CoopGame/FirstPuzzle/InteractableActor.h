@@ -33,7 +33,7 @@ public:
 		int32 OtherBodyIndex);
 
 	// Collider reference
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Collider")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collider")
 	UBoxComponent* InteractionCollider;
 
 	AAgentPlayerController* AgentPC;
