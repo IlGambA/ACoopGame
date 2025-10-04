@@ -6,6 +6,7 @@
 #include "RespawnPoint.h"
 #include "Kismet/GameplayStatics.h"
 #include "CoopGame/Characters/Agent/AgentCharacter.h"
+#include "CoopGame/Core/Puzzle/LaserEndPoint.h"
 
 // Sets default values
 ALaserHandler::ALaserHandler()
@@ -50,16 +51,16 @@ void ALaserHandler::OnBeginOverlap(UPrimitiveComponent* OverlappedComp,
 
 void ALaserHandler::HandleCollision(AActor* ActorHit)
 {
-	if (ActorHit && RespawnPointRef)
+	if (ActorHit)
 	{
-		if (ActorHit->IsA(AAgentCharacter::StaticClass()) && bIsReal)
+		if (ActorHit->IsA(AAgentCharacter::StaticClass()) && bIsReal && HasAuthority())
 		{
-			ActorHit->SetActorLocation(RespawnPointRef->RespawnPosition, false);
+			//ActorHit->SetActorLocation(RespawnPointRef->RespawnPosition, false);
 			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, "Hit");
 			ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
 			GameStateRef->SetAlarm(true);
 		}
-		else if (ActorHit->ActorHasTag("LaserEndPoint"))
+		else if (ActorHit->IsA(ALaserEndPoint::StaticClass()))
 		{
 			Destroy();
 		}

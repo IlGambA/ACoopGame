@@ -84,9 +84,14 @@ void ACoopGameState::RestorePlayerCharacterSelection(APlayerState* Player)
 
 void ACoopGameState::SetAlarm(bool Value)
 {
-	// print alarm state
 	IsAlarmActive = Value;
-	GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, FString::Printf(TEXT("Is Alarm Active: %d"), IsAlarmActive));
+	OnAlarmChanged.Broadcast(IsAlarmActive);
+	UE_LOG( LogTemp, Warning, TEXT("Alarm State changed to: %s"), IsAlarmActive ? TEXT("ACTIVE") : TEXT("INACTIVE"));
+}
+
+void ACoopGameState::OnRep_IsAlarmActive()
+{
+	OnAlarmChanged.Broadcast(IsAlarmActive);
 }
 
 void ACoopGameState::OnRep_SessionName()
@@ -107,4 +112,5 @@ void ACoopGameState::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>&
 	DOREPLIFETIME(ACoopGameState, HackerPlayerController);
 	DOREPLIFETIME(ACoopGameState, AgentPlayerController);
 	DOREPLIFETIME(ACoopGameState, IsAlarmActive);
+	DOREPLIFETIME(ACoopGameState, GameTimer);
 }

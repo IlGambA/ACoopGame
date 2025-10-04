@@ -4,6 +4,9 @@
 #include "Piano.h"
 #include "CoopGame/Core/Puzzle/SoundPlatform.h"
 #include "CoopGame/Core/Puzzle/Utils.h"
+#include "CoopGame/SoundPuzzle/MelodiesDataTable.h"
+
+#include"Net/UnrealNetwork.h"
 
 // Sets default values
 APiano::APiano()
@@ -16,7 +19,20 @@ APiano::APiano()
 void APiano::BeginPlay()
 {
 	Super::BeginPlay();
-	PuzzleSolution = { Notes::DO_1, Notes::RE_1,Notes::MI_1,Notes::FA_1 }; //Hardcoded at the moment
+	
+	if (HasAuthority())
+	{
+		PuzzleSolution = PickRandomMelody();
+		NoteArray.Init(Notes::None, PuzzleSolution.Num());
+		TArray<int8> Temp = Utils::ConvertArrayToInt8(PuzzleSolution);
+		UE_LOG(LogTemp, Warning, TEXT("Size PuzzleSolution: %d"), PuzzleSolution.Num());
+
+		//Utils::DebugShowCode(Temp, "Piano Solution: ");
+	}
+		
+	
+	
+
 }
 
 
@@ -39,21 +55,51 @@ void APiano::AddNote(Notes NoteID)
 		if (Utils::CheckEquals(NoteArray, PuzzleSolution))
 		{
 			UE_LOG(LogTemp, Warning, TEXT("Correct combination")) //Debug Purpose
-			b_IsPuzzleSolved = true;
+			bIsPuzzleSolved = true;
 			GetWorld()->GetTimerManager().ClearTimer(TimerHandler); //Deleting timer to avoid array erasing
 		}
-	
-	
 }
 
+
+TArray<int8> APiano::GetPuzzleSolution()
+{
+	auto Solution = Utils::ConvertArrayToInt8(PuzzleSolution);
+	return Solution;
+}
 
 void APiano::OnTimerFinished()
 {
 	NoteArray.Empty();
+	NoteArray.Init(Notes::None, PuzzleSolution.Num());
 	UE_LOG(LogTemp, Warning, TEXT("Clear Array")) //Debug purpose
 }
 void APiano::ResetStartTimer()
 {
 	GetWorld()->GetTimerManager().ClearTimer(TimerHandler);
 	GetWorld()->GetTimerManager().SetTimer(TimerHandler, this, &APiano::OnTimerFinished, Timer, false);
+}
+TArray<Notes> APiano::PickRandomMelody()
+{
+	static const FString Context(TEXT("Melody Context"));
+	TArray<FMelodyRow*> AllRows;
+	if (MelodiesTable)
+	{
+		MelodiesTable->GetAllRows<FMelodyRow>(Context, AllRows);
+	}
+
+	if (AllRows.Num() == 0) return TArray<Notes>();
+	
+	int32 RandomIndex = FMath::RandRange(0, AllRows.Num()-1); //picking random row
+
+	UE_LOG(LogTemp, Warning, TEXT("RandomIndex Picked: %d"), RandomIndex) //Debug Purpose
+
+	FMelodyRow* RandomRow = AllRows[RandomIndex];
+
+
+	return RandomRow->Notes;
+}
+void APiano::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(APiano, PuzzleSolution);
 }

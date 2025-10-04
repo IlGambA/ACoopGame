@@ -66,3 +66,12 @@ void ULaserMovementComponent::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	DOREPLIFETIME(ULaserMovementComponent, TargetLocation);
 }
 
+void ULaserMovementComponent::SetDirection(FVector NewDir)
+{
+	Direction = NewDir;
+}
+
+void ULaserMovementComponent::SetSpeed(float NewSpeed)
+{
+	Speed = NewSpeed;
+}

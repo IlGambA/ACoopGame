@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "../Widgets/DigitDisplayWidget.h"
+#include "CoopGame/Widgets/DigitDisplayWidget.h"
 
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
@@ -95,5 +95,3 @@ void UDigitDisplayWidget::CreateDigits(int Size)
 		DigitTextBoxes.Add(TextBox);
 	}
 }
-
-

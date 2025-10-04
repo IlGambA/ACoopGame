@@ -3,6 +3,9 @@
 #include "AgentPlayerController.h"
 #include "HackerPlayerController.h"
 #include "CoopGame/Core/Puzzle/Utils.h"
+#include "CoopGame/Core/GameModes/GameplayGameMode.h"
+
+
 
 void AAgentPlayerController::Server_CheckSentCode_Implementation(const TArray<int8>& Array, const GameUserWidget widget)
 {
@@ -14,7 +17,7 @@ void AAgentPlayerController::Server_CheckSentCode_Implementation(const TArray<in
 	{
 		switch (widget)
 		{
-		case GameUserWidget::DigitPuzzleWidget:
+		case GameUserWidget::DigitDisplay:
 			if (Utils::CheckEquals(Array, GameStateRef->CodePuzzleSolution))
 			{
 				Multicast_ShowDebugMessage(TEXT("Door Unlocked")); //Placeholder for unlock door function
@@ -26,10 +29,8 @@ void AAgentPlayerController::Server_CheckSentCode_Implementation(const TArray<in
 			break;
 		}
 	}
-	
-	
-	
 }
+
 void AAgentPlayerController::SendArrayCode_Implementation(const TArray<int8>& Array, const GameUserWidget widget)
 {
 	if (!GetWorld()) return;
@@ -40,5 +41,21 @@ void AAgentPlayerController::SendArrayCode_Implementation(const TArray<int8>& Ar
 		HackerPC->ReceiveArrayCode(Array, widget);
 	}
 	
-	Server_CheckSentCode(Array, widget);
+	//Server_CheckSentCode(Array, widget);
+}
+
+void AAgentPlayerController::ServerRequestCheckCode_Implementation(AKeypad* Keypad, const TArray<int8>& SentCode)
+{
+	if (Keypad)
+	{
+		Keypad->Server_CheckCode(SentCode); // Server-authoritative
+	}
+}
+
+void AAgentPlayerController::ServerRequestSaveCodeIntoGameState_Implementation(AKeypad* Keypad)
+{
+	if (Keypad)
+	{
+		Keypad->Server_SaveCodeIntoGameState(); // Server-authoritative
+	}
 }
