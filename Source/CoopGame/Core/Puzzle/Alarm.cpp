@@ -35,7 +35,7 @@ void AAlarm::HandleAlarmChanged(bool bNewState)
 {
 	if (HasAuthority())
 	{
-		GEngine-> AddOnScreenDebugMessage(-1, 5.f, FColor::Red, FString::Printf(TEXT("Alarm state changed: %s"), bNewState ? TEXT("ON") : TEXT("OFF")));
+		//GEngine-> AddOnScreenDebugMessage(-1, 5.f, FColor::Red, FString::Printf(TEXT("Alarm state changed: %s"), bNewState ? TEXT("ON") : TEXT("OFF")));
 		SpotLight->SetVisibility(bNewState);
 	}
 }
