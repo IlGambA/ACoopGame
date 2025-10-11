@@ -135,9 +135,17 @@ void AMovingDoor::HandleProgress(float Value)
 
 void AMovingDoor::HandleAlarmChanged(bool bNewState)
 {
-	if (DoorType == EDoorType::Gate && bNewState && HasAuthority())
+	if (DoorType == EDoorType::Gate && HasAuthority())
 	{
-		CloseDoor();
+		if (bNewState)
+		{
+			CloseDoor();
+		}
+		else
+		{
+			OpenDoor();
+		}
+		
 	}
 }
 
