@@ -7,19 +7,19 @@
 #include "CoopGame/Core/CoopPlayerState.h"
 #include "CoopGame/EOS/EOSGameInstance.h"
 #include "Kismet/GameplayStatics.h"
-#include "GameFramework/PlayerState.h"
 #include "Components/TileView.h"
 #include "CoopGame/Characters/CharacterDefinition.h"
 #include "CharacterEntry.h"
 #include "Components/Button.h"
+#include "CoopGame/Core/PlayerControllers/CoopPlayerController.h"
 #include "Engine/World.h"
-#include "GameFramework/GameModeBase.h"
 
 void ULobbyWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
 	GameState = Cast<ACoopGameState>(UGameplayStatics::GetGameState(this));
-
+	GameInstance = GetGameInstance<UEOSGameInstance>();
+	
 	if (GameState)
 	{
 		FName lobbyName = GameState->GetSessionName();
@@ -44,13 +44,52 @@ void ULobbyWidget::NativeConstruct()
 		UpdateStartButtonVisibility();
 	}
 
-	// Timer per aggiornare periodicamente il bottone start
+	if (InviteButton)
+	{
+		InviteButton->OnClicked.AddDynamic(this, &ULobbyWidget::OnInviteClicked);
+		InviteButton->SetVisibility(IsHost() ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+	}
+	
+	if (LeaveButton)
+	{
+		LeaveButton->OnClicked.AddDynamic(this, &ULobbyWidget::OnLeaveClicked);
+	}
+	
+	// Timer for update start button
 	GetWorld()->GetTimerManager().SetTimer(StartButtonUpdateTimerHandle, this, &ULobbyWidget::UpdateStartButtonState, 0.5f, true);
+}
+
+void ULobbyWidget::OnInviteClicked()
+{
+	if (GameInstance)
+	{
+		GameInstance->ShowFriendsUI();
+	}
+}
+
+void ULobbyWidget::OnLeaveClicked()
+{
+	ACoopPlayerController* PC = GetOwningPlayer<ACoopPlayerController>();
+	if (PC)
+	{
+		if (IsHost())
+		{
+			if (GameInstance)
+			{
+				GameInstance->ReturnToMainMenu();
+			}
+		}
+		else
+		{
+			UE_LOG(LogTemp, Log, TEXT("Client requesting to leave session via RPC."));
+			PC->ClientReturnToMainMenuWithTextReason(FText::FromString(TEXT("Leaving session.")));
+		}
+	}
 }
 
 void ULobbyWidget::NativeDestruct()
 {
-	// Pulisci i timer per evitare crash
+	// Clean timer for avoid crash
 	if (GetWorld())
 	{
 		GetWorld()->GetTimerManager().ClearTimer(PlayerListUpdateTimerHandle);
@@ -60,32 +99,31 @@ void ULobbyWidget::NativeDestruct()
 	Super::NativeDestruct();
 }
 
-void ULobbyWidget::SessionNameReplicated(const FName& newSessionName)
+void ULobbyWidget::SessionNameReplicated(const FName& NewSessionName)
 {
-	LobbyNameText->SetText(FText::FromName(newSessionName));
+	LobbyNameText->SetText(FText::FromName(NewSessionName));
 }
 
-void ULobbyWidget::CharacterSelectionReplicated(const UCharacterDefinition* selected, const UCharacterDefinition* deselected)
+void ULobbyWidget::CharacterSelectionReplicated(const UCharacterDefinition* Selected, const UCharacterDefinition* Deselected)
 {
-	if (selected != nullptr)
+	if (Selected != nullptr)
 	{
-		UCharacterEntry* characterEntry = CharacterList->GetEntryWidgetFromItem<UCharacterEntry>(selected);
+		UCharacterEntry* characterEntry = CharacterList->GetEntryWidgetFromItem<UCharacterEntry>(Selected);
 		if (characterEntry)
 		{
 			characterEntry->SetCharacterSelected(true);
 		}
 	}
 
-	if (deselected != nullptr)
+	if (Deselected != nullptr)
 	{
-		UCharacterEntry* characterEntry = CharacterList->GetEntryWidgetFromItem<UCharacterEntry>(deselected);
+		UCharacterEntry* characterEntry = CharacterList->GetEntryWidgetFromItem<UCharacterEntry>(Deselected);
 		if (characterEntry)
 		{
 			characterEntry->SetCharacterSelected(false);
 		}
 	}
-
-	// Aggiorna lo stato del bottone start
+	
 	UpdateStartButtonState();
 }
 
@@ -94,7 +132,6 @@ void ULobbyWidget::RefreshPlayerList()
 	if (GameState)
 	{
 		PlayerList->SetListItems(GameState->PlayerArray);
-		// Aggiorna anche il bottone quando cambiano i giocatori
 		UpdateStartButtonState();
 	}
 }
@@ -104,31 +141,25 @@ void ULobbyWidget::PlayerSelectionIssued(UObject* Item)
 	UCharacterDefinition* SelectedCharacterDefinition = Cast<UCharacterDefinition>(Item);
 	if (SelectedCharacterDefinition && PlayerState)
 	{
-		// La logica di selezione/deselezione è gestita nel PlayerState
 		PlayerState->Server_IssueCharacterPicked(SelectedCharacterDefinition);
-
-		// Deseleziona l'item nella UI per evitare problemi di stato
 		CharacterList->ClearSelection();
 	}
 }
 
 void ULobbyWidget::LoadGame()
 {
-	// Solo l'host può avviare il gioco
 	if (!IsHost())
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Only host can start the game"));
 		return;
 	}
-
-	// Verifica che il gioco possa essere avviato
+	
 	if (!GameState || !GameState->CanStartGame())
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Cannot start game: not all players have selected characters"));
 		return;
 	}
-
-	UEOSGameInstance* GameInstance = GetGameInstance<UEOSGameInstance>();
+	
 	if (GameInstance)
 	{
 		GameInstance->LoadGameLevel();
@@ -137,12 +168,9 @@ void ULobbyWidget::LoadGame()
 
 bool ULobbyWidget::IsHost() const
 {
-	// Controlla se questo client è l'host verificando la presenza del GameMode
-	UWorld* World = GetWorld();
-	if (World)
+	if (GameInstance)
 	{
-		AGameModeBase* GameMode = World->GetAuthGameMode();
-		return GameMode != nullptr; // Solo l'host ha un GameMode valido
+		return GameInstance->IsSessionHost();
 	}
 	return false;
 }
@@ -151,7 +179,6 @@ void ULobbyWidget::UpdateStartButtonVisibility()
 {
 	if (StartButton)
 	{
-		// Mostra il bottone solo all'host
 		StartButton->SetVisibility(IsHost() ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
 	}
 }
@@ -160,11 +187,9 @@ void ULobbyWidget::UpdateStartButtonState()
 {
 	if (StartButton && IsHost())
 	{
-		// Abilita il bottone solo se il gioco può essere avviato
 		bool bCanStart = GameState ? GameState->CanStartGame() : false;
 		StartButton->SetIsEnabled(bCanStart);
-
-		// Aggiorna il tooltip per dare feedback all'utente
+		
 		if (bCanStart)
 		{
 			StartButton->SetToolTipText(FText::FromString(TEXT("Start Game")));
