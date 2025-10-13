@@ -64,6 +64,9 @@ private:
 
 	UFUNCTION()
 	void HandleLoginSuccess();
+
+	UFUNCTION()
+	void HandleLoginFailed(const FString& Error);
 	
 	void ShowLoginScreen();
 	void ShowLoadingScreen();
