@@ -25,6 +25,8 @@ void ULoginMenu::NativeConstruct()
 	if (GameInstance)
 	{
 		GameInstance->OnLoginSuccess.AddUObject(this, &ULoginMenu::HandleLoginSuccess);
+		GameInstance->OnLoginFailed.AddUObject(this, &ULoginMenu::HandleLoginFailed);
+		
 		if (GameInstance->IsLoggedIn())
 		{
 			UE_LOG(LogTemp, Log, TEXT("User is already logged in. Showing main menu directly."));
@@ -72,6 +74,12 @@ void ULoginMenu::HandleLoginSuccess()
 		UsernameText->SetText(FText::FromString(GameInstance->GetNickname()));
 	}
 	SetupMainMenuScreen();
+}
+
+void ULoginMenu::HandleLoginFailed(const FString& Error)
+{
+	UE_LOG(LogTemp, Warning, TEXT("Login failed UI Handler. Error: %s"), *Error);
+	ShowLoginScreen();
 }
 
 void ULoginMenu::ShowLoginScreen()
