@@ -8,6 +8,13 @@
 
 
 class UCharacterDefinition;
+class UTextBlock;
+class UButton;
+class UListView;
+class UTileView;
+class UEOSGameInstance;
+class ACoopGameState;
+class ACoopPlayerState;
 
 /**
  * 
@@ -17,50 +24,61 @@ class COOPGAME_API ULobbyWidget : public UUserWidget
 {
 	GENERATED_BODY()
 
-public:
+protected:
+	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
 
 private:
 	UPROPERTY(meta = (BindWidget))
-	class UTextBlock* LobbyNameText;
+	TObjectPtr<UTextBlock> LobbyNameText;
 
 	UPROPERTY(meta = (BindWidget))
-	class UListView* PlayerList;
+	TObjectPtr<UListView> PlayerList;
 
 	UPROPERTY(meta = (BindWidget))
-	class UTileView* CharacterList;
+	TObjectPtr<UTileView> CharacterList;
 
 	UPROPERTY(meta = (BindWidget))
-	class UButton* StartButton;
+	TObjectPtr<UButton> StartButton;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> LeaveButton;
 
 	UPROPERTY()
-	class ACoopGameState* GameState;
+	TObjectPtr<ACoopGameState> GameState;
 
 	UPROPERTY()
-	class ACoopPlayerState* PlayerState;
+	TObjectPtr<ACoopPlayerState> PlayerState;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> InviteButton;
+
+	UPROPERTY()
+	TObjectPtr<UEOSGameInstance> GameInstance;
 
 	// Timer handles
 	FTimerHandle PlayerListUpdateTimerHandle;
 	FTimerHandle StartButtonUpdateTimerHandle;
-
-protected:
-	virtual void NativeConstruct() override;
-
-private:
+	
 	UFUNCTION()
-	void SessionNameReplicated(const FName& newSessionName);
+	void SessionNameReplicated(const FName& NewSessionName);
 
 	UFUNCTION()
-	void CharacterSelectionReplicated(const UCharacterDefinition* selected, const UCharacterDefinition* deselected);
+	void CharacterSelectionReplicated(const UCharacterDefinition* Selected, const UCharacterDefinition* Deselected);
 
 	UFUNCTION()
 	void LoadGame();
-
-	// Funzioni per la gestione del bottone Start
+	
 	bool IsHost() const;
 	void UpdateStartButtonVisibility();
 	void UpdateStartButtonState();
 
 	void RefreshPlayerList();
 	void PlayerSelectionIssued(UObject* Item);
+
+	UFUNCTION()
+	void OnInviteClicked();
+
+	UFUNCTION()
+	void OnLeaveClicked();
 };
