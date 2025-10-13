@@ -92,7 +92,7 @@ void UEOSGameInstance::CreateSession(bool bIsPublic)
     SessionSettings.bUsesPresence = true;
     SessionSettings.bAllowJoinInProgress = true;
     SessionSettings.bAllowJoinViaPresence = true;
-    SessionSettings.NumPublicConnections = 10;
+    SessionSettings.NumPublicConnections = 2;
 
     SessionSettings.Set(SESSION_SETTINGS_KEY_NAME, SessionName.ToString(), EOnlineDataAdvertisementType::ViaOnlineService);
     
