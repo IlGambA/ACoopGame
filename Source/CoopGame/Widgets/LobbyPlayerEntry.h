@@ -7,6 +7,7 @@
 #include "Blueprint/IUserObjectListEntry.h"
 #include "LobbyPlayerEntry.generated.h"
 
+class UImage;
 /**
  * 
  */
@@ -17,8 +18,11 @@ class COOPGAME_API ULobbyPlayerEntry : public UUserWidget, public IUserObjectLis
 	
 protected:
 	/** Follows the same pattern as the NativeOn[X] methods in UUserWidget - super calls are expected in order to route the event to BP. */
-	virtual void NativeOnListItemObjectSet(UObject* ListItemObject);
+	virtual void NativeOnListItemObjectSet(UObject* ListItemObject) override;
 private:
 	UPROPERTY(meta=(BindWidget))
 	class UTextBlock* PlayerNameText;
+
+	UPROPERTY(meta=(BindWidget))
+	TObjectPtr<UImage> PlayerImage;
 };
