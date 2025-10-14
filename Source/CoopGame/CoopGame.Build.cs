@@ -23,7 +23,8 @@ public class CoopGame : ModuleRules
 			"OnlineSubsystemUtils",
 			"OnlineSubsystemEOS",
 			"Slate", 
-			"SlateCore", "OnlineServicesInterface"
+			"SlateCore", 
+			"OnlineServicesInterface"
 		});
 	}
 }
