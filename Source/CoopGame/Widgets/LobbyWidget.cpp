@@ -70,7 +70,7 @@ void ULobbyWidget::NativeConstruct()
 		
 		if (PlayerList)
 		{
-			PlayerList->SetListItems(GameState->PlayerArray);
+			RefreshPlayerList();
 		}
 		
 		OnLobbyPhaseChanged(GameState->GetCurrentLobbyPhase());
@@ -81,18 +81,17 @@ void ULobbyWidget::NativeConstruct()
 	{
 		UE_LOG(LogTemp, Error, TEXT("NativeConstruct: GameState is NULLPTR! Lobby UI will not function correctly."));
 	}
-
-	// Lega il delegato del CharacterList
+	
 	if (CharacterList)
 	{
 		CharacterList->OnItemClicked().AddUObject(this, &ULobbyWidget::PlayerSelectionIssued);
 	}
 
-	// Avvia i timer di aggiornamento periodico
+	// Timers
 	GetWorld()->GetTimerManager().SetTimer(PlayerListUpdateTimerHandle, this, &ULobbyWidget::RefreshPlayerList, 0.5f, true);
 	GetWorld()->GetTimerManager().SetTimer(StartButtonUpdateTimerHandle, this, &ULobbyWidget::UpdateStartButtonState, 0.5f, true);
 	
-	// Imposta la visibilità iniziale dei bottoni specifici dell'host
+	// Set Button visibility
 	UpdateStartButtonVisibility();
 	if (InviteButton)
 	{
@@ -153,7 +152,7 @@ void ULobbyWidget::OnLobbyPhaseChanged(ELobbyPhase NewPhase)
 			TempHandle, 
 			this, 
 			&ULobbyWidget::UpdateAllCharacterEntries, 
-			0.1f, // Un ritardo leggermente più generoso per essere sicuri
+			0.1f,
 			false
 		);
 		break;
@@ -179,23 +178,17 @@ void ULobbyWidget::UpdateAllCharacterEntries()
 	ENetMode NetMode = GetWorld()->GetNetMode();
 	FString RoleString = (NetMode == NM_ListenServer || NetMode == NM_DedicatedServer) ? TEXT("Server/Host") : FString::Printf(TEXT("Client %d"), GPlayInEditorID > 0 ? GPlayInEditorID - 1 : 0);
 	UE_LOG(LogTemp, Warning, TEXT("--- [%s] Executing UpdateAllCharacterEntries ---"), *RoleString);
-
-	// Ottieni il numero di elementi nella lista di dati
+	
 	const int32 NumItems = CharacterList->GetNumItems();
-
-	// Scorre tutti gli elementi che la TileView sta gestendo
 	for (int32 i = 0; i < NumItems; ++i)
 	{
-		// Ottieni l'oggetto dato (UCharacterDefinition) per questo indice
 		UCharacterDefinition* CharacterDef = Cast<UCharacterDefinition>(CharacterList->GetItemAt(i));
 		if (!CharacterDef) continue;
-
-		// Ottieni il widget entry che è stato creato per questo oggetto
+		
 		UCharacterEntry* Entry = CharacterList->GetEntryWidgetFromItem<UCharacterEntry>(CharacterDef);
 		
 		if (Entry)
 		{
-			// Ora che abbiamo sia il dato che il widget, facciamo la stessa logica di prima
 			APlayerState* OwningPlayer = GameState->GetPlayerStateForSelectedCharacter(CharacterDef);
 			
 			if (OwningPlayer)
@@ -213,7 +206,6 @@ void ULobbyWidget::UpdateAllCharacterEntries()
 		}
 		else
 		{
-			// Se questo log appare, significa che la TileView ha i dati ma non ha ancora creato il widget visibile per essi.
 			UE_LOG(LogTemp, Warning, TEXT("[%s] Could not find entry widget for character '%s' at index %d"), *RoleString, *CharacterDef->CharacterName.ToString(), i);
 		}
 	}
@@ -237,23 +229,49 @@ void ULobbyWidget::SessionNameReplicated(const FName& NewSessionName)
 	LobbyNameText->SetText(FText::FromName(NewSessionName));
 }
 
+bool SortPlayerStates(const APlayerState& A, const APlayerState& B)
+{
+	// If A = server, B = client, A first
+	if (A.GetOwner() && A.GetOwner()->HasAuthority() && (!B.GetOwner() || !B.GetOwner()->HasAuthority()))
+	{
+		return true;
+	}
+	// If B = server, A = client, B first
+	if (B.GetOwner() && B.GetOwner()->HasAuthority() && (!A.GetOwner() || !A.GetOwner()->HasAuthority()))
+	{
+		return false;
+	}
+	return A.GetPlayerId() < B.GetPlayerId();
+}
+
 void ULobbyWidget::RefreshPlayerList()
 {
-	if (GameState)
+	if (GameState && PlayerList) 
 	{
-		PlayerList->SetListItems(GameState->PlayerArray);
+		TArray<APlayerState*> PlayerStates = GameState->PlayerArray;
+		PlayerStates.Sort([](const APlayerState& A, const APlayerState& B)
+				{
+					const bool bAIsHost = A.GetOwner() && A.GetOwner()->HasAuthority();
+					const bool bBIsHost = B.GetOwner() && B.GetOwner()->HasAuthority();
+
+					if (bAIsHost != bBIsHost)
+					{
+						return bAIsHost;
+					}
+					return A.GetPlayerId() < B.GetPlayerId();
+				});
+		
+		PlayerList->SetListItems(PlayerStates);
 		UpdateStartButtonState();
 	}
 }
 
 void ULobbyWidget::PlayerSelectionIssued(UObject* Item)
 {
-	// --- LOG #1: L'INPUT DALLA TILEVIEW È STATO RICEVUTO ---
 	UE_LOG(LogTemp, Warning, TEXT("ULobbyWidget::PlayerSelectionIssued - Click detected on an item."));
 
 	UCharacterDefinition* SelectedCharacterDefinition = Cast<UCharacterDefinition>(Item);
-
-	// Controlla se il cast ha avuto successo
+	
 	if (!SelectedCharacterDefinition)
 	{
 		UE_LOG(LogTemp, Error, TEXT("ULobbyWidget::PlayerSelectionIssued - Clicked item could not be cast to UCharacterDefinition."));
@@ -261,8 +279,7 @@ void ULobbyWidget::PlayerSelectionIssued(UObject* Item)
 	}
 	
 	UE_LOG(LogTemp, Warning, TEXT("ULobbyWidget::PlayerSelectionIssued - Selected character is: %s"), *SelectedCharacterDefinition->CharacterName.ToString());
-
-	// Controlla se il PlayerState è valido
+	
 	if (PlayerState)
 	{
 		PlayerState->Server_IssueCharacterPicked(SelectedCharacterDefinition);
