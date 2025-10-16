@@ -17,11 +17,6 @@ APullLever::APullLever()
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = false; 
 
-	InteractionCollider = CreateDefaultSubobject<UBoxComponent>(TEXT("Collider Component"));
-
-	// Set box collision component as root component
-	RootComponent = InteractionCollider;
-
 	// Create the mesh component and attach it to root component
 	StaticBaseMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Static Mesh Component"));
 	StaticBaseMesh->SetupAttachment(RootComponent);
@@ -81,9 +76,6 @@ void APullLever::Tick(float DeltaTime)
 void APullLever::BeginPlay()
 {
 	Super::BeginPlay();
-
-	InteractionCollider->OnComponentBeginOverlap.AddDynamic(this, &APullLever::OnInteractionBoxOverlapBegin);
-	InteractionCollider->OnComponentEndOverlap.AddDynamic(this, &APullLever::OnInteractionBoxOverlapEnd);
 
 	GameStateRef = GetWorld()->GetGameState<ACoopGameState>();
 	if (GameStateRef)
@@ -151,47 +143,5 @@ void APullLever::TimelineFinished()
 			bIsAnimating = false;
 			SetActorTickEnabled(false);
 		}
-	}
-}
-
-void APullLever::OnInteractionBoxOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
-	int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
-{
-	if (!OtherActor || (OtherActor == this))
-	{
-		return;
-	}
-
-	AAgentCharacter* OverlapCharacter = Cast<AAgentCharacter>(OtherActor);
-	if (OverlapCharacter)
-	{
-		// Check if OverlapCharacter is the local player. It's needed to execute this event only in local
-		if (!OverlapCharacter->IsLocallyControlled())
-		{
-			return;
-		}
-		//UE_LOG(LogTemp, Warning, TEXT("BEGIN OVERLAP"));
-		OverlapCharacter->SetNearbyInteractableObject(this);
-	}
-}
-
-void APullLever::OnInteractionBoxOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
-	int32 OtherBodyIndex)
-{
-	if (!OtherActor || (OtherActor == this))
-	{
-		return;
-	}
-
-	AAgentCharacter* OverlapCharacter = Cast<AAgentCharacter>(OtherActor);
-	if (OverlapCharacter)
-	{
-		// Check if OverlapCharacter is the local player. It's needed to execute this event only in local
-		if (!OverlapCharacter->IsLocallyControlled())
-		{
-			return;
-		}
-		//UE_LOG(LogTemp, Warning, TEXT("END OVERLAP"));
-		OverlapCharacter->ClearNearbyInteractableObject(this);
 	}
 }

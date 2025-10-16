@@ -57,7 +57,7 @@ public:
 	UFUNCTION()
 	void ResetTimer();
 	float GetNoteOffset(Notes Note);
-	static FNoteVisualInfo GetNoteVisualInfo(Notes Note);
+	static TOptional<FNoteVisualInfo> GetNoteVisualInfo(Notes Note);
 	UFUNCTION()
 	void FadeOutNotes();
 

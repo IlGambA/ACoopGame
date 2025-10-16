@@ -29,13 +29,20 @@ void UHackerPianoWidget::SetNotes(const TArray<int8>& NoteSequence)
 
 		if (UHorizontalBoxSlot* HSlot = Cast<UHorizontalBoxSlot>(NoteBorders[i]->Slot))
 		{
-			const FNoteVisualInfo Info = GetNoteVisualInfo(NoteEnum);
-
-			NoteBoxes[i]->SetDesiredSizeOverride(Info.bIsFlat ? FVector2D(128.f, 128.f) : FVector2D(64.f, 64.f));
-			NoteBoxes[i]->SetBrushFromTexture(Info.bIsFlat ? FlatNoteTexture : NoteTexture);
-
-			HSlot->SetVerticalAlignment(VAlign_Top);
-			HSlot->SetPadding(FMargin(0.f, Info.StaffIndex * -42.5f, 0.f, 0.f));
+			TOptional<FNoteVisualInfo> Info = GetNoteVisualInfo(NoteEnum);
+			if (Info.IsSet())
+			{
+				const FNoteVisualInfo& V = Info.GetValue();
+				NoteBoxes[i]->SetDesiredSizeOverride(V.bIsFlat ? FVector2D(128,128) : FVector2D(64,64));
+				NoteBoxes[i]->SetBrushFromTexture(V.bIsFlat ? FlatNoteTexture : NoteTexture);
+				NoteBoxes[i]->SetVisibility(ESlateVisibility::Visible);
+				HSlot->SetPadding(FMargin(0.f, V.StaffIndex * -42.5f, 0.f, 0.f));
+			}
+			else
+			{
+				NoteBoxes[i]->SetVisibility(ESlateVisibility::Collapsed);
+				NoteBoxes[i]->SetBrushFromTexture(nullptr);
+			}
 		}
 	}
 }
@@ -111,7 +118,7 @@ float UHackerPianoWidget::GetNoteOffset(Notes Note)
 	return SemitoneOffset * -SemitoneStep;
 }
 
-FNoteVisualInfo UHackerPianoWidget::GetNoteVisualInfo(Notes Note)
+TOptional<FNoteVisualInfo> UHackerPianoWidget::GetNoteVisualInfo(Notes Note)
 {
 	// Static lookup table, initialized once
 	static const TMap<Notes, FNoteVisualInfo> NoteInfoMap = {
@@ -147,7 +154,7 @@ FNoteVisualInfo UHackerPianoWidget::GetNoteVisualInfo(Notes Note)
 		return *Info;
 	}
 	
-	return { 0, false, false };
+	return {};
 }
 
 
