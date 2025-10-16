@@ -37,10 +37,16 @@ void ULaserMovementComponent::TickComponent(float DeltaTime, ELevelTick TickType
 		Movement(DeltaTime);
 	}
 	
-	else //Clients only. Interpolate to TargetLocation manually
+	else
 	{
 		FVector CurrentLocation = GetOwner()->GetActorLocation();
-		FVector SmoothedLoc = FMath::VInterpTo(CurrentLocation, TargetLocation, DeltaTime, 10.f);
+
+		// Calculate distance to target
+		float Distance = FVector::Dist(CurrentLocation, TargetLocation);
+		float DynamicSpeed = FMath::Clamp(Distance * SpeedMultiplier, MinInterpSpeed, MaxInterpSpeed);
+
+		// Interpolate smoothly toward target
+		FVector SmoothedLoc = FMath::VInterpTo(CurrentLocation, TargetLocation, DeltaTime, DynamicSpeed);
 		GetOwner()->SetActorLocation(SmoothedLoc);
 	}
 }
