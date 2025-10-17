@@ -22,26 +22,14 @@ void URotatingMovementComponentInterp::TickComponent(float DeltaTime, ELevelTick
 			Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
 			// Replicate new rotation
-			TargetRotation = Owner->GetActorRotation();
+			//TargetRotation = Owner->GetActorRotation();
 		}
-		else
+		/*else
 		{
 			// Client interpolation
 			FRotator CurrentRot = Owner->GetActorRotation();
 			FRotator SmoothedRot = FMath::RInterpTo(CurrentRot, TargetRotation, DeltaTime, InterpSpeed);
 			Owner->SetActorRotation(SmoothedRot);
-		}
+		}*/
 	}
-}
-
-
-void URotatingMovementComponentInterp::OnRep_TargetRotation()
-{
-	
-}
-
-void URotatingMovementComponentInterp::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
-{
-	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-	DOREPLIFETIME(URotatingMovementComponentInterp, TargetRotation);
 }
