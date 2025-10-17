@@ -49,6 +49,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "OnlineServices",
+			"Enabled": true
+		},
+		{
 			"Name": "EOSOverlayInputProvider",
 			"Enabled": true
 		},
