@@ -6,6 +6,7 @@
 #include "RespawnPoint.h"
 #include "Kismet/GameplayStatics.h"
 #include "CoopGame/Characters/Agent/AgentCharacter.h"
+#include "CoopGame/Core/CoopGameState.h"
 #include "CoopGame/Core/Puzzle/LaserEndPoint.h"
 
 // Sets default values
