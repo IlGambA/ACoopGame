@@ -48,13 +48,13 @@ private:
 	UFUNCTION()
 	void OnRep_TargetLocation();
 
-	UPROPERTY(EditAnywhere, Category="Interpolation")
+	/*UPROPERTY(EditAnywhere, Category="Interpolation")
 	float MinInterpSpeed = 5.0f;
 
 	UPROPERTY(EditAnywhere, Category="Interpolation")
 	float MaxInterpSpeed = 500.0f;
 
 	UPROPERTY(EditAnywhere, Category="Interpolation")
-	float SpeedMultiplier = 5.0f;
+	float SpeedMultiplier = 5.0f;*/
 	
 };

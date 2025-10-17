@@ -30,25 +30,20 @@ void ULaserMovementComponent::BeginPlay()
 void ULaserMovementComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-
 	// Server moves the Laser
 	if (GetOwner()->HasAuthority())
 	{
+		
 		Movement(DeltaTime);
 	}
 	
-	else
+	/*else
 	{
 		FVector CurrentLocation = GetOwner()->GetActorLocation();
-
-		// Calculate distance to target
-		float Distance = FVector::Dist(CurrentLocation, TargetLocation);
-		float DynamicSpeed = FMath::Clamp(Distance * SpeedMultiplier, MinInterpSpeed, MaxInterpSpeed);
-
 		// Interpolate smoothly toward target
-		FVector SmoothedLoc = FMath::VInterpTo(CurrentLocation, TargetLocation, DeltaTime, DynamicSpeed);
+		FVector SmoothedLoc = FMath::VInterpTo(CurrentLocation, TargetLocation, DeltaTime, 10.0f);
 		GetOwner()->SetActorLocation(SmoothedLoc);
-	}
+	}*/
 }
 
 void ULaserMovementComponent::Movement(float DeltaTime)
