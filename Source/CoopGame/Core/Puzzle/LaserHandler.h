@@ -45,5 +45,5 @@ private:
 		bool bFromSweep,
 		const FHitResult& SweepResult);
 
-	void HandleCollision(AActor*);
+	void HandleCollision(AActor*, UPrimitiveComponent*);
 };
