@@ -33,7 +33,7 @@ AInteractableActor::AInteractableActor()
 // Default implementation
 void  AInteractableActor::ExecuteAction()
 {
-	return;
+	UE_LOG(LogTemp, Display, TEXT("Super::ExecuteAction Called!"));
 }
 
 
