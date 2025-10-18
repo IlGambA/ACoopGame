@@ -176,7 +176,7 @@ void ULobbyWidget::UpdateAllCharacterEntries()
 	if (!GameState || !CharacterList) return;
 
 	ENetMode NetMode = GetWorld()->GetNetMode();
-	FString RoleString = (NetMode == NM_ListenServer || NetMode == NM_DedicatedServer) ? TEXT("Server/Host") : FString::Printf(TEXT("Client %d"), GPlayInEditorID > 0 ? GPlayInEditorID - 1 : 0);
+	FString RoleString = (NetMode == NM_ListenServer || NetMode == NM_DedicatedServer) ? TEXT("Server/Host") : FString::Printf(TEXT("Client %d"), UE::GetPlayInEditorID() > 0 ? UE::GetPlayInEditorID() - 1 : 0);
 	UE_LOG(LogTemp, Warning, TEXT("--- [%s] Executing UpdateAllCharacterEntries ---"), *RoleString);
 	
 	const int32 NumItems = CharacterList->GetNumItems();
