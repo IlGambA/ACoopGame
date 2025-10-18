@@ -6,6 +6,7 @@
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
 #include "CoopGame/Core/PlayerControllers/HackerPlayerController.h"
+#include "Engine/FontFace.h"
 
 void UDigitDisplayWidget::NativeConstruct()
 {
@@ -81,7 +82,19 @@ void UDigitDisplayWidget::CreateDigits(int Size)
 		TextBox->SetText(FText::FromString("0"));
 		TextBox->SetColorAndOpacity(FSlateColor(FLinearColor::White));
 		TextBox->SetJustification(ETextJustify::Center);
-		TextBox->SetFont(FSlateFontInfo(FPaths::EngineContentDir() / TEXT("Slate/Fonts/Roboto-Bold.ttf"), 72) );
+		// ReSharper disable once CppDeprecatedEntity
+
+		const int32 FontSize = 72;
+		static const FName EngineFontAssetPath(TEXT("/Engine/EngineFonts/Roboto-Bold.Roboto-Bold"));
+		UFontFace* FontFace = FindObject<UFontFace>(nullptr, *EngineFontAssetPath.ToString());
+		if (FontFace)
+		{
+			TextBox->SetFont(FSlateFontInfo(FontFace, FontSize));
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Failed to find engine font asset: %s"), *EngineFontAssetPath.ToString());
+		}
 		
 		Border->SetBrushColor(FLinearColor::Black);
 		Border->SetHorizontalAlignment(HAlign_Center);
