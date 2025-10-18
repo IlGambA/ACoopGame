@@ -4,7 +4,6 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/RotatingMovementComponent.h"
-#include "Net/UnrealNetwork.h"
 #include "RotatingMovementComponentInterp.generated.h"
 
 /**
@@ -20,17 +19,5 @@ public:
 
 protected:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
-
-private:
-	UPROPERTY(ReplicatedUsing = OnRep_TargetRotation)
-	FRotator TargetRotation;
-
-	UFUNCTION()
-	void OnRep_TargetRotation();
-
-public:
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Network")
-	float InterpSpeed = 10.f;
-
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	
 };
