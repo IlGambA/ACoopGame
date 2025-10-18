@@ -99,8 +99,6 @@ void ALaserSpawner::SpawnLaser()
 				if (i == SafeLaserNumber)
 				{
 					LaserRef = GetWorld()->SpawnActor<ALaserHandler>(FakeLaserClass, SpawnLocation, SpawnRotation, SpawnParams);
-
-					GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, FString::FromInt(SafeLaserNumber)); //Debug purpose
 				}
 				else
 				{
