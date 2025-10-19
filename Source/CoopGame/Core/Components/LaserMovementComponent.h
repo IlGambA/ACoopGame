@@ -4,7 +4,6 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
-#include "Net/UnrealNetwork.h"
 #include "LaserMovementComponent.generated.h"
 
 
@@ -36,25 +35,26 @@ public:
 
 	void SetSpeed(float);
 
+	// How fast the client interpolates to the target location.
+	UPROPERTY(EditAnywhere, Category="Laser Settings|Networking")
+	float InterpSpeed = 15.0f;
+
 private:
 
 	UPROPERTY(VisibleAnywhere)
 	FVector StartPoint;
 
 	// TargetLocation is calculated Server side. Used by clients to interpolate to such location
-	UPROPERTY(ReplicatedUsing=OnRep_TargetLocation, VisibleAnywhere)
+	UPROPERTY(ReplicatedUsing=OnRep_TargetLocation)
 	FVector TargetLocation;
+	
+	UPROPERTY(VisibleAnywhere, Category="Laser Settings|Networking")
+	FVector ClientInterpolationTarget;
 
+	// Called on Clients when TargetLocation is updated.
 	UFUNCTION()
 	void OnRep_TargetLocation();
 
-	/*UPROPERTY(EditAnywhere, Category="Interpolation")
-	float MinInterpSpeed = 5.0f;
-
-	UPROPERTY(EditAnywhere, Category="Interpolation")
-	float MaxInterpSpeed = 500.0f;
-
-	UPROPERTY(EditAnywhere, Category="Interpolation")
-	float SpeedMultiplier = 5.0f;*/
-	
+	// Required for variable replication
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 };

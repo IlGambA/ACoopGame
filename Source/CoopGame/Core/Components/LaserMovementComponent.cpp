@@ -1,7 +1,8 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "LaserMovementComponent.h"
+#include "GameFramework/Actor.h"
+#include "Net/UnrealNetwork.h"
 
 // Sets default values for this component's properties
 ULaserMovementComponent::ULaserMovementComponent()
@@ -10,8 +11,6 @@ ULaserMovementComponent::ULaserMovementComponent()
 	// off to improve performance if you don't need them.
 	PrimaryComponentTick.bCanEverTick = true;
 	SetIsReplicatedByDefault(true);
-
-	// ...
 }
 
 
@@ -20,9 +19,8 @@ void ULaserMovementComponent::BeginPlay()
 {
 	Super::BeginPlay();
 	StartPoint = GetOwner()->GetActorLocation();
-	GetOwner()->SetActorLocation(StartPoint);
-	// ...
-	
+	ClientInterpolationTarget = StartPoint;
+	TargetLocation = StartPoint; 
 }
 
 
@@ -37,15 +35,16 @@ void ULaserMovementComponent::TickComponent(float DeltaTime, ELevelTick TickType
 		Movement(DeltaTime);
 	}
 	
-	/*else
+	else
 	{
 		FVector CurrentLocation = GetOwner()->GetActorLocation();
 		// Interpolate smoothly toward target
-		FVector SmoothedLoc = FMath::VInterpTo(CurrentLocation, TargetLocation, DeltaTime, 10.0f);
+		FVector SmoothedLoc = FMath::VInterpTo(CurrentLocation, ClientInterpolationTarget, DeltaTime, InterpSpeed);
 		GetOwner()->SetActorLocation(SmoothedLoc);
-	}*/
+	}
 }
 
+// Server-only function to move the actor and set the replicated variable
 void ULaserMovementComponent::Movement(float DeltaTime)
 {
 	FVector CurrentLocation = GetOwner()->GetActorLocation();
@@ -55,9 +54,10 @@ void ULaserMovementComponent::Movement(float DeltaTime)
 	TargetLocation = CurrentLocation; // replicate to clients
 }
 
-// Fallback function to replication. no actions needed
+// This function is called ON CLIENTS when the server updates TargetLocation
 void ULaserMovementComponent::OnRep_TargetLocation()
 {
+    ClientInterpolationTarget = TargetLocation;
 }
 
 void ULaserMovementComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
