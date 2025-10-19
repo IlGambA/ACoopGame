@@ -19,7 +19,7 @@ ALaserHandler::ALaserHandler()
 	Collider = CreateDefaultSubobject<UBoxComponent>(TEXT("Collider"));
 	RootComponent = Collider;
 	bReplicates = true;
-    AActor::SetReplicateMovement(false); // ReplicateMovement handled manually from the LaserMovementComponent
+    AActor::SetReplicateMovement(true); // ReplicateMovement handled manually from the LaserMovementComponent
 	
 }
 
