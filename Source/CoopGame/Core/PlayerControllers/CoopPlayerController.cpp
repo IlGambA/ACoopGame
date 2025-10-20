@@ -19,6 +19,13 @@ void ACoopPlayerController::OnRep_PlayerState()
 	BP_OnRep_PlayerState();
 }
 
+void ACoopPlayerController::BeginPlay()
+{
+	Super::BeginPlay();
+	FInputModeGameOnly InputMode;
+	SetInputMode(InputMode);
+}
+
 void ACoopPlayerController::Server_SendMessage_Implementation(const FString& Message)
 {
 	UWorld* World = GetWorld();

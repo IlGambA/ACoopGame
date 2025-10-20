@@ -46,6 +46,7 @@ protected:
 	UFUNCTION(Client, Reliable)
 	void Client_ReceiveMessage(const FString& Message, const FString& SenderName);
 
+	virtual void BeginPlay() override;
 public:
 	//Debug for code checking
 	UFUNCTION(NetMulticast, Reliable)
