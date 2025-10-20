@@ -11,7 +11,14 @@
 #include "CoopGame/FirstPuzzle/InteractableActor.h"
 #include "Blueprint/UserWidget.h"
 #include "Components/TextBlock.h"
+#include "EnhancedInputSubsystemInterface.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "InputActionValue.h"
+#include "InputAction.h"
 #include "Components/WidgetInteractionComponent.h"
+#include "CoopGame/Core/PlayerControllers/CoopPlayerController.h"
+#include "CoopGame/Widgets/GameMenuWidget.h"
 
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
@@ -108,7 +115,6 @@ void ACharacterParentClass::Interact()
 	HideUIPrompt();
 }
 
-
 // Called when the game starts or when spawned
 void ACharacterParentClass::BeginPlay()
 {
@@ -166,23 +172,18 @@ void ACharacterParentClass::SetupPlayerInputComponent(UInputComponent* PlayerInp
 
 		// Interact
 		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started, this, &ACharacterParentClass::Interact);
+	
+		//Click
+		EnhancedInputComponent->BindAction(LeftClickAction, ETriggerEvent::Triggered, this, &ACharacterParentClass::OnLeftClickPressed);
+		EnhancedInputComponent->BindAction(LeftClickAction, ETriggerEvent::Completed, this, &ACharacterParentClass::OnLeftClickReleased);
 
-		
+		//OpenMenu
+		EnhancedInputComponent->BindAction(OpenMenuAction, ETriggerEvent::Started, this, &ACharacterParentClass::OpenMenu);
+	
 	}
 	else
 	{
 		UE_LOG(LogTemplateCharacter, Error, TEXT("'%s' Failed to find an Enhanced Input component! This template is built to use the Enhanced Input system. If you intend to use the legacy system, then you will need to update this C++ file."), *GetNameSafe(this));
-	}
-
-	// Set up action bindings for UI navigation
-	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(InputComponent))
-	{
-		EIC->BindAction(IA_Right, ETriggerEvent::Triggered, this, &ACharacterParentClass::ForwardHandleRight);
-		EIC->BindAction(IA_Left,  ETriggerEvent::Triggered, this, &ACharacterParentClass::ForwardHandleLeft);
-		EIC->BindAction(IA_CloseWidget, ETriggerEvent::Triggered, this, &ACharacterParentClass::ForwardCloseWidget);
-		EIC->BindAction(LeftClickAction, ETriggerEvent::Triggered, this, &ACharacterParentClass::OnLeftClickPressed);
-		EIC->BindAction(LeftClickAction, ETriggerEvent::Completed, this, &ACharacterParentClass::OnLeftClickReleased);
-        
 	}
 }
 void ACharacterParentClass::OnLeftClickPressed()
@@ -200,38 +201,34 @@ void ACharacterParentClass::OnLeftClickReleased()
 		WidgetInteractionComp->ReleasePointerKey(EKeys::LeftMouseButton);
 	}
 }
-void ACharacterParentClass::ForwardHandleLeft(const FInputActionValue& Value)
+
+void ACharacterParentClass::OpenMenu()
 {
-	if (ACoopPlayerController* PC = Cast<ACoopPlayerController>(GetController()))
+	APlayerController* PlayerController = Cast<ACoopPlayerController>(GetController());
+	if (PlayerController)
 	{
-		//PC->HandleLeft(Value);
+		if (bIsMenuOpen)
+		{
+			bIsMenuOpen = false;
+			FInputModeGameOnly InputMode;
+			PlayerController->SetInputMode(InputMode);
+			PlayerController->SetShowMouseCursor(false);
+			GameMenuWidget->RemoveFromParent();
+			UnlockCharacterMovement();
+		}
+		else
+		{
+			bIsMenuOpen = true;
+			FInputModeGameAndUI InputMode;
+			PlayerController->SetInputMode(InputMode);
+			PlayerController->SetShowMouseCursor(true);
+			InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::LockAlways);
+			GameMenuWidget = CreateWidget<UGameMenuWidget>(GetWorld(), GameMenuWidgetClass);
+			GameMenuWidget->AddToViewport(100);
+			LockCharacterMovement();
+		}
 	}
 }
-
-void ACharacterParentClass::ForwardHandleRight(const FInputActionValue& Value)
-{
-	if (ACoopPlayerController* PC = Cast<ACoopPlayerController>(GetController()))
-	{
-		//PC->HandleRight(Value);
-	}
-}
-
-void ACharacterParentClass::ForwardOpenWidget(const FInputActionValue& Value)
-{
-	if (ACoopPlayerController* PC = Cast<ACoopPlayerController>(GetController()))
-	{
-		//PC->HandleOpenWidget(Value, WidgetName);
-	}
-}
-
-void ACharacterParentClass::ForwardCloseWidget(const FInputActionValue& Value)
-{
-	if (ACoopPlayerController* PC = Cast<ACoopPlayerController>(GetController()))
-	{
-		//PC->HandleCloseWidget(Value);
-	}
-}
-
 
 ///////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -240,7 +237,7 @@ void ACharacterParentClass::SetNearbyInteractableObject(AActor* InteractableObje
 {
 	NearbyInteractableObject = InteractableObject;
 
-	// Check if any of this objects are nullptr and if implements AInteractableActor class
+	// Check if any of these objects are nullptr and if implements AInteractableActor class
 	if (!InteractableObject || !InteractUIWidget || !(InteractableObject->IsA(AInteractableActor::StaticClass())))
 	{
 		UE_LOG(LogTemp, Warning, TEXT("ERROR INTERACTABLE OBJECT REFERENCE"));
