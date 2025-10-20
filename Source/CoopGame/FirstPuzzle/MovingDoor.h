@@ -7,6 +7,7 @@
 #include "Components/TimelineComponent.h"
 #include "MovingDoor.generated.h"
 
+class UAudioComponent;
 UENUM(BlueprintType)
 enum class EDoorOpenAxis : uint8
 {
@@ -42,7 +43,6 @@ public:
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
-
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
@@ -60,6 +60,7 @@ public:
 
 	// Timeline
 	FTimeline DoorTimeline;
+	FOnTimelineEvent OnTimelineFinished;
 
 	// Speed of the door opening/closing animation
 	UPROPERTY(EditAnywhere, Category = "Door animation")
@@ -91,4 +92,16 @@ private:
 	// Door Locations
 	FVector ClosedLocation;
 	FVector OpenLocation;
+	
+	UFUNCTION(NetMulticast, Unreliable)
+	void Multicast_PlayDoorSound();
+
+	UPROPERTY(EditDefaultsOnly)
+	UAudioComponent* AudioComponent;
+
+	UPROPERTY(EditInstanceOnly, Category = "Sounds")
+	USoundBase* OpenDoorSound;
+	UPROPERTY(EditInstanceOnly, Category= "Sounds")
+	USoundBase* CloseDoorSound;
+	
 };

@@ -4,7 +4,8 @@
 
 #include "CoopGame/Core/CoopGameState.h"
 #include "Net/UnrealNetwork.h"
-
+#include "Kismet/GameplayStatics.h"
+#include "Components/AudioComponent.h"
 // Sets default values
 AMovingDoor::AMovingDoor()
 {
@@ -14,6 +15,8 @@ AMovingDoor::AMovingDoor()
 	// Create the mesh component and set it as root coponent
 	DoorMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh Component"));
 	RootComponent = DoorMesh;
+	AudioComponent = CreateDefaultSubobject<UAudioComponent>(TEXT("Audio Component"));
+	AudioComponent->SetupAttachment(RootComponent);
 
 	// Initializate the status variables of the door. The initial staus of the door is closed and locked
 	bIsOpen = false;
@@ -83,7 +86,8 @@ void AMovingDoor::BeginPlay()
 	{
 		OpenDoor();
 	}
-	
+	//Binding sound to be played once the timeline is over
+	OnTimelineFinished.BindUFunction(this,FName("Multicast_PlayDoorSound") );
 }
 
 // Called every frame
@@ -105,7 +109,6 @@ void AMovingDoor::OpenDoor()
 		return;
 	}
 	DoorTimeline.PlayFromStart();
-
 	bIsOpen = true;
 }
 
@@ -117,7 +120,11 @@ void AMovingDoor::CloseDoor()
 		return;
 	}
 	DoorTimeline.Reverse();
-
+	if (AudioComponent)
+	{
+		AudioComponent->SetSound(CloseDoorSound);
+	}
+	DoorTimeline.SetTimelineFinishedFunc(OnTimelineFinished);
 	bIsOpen = false;
 }
 
@@ -154,4 +161,9 @@ void AMovingDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifet
 {Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AMovingDoor, bIsOpen);
+}
+
+void AMovingDoor::Multicast_PlayDoorSound_Implementation()
+{
+	AudioComponent->Play();
 }
