@@ -30,11 +30,9 @@ void URotatingMovementComponentInterp::TickComponent(float DeltaTime, ELevelTick
 	{
 		AActor* Owner = GetOwner();
 		if (!Owner) return;
-
+		Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 		if (Owner->HasAuthority())
 		{
-			Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-
 			//Replicate new rotation
 			ReplicatedTargetRotation = Owner->GetActorRotation();
 		}
