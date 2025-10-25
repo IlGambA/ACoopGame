@@ -277,6 +277,8 @@ void ACharacterParentClass::ClearNearbyInteractableObject(AActor* InteractableOb
 
 void ACharacterParentClass::LockCharacterMovement() const
 {
+	const_cast<ACharacterParentClass*>(this)->Server_StopCharacterMovement();
+
 	if (Subsystem)
 	{
 		Subsystem->RemoveMappingContext(GameplayMappingContext);	// Remove gameplay mapping context
@@ -309,3 +311,11 @@ void ACharacterParentClass::HideUIPrompt()
 	}
 }
 
+
+void ACharacterParentClass::Server_StopCharacterMovement_Implementation()
+{
+	if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
+	{
+		MoveComp->StopMovementImmediately();
+	}
+}

@@ -136,4 +136,8 @@ public:
 
 	void LockCharacterMovement() const;
 	void UnlockCharacterMovement() const;
+
+	// Stop character movemnet silulation on server
+	UFUNCTION(Server, Reliable)
+	void Server_StopCharacterMovement();
 };
