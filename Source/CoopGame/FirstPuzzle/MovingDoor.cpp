@@ -82,12 +82,13 @@ void AMovingDoor::BeginPlay()
 	}
 
 
-	if (DoorType == EDoorType::Gate)
+	if (DoorType == EDoorType::Gate && HasAuthority())
 	{
 		OpenDoor();
 	}
-	//Binding sound to be played once the timeline is over
-	OnTimelineFinished.BindUFunction(this,FName("Multicast_PlayDoorSound") );
+	
+	OnTimelineFinished.BindUFunction(this,FName("PlayDoorSound") );
+	DoorTimeline.SetTimelineFinishedFunc(OnTimelineFinished);	
 }
 
 // Called every frame
@@ -108,8 +109,8 @@ void AMovingDoor::OpenDoor()
 	{
 		return;
 	}
-	DoorTimeline.PlayFromStart();
 	bIsOpen = true;
+	HandleDoorToggle();
 }
 
 // Close door function
@@ -119,13 +120,8 @@ void AMovingDoor::CloseDoor()
 	{
 		return;
 	}
-	DoorTimeline.Reverse();
-	if (AudioComponent)
-	{
-		AudioComponent->SetSound(CloseDoorSound);
-	}
-	DoorTimeline.SetTimelineFinishedFunc(OnTimelineFinished);
 	bIsOpen = false;
+	HandleDoorToggle();
 }
 
 // Check if the door is open
@@ -155,6 +151,11 @@ void AMovingDoor::HandleAlarmChanged(bool bNewState)
 		
 	}
 }
+void AMovingDoor::OnRep_IsOpen()
+{
+	HandleDoorToggle();
+}
+
 
 // Replicated variables
 void AMovingDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -163,7 +164,32 @@ void AMovingDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifet
 	DOREPLIFETIME(AMovingDoor, bIsOpen);
 }
 
-void AMovingDoor::Multicast_PlayDoorSound_Implementation()
+
+void AMovingDoor::HandleDoorToggle()
+{
+	
+	if (AudioComponent)
+	{
+		if (bIsOpen) 
+		{
+			AudioComponent->SetSound(OpenDoorSound); 
+		}
+		else 
+		{
+			AudioComponent->SetSound(CloseDoorSound);
+		}
+	}
+
+	if (bIsOpen)
+	{
+		DoorTimeline.PlayFromStart();
+	}
+	else
+	{
+		DoorTimeline.Reverse();
+	}
+}
+void AMovingDoor::PlayDoorSound() const
 {
 	AudioComponent->Play();
 }
