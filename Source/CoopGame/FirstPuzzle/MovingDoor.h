@@ -86,15 +86,17 @@ private:
 	UFUNCTION()
 	void HandleAlarmChanged(bool bNewState);
 
-	UPROPERTY(Replicated, EditAnywhere, Category = "Door animation")
+	UPROPERTY(Replicated, EditAnywhere, Category = "Door animation", ReplicatedUsing = OnRep_IsOpen)
 	bool bIsOpen;		// Open/Close door status
-
+	UFUNCTION()
+	void OnRep_IsOpen();
 	// Door Locations
 	FVector ClosedLocation;
 	FVector OpenLocation;
 	
-	UFUNCTION(NetMulticast, Unreliable)
-	void Multicast_PlayDoorSound();
+	void HandleDoorToggle();
+	UFUNCTION()
+	void PlayDoorSound () const;
 
 	UPROPERTY(EditDefaultsOnly)
 	UAudioComponent* AudioComponent;
