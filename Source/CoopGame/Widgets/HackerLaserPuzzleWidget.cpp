@@ -11,38 +11,46 @@
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
+void UHackerLaserPuzzleWidget::InitializeCameras()
+{
+	if (!bHasInitializedCameraFeed)
+	{
+		TArray<AActor*> FoundCameras;
+		UGameplayStatics::GetAllActorsOfClass(GetWorld(), ASecurityCamera::StaticClass(), FoundCameras);
+		UE_LOG(LogTemp, Display, TEXT("Cameras: %d"), FoundCameras.Num());
+
+		for (AActor* Actor : FoundCameras)
+		{
+			ASecurityCamera* SecurityCamera = Cast<ASecurityCamera>(Actor);
+			if (SecurityCamera)
+			{
+				SecurityCameras.Add(SecurityCamera);
+			}
+		}	
+
+		SecurityCameras.Sort([](const ASecurityCamera& A, const  ASecurityCamera& B)
+		{
+			return A.SortingOrder < B.SortingOrder;
+		});
+	
+		CameraFeedIndex = 0;
+
+		if (CameraFeedImage)
+		{
+			CameraFeedMaterial = CameraFeedImage->GetDynamicMaterial();
+		}
+	
+		SetFeed();
+		bHasInitializedCameraFeed = true;
+	}
+}
+
 void UHackerLaserPuzzleWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
 
 	PrevCameraButton->OnPressed.AddDynamic(this, &UHackerLaserPuzzleWidget::OnPrevCameraPressed);
 	NextCameraButton->OnPressed.AddDynamic(this, &UHackerLaserPuzzleWidget::OnNextCameraPressed);
-	TArray<AActor*> FoundCameras;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ASecurityCamera::StaticClass(), FoundCameras);
-	UE_LOG(LogTemp, Display, TEXT("Cameras: %d"), FoundCameras.Num());
-
-	for (AActor* Actor : FoundCameras)
-	{
-		ASecurityCamera* SecurityCamera = Cast<ASecurityCamera>(Actor);
-		if (SecurityCamera)
-		{
-			SecurityCameras.Add(SecurityCamera);
-		}
-	}	
-
-	SecurityCameras.Sort([](const ASecurityCamera& A, const  ASecurityCamera& B)
-	{
-		return A.SortingOrder < B.SortingOrder;
-	});
-	
-	CameraFeedIndex = 0;
-
-	if (CameraFeedImage)
-	{
-		CameraFeedMaterial = CameraFeedImage->GetDynamicMaterial();
-	}
-	
-	SetFeed();
 }
 
 void UHackerLaserPuzzleWidget::NativeDestruct()

@@ -3,6 +3,7 @@
 #include "MovingDoor.h"
 
 #include "CoopGame/Core/CoopGameState.h"
+#include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
 
 // Sets default values
@@ -107,6 +108,17 @@ void AMovingDoor::OpenDoor()
 	DoorTimeline.PlayFromStart();
 
 	bIsOpen = true;
+
+	if (DoorType == EDoorType::LevelDoor)
+	{
+		if (!IsValid(NextLevel.Get()))
+		{
+			NextLevel.LoadSynchronous();
+		}
+		FLatentActionInfo LatentInfo;
+		UGameplayStatics::LoadStreamLevel(this, NextLevel.ToSoftObjectPath().GetAssetFName(), true, true, LatentInfo);
+	}
+	
 }
 
 // Close door function

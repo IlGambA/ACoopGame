@@ -20,6 +20,7 @@ enum class EDoorType : uint8
 {
 	Door UMETA(DisplayName="Door"),
 	Gate UMETA(DisplayName="Blocking Gate"),
+	LevelDoor UMETA(DisplayName="Level Door"),
 };
 
 UCLASS()
@@ -74,8 +75,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Door animation")
 	EDoorOpenAxis OpenAxis = EDoorOpenAxis::X;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Door animation")
+	UPROPERTY(
+EditAnywhere, Category = "Door animation")
 	EDoorType DoorType = EDoorType::Door;
+
+	UPROPERTY(EditAnywhere, Category = "Levels")
+	TSoftObjectPtr<UWorld> NextLevel;
 
 	UFUNCTION()
 	void HandleProgress(float Value);
