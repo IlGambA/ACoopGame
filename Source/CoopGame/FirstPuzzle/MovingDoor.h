@@ -7,6 +7,8 @@
 #include "Components/TimelineComponent.h"
 #include "MovingDoor.generated.h"
 
+class UBoxComponent;
+
 UENUM(BlueprintType)
 enum class EDoorOpenAxis : uint8
 {
@@ -28,7 +30,7 @@ class COOPGAME_API AMovingDoor : public AActor
 {
 	GENERATED_BODY()
 	
-public:	
+public:
 	// Sets default values for this actor's properties
 	AMovingDoor();
 	
@@ -43,6 +45,14 @@ public:
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collider")
+	UBoxComponent* InteractionCollider;
+
+	void UnloadPreviousLevel();
+	
+	UFUNCTION()
+	void OnInteractionBoxOverlapEnd(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
 
 public:	
 	// Called every frame
@@ -81,6 +91,9 @@ EditAnywhere, Category = "Door animation")
 
 	UPROPERTY(EditAnywhere, Category = "Levels")
 	TSoftObjectPtr<UWorld> NextLevel;
+	
+	UPROPERTY(EditAnywhere, Category = "Levels")
+	TSoftObjectPtr<UWorld> PreviousLevel;
 
 	UFUNCTION()
 	void HandleProgress(float Value);

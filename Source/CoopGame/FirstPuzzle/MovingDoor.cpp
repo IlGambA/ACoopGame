@@ -2,6 +2,8 @@
 
 #include "MovingDoor.h"
 
+#include "Components/BoxComponent.h"
+#include "CoopGame/Characters/CharacterParentClass.h"
 #include "CoopGame/Core/CoopGameState.h"
 #include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
@@ -9,6 +11,16 @@
 // Sets default values
 AMovingDoor::AMovingDoor()
 {
+	PrimaryActorTick.bCanEverTick = false;
+	
+	InteractionCollider = CreateDefaultSubobject<UBoxComponent>(TEXT("ColliderComponent"));
+	InteractionCollider->InitBoxExtent(FVector(30.0f, 30.0f, 30.0f));
+	InteractionCollider->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	InteractionCollider->SetCollisionObjectType(ECollisionChannel::ECC_WorldDynamic);
+	InteractionCollider->SetCollisionResponseToAllChannels(ECollisionResponse::ECR_Ignore);
+	InteractionCollider->SetCollisionResponseToChannel(ECollisionChannel::ECC_Pawn, ECollisionResponse::ECR_Overlap);
+	InteractionCollider->OnComponentEndOverlap.AddDynamic(this, &AMovingDoor::OnInteractionBoxOverlapEnd);
+	
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
@@ -87,6 +99,34 @@ void AMovingDoor::BeginPlay()
 	
 }
 
+void AMovingDoor::OnInteractionBoxOverlapEnd(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
+{
+	GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("OVERLAP END"));
+
+	ACharacterParentClass* OverlapCharacter = Cast<ACharacterParentClass>(OtherActor);
+	if (OverlapCharacter && DoorType == EDoorType::LevelDoor && bIsOpen && HasAuthority())
+	{
+		CloseDoor();
+
+		// Schedule Unload after 1 second
+		FTimerHandle TimerHandle;
+		GetWorldTimerManager().SetTimer(
+			TimerHandle,
+			this,
+			&AMovingDoor::UnloadPreviousLevel,
+			1.0f,    // delay
+			false    // don't loop
+		);
+	}
+}
+
+void AMovingDoor::UnloadPreviousLevel()
+{
+	FLatentActionInfo LatentInfo;
+	UGameplayStatics::UnloadStreamLevelBySoftObjectPtr(this, PreviousLevel, LatentInfo, false);
+}
+
+
 // Called every frame
 void AMovingDoor::Tick(float DeltaTime)
 {
@@ -116,7 +156,7 @@ void AMovingDoor::OpenDoor()
 			NextLevel.LoadSynchronous();
 		}
 		FLatentActionInfo LatentInfo;
-		UGameplayStatics::LoadStreamLevel(this, NextLevel.ToSoftObjectPath().GetAssetFName(), true, true, LatentInfo);
+		UGameplayStatics::LoadStreamLevel(this, NextLevel.ToSoftObjectPath().GetAssetFName(), true, false, LatentInfo);
 	}
 	
 }
