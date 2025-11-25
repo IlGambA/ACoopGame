@@ -3,14 +3,15 @@
 
 #include "Alarm.h"
 
+#include "Components/RectLightComponent.h"
 #include "CoopGame/Core/CoopGameState.h"
 
 // Sets default values
 AAlarm::AAlarm()
 {
 	PrimaryActorTick.bCanEverTick = false;
-	SpotLight = CreateDefaultSubobject<USpotLightComponent>(TEXT("SpotlightComponent"));
-	RootComponent = SpotLight; 
+	RectLight = CreateDefaultSubobject<URectLightComponent>(TEXT("RectLightComponent"));
+	RootComponent = RectLight; 
 }
 
 void AAlarm::BeginPlay()
@@ -19,6 +20,15 @@ void AAlarm::BeginPlay()
 	if (ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState()))
 	{
 		GameStateRef->OnAlarmChanged.AddDynamic(this, &AAlarm::HandleAlarmChanged);
+	}
+
+	if (this->ActorHasTag("Odd"))
+	{
+		RectLight->SetLightFunctionMaterial(MaterialLightAlarmSin);
+	}
+	if (this->ActorHasTag("Even"))
+	{
+		RectLight->SetLightFunctionMaterial(MaterialLightAlarmCos);
 	}
 	
 }
@@ -36,7 +46,7 @@ void AAlarm::HandleAlarmChanged(bool bNewState)
 	if (HasAuthority())
 	{
 		//GEngine-> AddOnScreenDebugMessage(-1, 5.f, FColor::Red, FString::Printf(TEXT("Alarm state changed: %s"), bNewState ? TEXT("ON") : TEXT("OFF")));
-		SpotLight->SetVisibility(bNewState);
+		RectLight->SetVisibility(bNewState);
 	}
 }
 
