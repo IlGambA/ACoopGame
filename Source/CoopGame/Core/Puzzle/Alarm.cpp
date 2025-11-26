@@ -4,13 +4,16 @@
 #include "Alarm.h"
 
 #include "CoopGame/Core/CoopGameState.h"
-
+#include "Components/AudioComponent.h"
 // Sets default values
 AAlarm::AAlarm()
 {
 	PrimaryActorTick.bCanEverTick = false;
 	SpotLight = CreateDefaultSubobject<USpotLightComponent>(TEXT("SpotlightComponent"));
-	RootComponent = SpotLight; 
+	RootComponent = SpotLight;
+	Audio = CreateDefaultSubobject<UAudioComponent>(TEXT("AudioComponent"));
+	Audio->SetupAttachment(RootComponent);
+	
 }
 
 void AAlarm::BeginPlay()
@@ -38,5 +41,16 @@ void AAlarm::HandleAlarmChanged(bool bNewState)
 		//GEngine-> AddOnScreenDebugMessage(-1, 5.f, FColor::Red, FString::Printf(TEXT("Alarm state changed: %s"), bNewState ? TEXT("ON") : TEXT("OFF")));
 		SpotLight->SetVisibility(bNewState);
 	}
+	if (bNewState && !Audio->IsPlaying())
+	{
+		Audio->Play();
+	}
+	else if (!bNewState && Audio->IsPlaying())
+	{
+		Audio->Stop();
+	}
+	
+		
+		
 }
 

@@ -7,6 +7,8 @@
 #include "GameFramework/Actor.h"
 #include "Alarm.generated.h"
 
+class UAudioComponent;
+
 UCLASS()
 class COOPGAME_API AAlarm : public AActor
 {
@@ -25,6 +27,8 @@ public:
 	virtual void Tick(float DeltaTime) override;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	USpotLightComponent* SpotLight;
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	UAudioComponent* Audio;
 
 private:
 	UFUNCTION()
