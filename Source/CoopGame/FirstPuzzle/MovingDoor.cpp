@@ -86,9 +86,14 @@ void AMovingDoor::BeginPlay()
 	{
 		OpenDoor();
 	}
+
+	//Binding timeline function
+	OnTimelineStarted.BindUFunction(this,FName("PlayBeginTimelineSound") );
+	OnTimelineFinished.BindUFunction(this,FName("PlayEndTimelineSound") );
 	
-	OnTimelineFinished.BindUFunction(this,FName("PlayDoorSound") );
-	DoorTimeline.SetTimelineFinishedFunc(OnTimelineFinished);	
+	DoorTimeline.SetTimelineFinishedFunc(OnTimelineFinished);
+	DoorTimeline.AddEvent(0.f, OnTimelineStarted);
+	
 }
 
 // Called every frame
@@ -167,18 +172,6 @@ void AMovingDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifet
 
 void AMovingDoor::HandleDoorToggle()
 {
-	
-	if (AudioComponent)
-	{
-		if (bIsOpen) 
-		{
-			AudioComponent->SetSound(OpenDoorSound); 
-		}
-		else 
-		{
-			AudioComponent->SetSound(CloseDoorSound);
-		}
-	}
 
 	if (bIsOpen)
 	{
@@ -189,7 +182,32 @@ void AMovingDoor::HandleDoorToggle()
 		DoorTimeline.Reverse();
 	}
 }
-void AMovingDoor::PlayDoorSound() const
+
+//Setting sound on Timeline end based on door type
+void AMovingDoor::PlayEndTimelineSound() const
 {
-	AudioComponent->Play();
+	if (AudioComponent)
+	{
+		if (DoorType == EDoorType::Gate)
+		{
+			bIsOpen?AudioComponent->SetSound(OpenDoorSound) : AudioComponent->SetSound(CloseDoorSound);
+		}
+		else if (DoorType == EDoorType::Door)
+		{
+			bIsOpen?AudioComponent->SetSound(nullptr) : AudioComponent->SetSound(CloseDoorSound);
+		}
+		AudioComponent->Play();
+	}
+}
+//Setting sound on Timeline start based on door type
+void AMovingDoor::PlayBeginTimelineSound() const
+{
+
+	if (AudioComponent && DoorType == EDoorType::Door && bIsOpen)
+	{
+		AudioComponent->SetSound(OpenDoorSound);
+		AudioComponent->Play();
+		
+	}
+	
 }

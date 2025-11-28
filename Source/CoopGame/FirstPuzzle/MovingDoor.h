@@ -61,6 +61,8 @@ public:
 	// Timeline
 	FTimeline DoorTimeline;
 	FOnTimelineEvent OnTimelineFinished;
+	FOnTimelineEvent OnTimelineStarted;
+
 
 	// Speed of the door opening/closing animation
 	UPROPERTY(EditAnywhere, Category = "Door animation")
@@ -96,7 +98,10 @@ private:
 	
 	void HandleDoorToggle();
 	UFUNCTION()
-	void PlayDoorSound () const;
+	void PlayEndTimelineSound () const;
+	UFUNCTION()
+	void PlayBeginTimelineSound () const;
+
 
 	UPROPERTY(EditDefaultsOnly)
 	UAudioComponent* AudioComponent;
