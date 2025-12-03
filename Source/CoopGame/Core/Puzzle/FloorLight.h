@@ -6,7 +6,7 @@
 #include "GameFramework/Actor.h"
 #include "FloorLight.generated.h"
 
-class URectLightComponent;
+class USpotLightComponent;
 
 UCLASS()
 class COOPGAME_API AFloorLight : public AActor
@@ -26,7 +26,7 @@ private:
 	TObjectPtr<UStaticMeshComponent> StaticMesh;
 
 	UPROPERTY(EditDefaultsOnly)
-	TObjectPtr<URectLightComponent> RectLight;
+	TObjectPtr<USpotLightComponent> SpotLight;
 
 	UFUNCTION()
 	void HandleAlarmChanged(bool bNewState);
