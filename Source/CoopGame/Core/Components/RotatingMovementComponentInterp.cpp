@@ -26,19 +26,18 @@ void URotatingMovementComponentInterp::BeginPlay()
 void URotatingMovementComponentInterp::TickComponent(float DeltaTime, ELevelTick TickType,
 	FActorComponentTickFunction* ThisTickFunction)
 {
-	if (!ShouldSkipUpdate(DeltaTime))
+	AActor* Owner = GetOwner();
+	if (!Owner) return;
+	
+	if (Owner->HasAuthority())
 	{
-		AActor* Owner = GetOwner();
-		if (!Owner) return;
 		Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-		if (Owner->HasAuthority())
+		ReplicatedTargetRotation = Owner->GetActorRotation();
+	}
+	else
+	{
+		if (!ShouldSkipUpdate(DeltaTime))
 		{
-			//Replicate new rotation
-			ReplicatedTargetRotation = Owner->GetActorRotation();
-		}
-		else
-		{
-			// Client interpolation
 			FRotator CurrentRot = Owner->GetActorRotation();
 			FRotator SmoothedRot = FMath::RInterpTo(CurrentRot, ClientInterpolationTarget, DeltaTime, InterpSpeed);
 			Owner->SetActorRotation(SmoothedRot);
@@ -56,5 +55,5 @@ void URotatingMovementComponentInterp::GetLifetimeReplicatedProps(TArray<FLifeti
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	// Replicate ReplicatedTargetRotation from Server to Clients
-	DOREPLIFETIME(URotatingMovementComponentInterp, ReplicatedTargetRotation);
+	DOREPLIFETIME_CONDITION(URotatingMovementComponentInterp, ReplicatedTargetRotation, COND_SimulatedOnly);
 }
