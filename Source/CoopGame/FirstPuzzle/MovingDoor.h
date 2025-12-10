@@ -106,9 +106,9 @@ private:
 	UPROPERTY(EditDefaultsOnly)
 	UAudioComponent* AudioComponent;
 
-	UPROPERTY(EditInstanceOnly, Category = "Sounds")
+	UPROPERTY(VisibleAnywhere, Category = "Sounds")
 	USoundBase* OpenDoorSound;
-	UPROPERTY(EditInstanceOnly, Category= "Sounds")
+	UPROPERTY(VisibleAnywhere, Category= "Sounds")
 	USoundBase* CloseDoorSound;
 	
 };
