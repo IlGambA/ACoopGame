@@ -80,6 +80,9 @@ class COOPGAME_API ACharacterParentClass : public ACharacter
 	UPROPERTY()
 	TObjectPtr<UEnhancedInputLocalPlayerSubsystem> Subsystem;
 
+	UPROPERTY(EditAnywhere, Category = "SFX", meta = (AllowPrivateAccess = "true"))
+	USoundBase* JumpSound;
+
 	void ShowUIPrompt();
 	void HideUIPrompt();
 
@@ -102,6 +105,8 @@ protected:
 	
 	/** Called for interact input */
 	void Interact();
+	/** Called for Jump input */
+	void Jump();
 
 	/** Called when the game starts or when spawned */
 	virtual void BeginPlay() override;
