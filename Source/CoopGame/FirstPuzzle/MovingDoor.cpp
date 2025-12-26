@@ -2,31 +2,21 @@
 
 #include "MovingDoor.h"
 
-#include "Components/BoxComponent.h"
-#include "CoopGame/Characters/CharacterParentClass.h"
 #include "CoopGame/Core/CoopGameState.h"
-#include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
-
+#include "Kismet/GameplayStatics.h"
+#include "Components/AudioComponent.h"
 // Sets default values
 AMovingDoor::AMovingDoor()
 {
-	PrimaryActorTick.bCanEverTick = false;
-	
-	InteractionCollider = CreateDefaultSubobject<UBoxComponent>(TEXT("ColliderComponent"));
-	InteractionCollider->InitBoxExtent(FVector(30.0f, 30.0f, 30.0f));
-	InteractionCollider->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-	InteractionCollider->SetCollisionObjectType(ECollisionChannel::ECC_WorldDynamic);
-	InteractionCollider->SetCollisionResponseToAllChannels(ECollisionResponse::ECR_Ignore);
-	InteractionCollider->SetCollisionResponseToChannel(ECollisionChannel::ECC_Pawn, ECollisionResponse::ECR_Overlap);
-	InteractionCollider->OnComponentEndOverlap.AddDynamic(this, &AMovingDoor::OnInteractionBoxOverlapEnd);
-	
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
 	// Create the mesh component and set it as root coponent
 	DoorMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh Component"));
 	RootComponent = DoorMesh;
+	AudioComponent = CreateDefaultSubobject<UAudioComponent>(TEXT("Audio Component"));
+	AudioComponent->SetupAttachment(RootComponent);
 
 	// Initializate the status variables of the door. The initial staus of the door is closed and locked
 	bIsOpen = false;
@@ -92,40 +82,19 @@ void AMovingDoor::BeginPlay()
 	}
 
 
-	if (DoorType == EDoorType::Gate)
+	if (DoorType == EDoorType::Gate && HasAuthority())
 	{
 		OpenDoor();
 	}
+
+	//Binding timeline function
+	OnTimelineStarted.BindUFunction(this,FName("PlayBeginTimelineSound") );
+	OnTimelineFinished.BindUFunction(this,FName("PlayEndTimelineSound") );
+	
+	DoorTimeline.SetTimelineFinishedFunc(OnTimelineFinished);
+	DoorTimeline.AddEvent(0.f, OnTimelineStarted);
 	
 }
-
-void AMovingDoor::OnInteractionBoxOverlapEnd(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
-{
-	GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("OVERLAP END"));
-
-	ACharacterParentClass* OverlapCharacter = Cast<ACharacterParentClass>(OtherActor);
-	if (OverlapCharacter && DoorType == EDoorType::LevelDoor && bIsOpen && HasAuthority())
-	{
-		CloseDoor();
-
-		// Schedule Unload after 1 second
-		FTimerHandle TimerHandle;
-		GetWorldTimerManager().SetTimer(
-			TimerHandle,
-			this,
-			&AMovingDoor::UnloadPreviousLevel,
-			1.0f,    // delay
-			false    // don't loop
-		);
-	}
-}
-
-void AMovingDoor::UnloadPreviousLevel()
-{
-	FLatentActionInfo LatentInfo;
-	UGameplayStatics::UnloadStreamLevelBySoftObjectPtr(this, PreviousLevel, LatentInfo, false);
-}
-
 
 // Called every frame
 void AMovingDoor::Tick(float DeltaTime)
@@ -145,20 +114,8 @@ void AMovingDoor::OpenDoor()
 	{
 		return;
 	}
-	DoorTimeline.PlayFromStart();
-
 	bIsOpen = true;
-
-	if (DoorType == EDoorType::LevelDoor)
-	{
-		if (!IsValid(NextLevel.Get()))
-		{
-			NextLevel.LoadSynchronous();
-		}
-		FLatentActionInfo LatentInfo;
-		UGameplayStatics::LoadStreamLevel(this, NextLevel.ToSoftObjectPath().GetAssetFName(), true, false, LatentInfo);
-	}
-	
+	HandleDoorToggle();
 }
 
 // Close door function
@@ -168,9 +125,8 @@ void AMovingDoor::CloseDoor()
 	{
 		return;
 	}
-	DoorTimeline.Reverse();
-
 	bIsOpen = false;
+	HandleDoorToggle();
 }
 
 // Check if the door is open
@@ -200,10 +156,58 @@ void AMovingDoor::HandleAlarmChanged(bool bNewState)
 		
 	}
 }
+void AMovingDoor::OnRep_IsOpen()
+{
+	HandleDoorToggle();
+}
+
 
 // Replicated variables
 void AMovingDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AMovingDoor, bIsOpen);
+}
+
+
+void AMovingDoor::HandleDoorToggle()
+{
+
+	if (bIsOpen)
+	{
+		DoorTimeline.PlayFromStart();
+	}
+	else
+	{
+		DoorTimeline.Reverse();
+	}
+}
+
+//Setting sound on Timeline end based on door type
+void AMovingDoor::PlayEndTimelineSound() const
+{
+	if (AudioComponent)
+	{
+		if (DoorType == EDoorType::Gate)
+		{
+			bIsOpen?AudioComponent->SetSound(OpenDoorSound) : AudioComponent->SetSound(CloseDoorSound);
+		}
+		else if (DoorType == EDoorType::Door)
+		{
+			bIsOpen?AudioComponent->SetSound(nullptr) : AudioComponent->SetSound(CloseDoorSound);
+		}
+		AudioComponent->Play();
+	}
+}
+//Setting sound on Timeline start based on door type
+void AMovingDoor::PlayBeginTimelineSound() const
+{
+
+	if (AudioComponent && DoorType == EDoorType::Door && bIsOpen)
+	{
+		AudioComponent->SetSound(OpenDoorSound);
+		AudioComponent->Play();
+		
+	}
+	
 }

@@ -7,8 +7,7 @@
 #include "Components/TimelineComponent.h"
 #include "MovingDoor.generated.h"
 
-class UBoxComponent;
-
+class UAudioComponent;
 UENUM(BlueprintType)
 enum class EDoorOpenAxis : uint8
 {
@@ -22,7 +21,6 @@ enum class EDoorType : uint8
 {
 	Door UMETA(DisplayName="Door"),
 	Gate UMETA(DisplayName="Blocking Gate"),
-	LevelDoor UMETA(DisplayName="Level Door"),
 };
 
 UCLASS()
@@ -30,7 +28,7 @@ class COOPGAME_API AMovingDoor : public AActor
 {
 	GENERATED_BODY()
 	
-public:
+public:	
 	// Sets default values for this actor's properties
 	AMovingDoor();
 	
@@ -45,15 +43,6 @@ public:
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collider")
-	UBoxComponent* InteractionCollider;
-
-	void UnloadPreviousLevel();
-	
-	UFUNCTION()
-	void OnInteractionBoxOverlapEnd(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
-
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
@@ -71,6 +60,9 @@ public:
 
 	// Timeline
 	FTimeline DoorTimeline;
+	FOnTimelineEvent OnTimelineFinished;
+	FOnTimelineEvent OnTimelineStarted;
+
 
 	// Speed of the door opening/closing animation
 	UPROPERTY(EditAnywhere, Category = "Door animation")
@@ -85,15 +77,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Door animation")
 	EDoorOpenAxis OpenAxis = EDoorOpenAxis::X;
 
-	UPROPERTY(
-EditAnywhere, Category = "Door animation")
+	UPROPERTY(EditDefaultsOnly, Category = "Door animation")
 	EDoorType DoorType = EDoorType::Door;
-
-	UPROPERTY(EditAnywhere, Category = "Levels")
-	TSoftObjectPtr<UWorld> NextLevel;
-	
-	UPROPERTY(EditAnywhere, Category = "Levels")
-	TSoftObjectPtr<UWorld> PreviousLevel;
 
 	UFUNCTION()
 	void HandleProgress(float Value);
@@ -103,10 +88,27 @@ private:
 	UFUNCTION()
 	void HandleAlarmChanged(bool bNewState);
 
-	UPROPERTY(Replicated, EditAnywhere, Category = "Door animation")
+	UPROPERTY(Replicated, EditAnywhere, Category = "Door animation", ReplicatedUsing = OnRep_IsOpen)
 	bool bIsOpen;		// Open/Close door status
-
+	UFUNCTION()
+	void OnRep_IsOpen();
 	// Door Locations
 	FVector ClosedLocation;
 	FVector OpenLocation;
+	
+	void HandleDoorToggle();
+	UFUNCTION()
+	void PlayEndTimelineSound () const;
+	UFUNCTION()
+	void PlayBeginTimelineSound () const;
+
+
+	UPROPERTY(EditDefaultsOnly)
+	UAudioComponent* AudioComponent;
+
+	UPROPERTY(EditAnywhere, Category = "Sounds")
+	USoundBase* OpenDoorSound;
+	UPROPERTY(EditAnywhere, Category= "Sounds")
+	USoundBase* CloseDoorSound;
+	
 };

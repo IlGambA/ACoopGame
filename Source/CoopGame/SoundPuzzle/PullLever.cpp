@@ -1,5 +1,6 @@
 #include "PullLever.h"
 
+#include "AssetTypeActions/AssetDefinition_SoundBase.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TimelineComponent.h"
@@ -7,7 +8,7 @@
 #include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
 #include "CoopGame/SoundPuzzle/Piano.h"
 #include "Curves/CurveFloat.h"
-
+#include "Kismet/GameplayStatics.h"
 #include "CoopGame/Core/Puzzle/Utils.h"
 
 // Sets default values
@@ -41,12 +42,13 @@ void APullLever::ExecuteAction()
 		return;
 	}
 
-	// Start lever animation
+	// Start lever animation and playing sound
 	if (LeverTimeline && LeverCurve)
 	{
 		bIsAnimating = true;
 		SetActorTickEnabled(true);
 		LeverTimeline->PlayFromStart();
+		UGameplayStatics::PlaySoundAtLocation(this,LeverSound, GetActorLocation(), FRotator::ZeroRotator);
 	}
 
 	if (AgentPlayerControllerRef && PianoReference)
