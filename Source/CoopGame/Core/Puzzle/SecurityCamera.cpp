@@ -28,6 +28,15 @@ void ASecurityCamera::BeginPlay()
 {
 	Super::BeginPlay();
 
+	if (IsValid(RenderTargetPoolManager))
+	{
+		UE_LOG(LogTemp, Display, TEXT("RenderTargetPoolManager is valid"));
+	}
+	if (IsValid(CameraStaticMeshComponent))
+	{
+		UE_LOG(LogTemp, Display, TEXT("CameraStaticMeshComponent is valid"));
+	}
+	
 	if (CameraCaptureComponent && IsValid(RenderTargetPoolManager))
 	{
 		UTextureRenderTarget2D* AssignedTarget = Cast<ARenderTargetPoolManager>(UGameplayStatics::GetActorOfClass(this, ARenderTargetPoolManager::StaticClass()))->GetRenderTarget(SortingOrder); //RenderTargetPoolManager->GetDefaultObject<ARenderTargetPoolManager>()->GetRenderTarget(SortingOrder);
