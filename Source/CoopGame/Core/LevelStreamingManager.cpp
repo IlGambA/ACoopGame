@@ -1,0 +1,29 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#include "LevelStreamingManager.h"
+#include "Kismet/GameplayStatics.h"
+
+// Sets default values
+ALevelStreamingManager::ALevelStreamingManager()
+{
+	PrimaryActorTick.bCanEverTick = false;
+
+}
+
+void ALevelStreamingManager::RequestLoad(const TSoftObjectPtr<UWorld>& LevelToLoad) const
+{
+	if (LevelToLoad.IsValid())
+	{
+		UGameplayStatics::LoadStreamLevelBySoftObjectPtr(this, LevelToLoad, true, false, FLatentActionInfo());
+	}
+}
+
+void ALevelStreamingManager::RequestUnload(const TSoftObjectPtr<UWorld>& LevelToUnload) const
+{
+	if (LevelToUnload.IsValid())
+	{
+		UGameplayStatics::UnloadStreamLevelBySoftObjectPtr(this, LevelToUnload, FLatentActionInfo(), false);
+	}
+}
+
+
