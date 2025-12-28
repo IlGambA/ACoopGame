@@ -6,6 +6,7 @@
 #include "CoopGame/FirstPuzzle/MovingDoor.h"
 #include "LevelTransitionDoor.generated.h"
 
+class UBoxComponent;
 class ALevelStreamingManager;
 
 /**
@@ -17,6 +18,9 @@ class COOPGAME_API ALevelTransitionDoor : public AMovingDoor
 	GENERATED_BODY()
 
 public:
+
+	ALevelTransitionDoor();	
+	
 	UPROPERTY(EditInstanceOnly, Category="Level Streaming")
 	TSoftObjectPtr<UWorld> LevelToLoad;
 
@@ -24,6 +28,22 @@ public:
 	TSoftObjectPtr<UWorld> LevelToUnload;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Level Streaming")
-	TSubclassOf<ALevelStreamingManager> RenderTargetPoolManager = nullptr;
+	ALevelStreamingManager* LevelStreamingManager;
+	
+	virtual void OpenDoor() override;
+
+	UFUNCTION()
+	void OnFarSideEntered(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+	UFUNCTION()
+	void OnFarSideExited(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collider")
+	UBoxComponent* FarSideTrigger;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collider")
+	UBoxComponent* OneWayBlocker;
+
+protected:
+	virtual void BeginPlay() override;
 	
 };

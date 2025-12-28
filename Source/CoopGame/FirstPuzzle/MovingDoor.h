@@ -34,7 +34,7 @@ public:
 	
 	// Close and open door funtions
 	void CloseDoor();
-	void OpenDoor();
+	virtual void OpenDoor();
 
 	bool IsOpen();
 

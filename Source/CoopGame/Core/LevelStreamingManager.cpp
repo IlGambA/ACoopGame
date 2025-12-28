@@ -12,9 +12,13 @@ ALevelStreamingManager::ALevelStreamingManager()
 
 void ALevelStreamingManager::RequestLoad(const TSoftObjectPtr<UWorld>& LevelToLoad) const
 {
-	if (LevelToLoad.IsValid())
+	if (!LevelToLoad.IsNull())
 	{
 		UGameplayStatics::LoadStreamLevelBySoftObjectPtr(this, LevelToLoad, true, false, FLatentActionInfo());
+	}
+	else
+	{
+		UE_LOG(LogTemp, Error, TEXT("Invalid Level"));
 	}
 }
 
