@@ -86,9 +86,16 @@ void ALevelTransitionDoor::OnFarSideExited(UPrimitiveComponent* OverlappedComp, 
 	if (OtherActor && OtherActor->IsA(ACharacterParentClass::StaticClass())){
 		{
 			CloseDoor();
-			LevelStreamingManager->RequestUnload(LevelToUnload);
 		}
 	}
 }
 
+void ALevelTransitionDoor::PlayEndTimelineSound() const
+{
+	Super::PlayEndTimelineSound();
+	if (!bIsOpen)
+	{
+		LevelStreamingManager->RequestUnload(LevelToUnload);
+	}
+}
 

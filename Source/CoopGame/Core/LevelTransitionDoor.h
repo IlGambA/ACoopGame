@@ -43,6 +43,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collider")
 	UBoxComponent* OneWayBlocker;
 
+	virtual void PlayEndTimelineSound() const override;
+
 protected:
 	virtual void BeginPlay() override;
 	
