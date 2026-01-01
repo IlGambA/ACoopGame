@@ -82,6 +82,7 @@ void ALevelTransitionDoor::OnFarSideExited(UPrimitiveComponent* OverlappedComp, 
 
 	if (OtherActor && OtherActor->IsA(ACharacterParentClass::StaticClass())){
 		{
+			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, "HERE 1");
 			CloseDoor();
 		}
 	}
@@ -89,9 +90,11 @@ void ALevelTransitionDoor::OnFarSideExited(UPrimitiveComponent* OverlappedComp, 
 
 void ALevelTransitionDoor::PlayEndTimelineSound() const
 {
+	GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, "HERE 2");
 	Super::PlayEndTimelineSound();
 	if (!bIsOpen)
 	{
+		GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, "HERE 3");
 		LevelStreamingManager->RequestUnload(LevelToUnload);
 	}
 }
