@@ -27,15 +27,6 @@ ASecurityCamera::ASecurityCamera()
 void ASecurityCamera::BeginPlay()
 {
 	Super::BeginPlay();
-
-	if (IsValid(RenderTargetPoolManager))
-	{
-		UE_LOG(LogTemp, Display, TEXT("RenderTargetPoolManager is valid"));
-	}
-	if (IsValid(CameraStaticMeshComponent))
-	{
-		UE_LOG(LogTemp, Display, TEXT("CameraStaticMeshComponent is valid"));
-	}
 	
 	if (CameraCaptureComponent && IsValid(RenderTargetPoolManager))
 	{

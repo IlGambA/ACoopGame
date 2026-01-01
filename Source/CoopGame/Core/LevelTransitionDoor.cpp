@@ -10,7 +10,7 @@
 void ALevelTransitionDoor::BeginPlay()
 {
 	Super::BeginPlay();
-	LevelStreamingManager = Cast<ALevelStreamingManager>(UGameplayStatics::GetActorOfClass(this, ALevelStreamingManager::StaticClass()));
+	//LevelStreamingManager = Cast<ALevelStreamingManager>(UGameplayStatics::GetActorOfClass(this, ALevelStreamingManager::StaticClass()));
 
 	FarSideTrigger->SetCollisionProfileName("Trigger");
 	FarSideTrigger->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
@@ -51,12 +51,11 @@ void ALevelTransitionDoor::OpenDoor()
 	if (!HasAuthority()) return;
 	if (IsValid(LevelStreamingManager))
 	{
-		UE_LOG(LogTemp, Display, TEXT("Level Streaming Manager opened"));
 		LevelStreamingManager->RequestLoad(LevelToLoad);
 	}
 	else
 	{
-		UE_LOG(LogTemp, Error, TEXT("LevelStreamingManager is null"));
+		UE_LOG(LogTemp, Error, TEXT("LevelStreamingManager is null or invalid"));
 	}
 	
 }
@@ -64,8 +63,6 @@ void ALevelTransitionDoor::OpenDoor()
 void ALevelTransitionDoor::OnFarSideEntered(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
 	int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-
-	UE_LOG(LogTemp, Display, TEXT("Door Collision!"));
 	
 	if (!HasAuthority()) return;
 
