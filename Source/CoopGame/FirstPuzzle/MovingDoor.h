@@ -31,23 +31,29 @@ class COOPGAME_API AMovingDoor : public AActor
 public:	
 	// Sets default values for this actor's properties
 	AMovingDoor();
-	
 	// Close and open door funtions
 	void CloseDoor();
 	virtual void OpenDoor();
-
 	bool IsOpen();
-
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+	
 	void HandleDoorToggle();
+	
 	UFUNCTION()
 	virtual void PlayEndTimelineSound () const;
+	
 	UFUNCTION()
 	void PlayBeginTimelineSound () const;
+	
+	UFUNCTION()
+	void HandleProgress(float Value);
+	
+	UFUNCTION()
+	virtual void ApplyDoorTransform(float Alpha);
 
 	UPROPERTY(Replicated, EditAnywhere, Category = "Door animation", ReplicatedUsing = OnRep_IsOpen)
 	bool bIsOpen;		// Open/Close door status
@@ -88,9 +94,6 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Door animation")
 	EDoorType DoorType = EDoorType::Door;
-
-	UFUNCTION()
-	void HandleProgress(float Value);
 
 private:
 

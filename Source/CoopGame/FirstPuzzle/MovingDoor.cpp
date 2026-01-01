@@ -137,7 +137,12 @@ bool AMovingDoor::IsOpen()
 
 void AMovingDoor::HandleProgress(float Value)
 {
-	FVector NewLocation = FMath::Lerp(ClosedLocation, OpenLocation, Value);
+	ApplyDoorTransform(Value);
+}
+
+void AMovingDoor::ApplyDoorTransform(float Alpha)
+{
+	FVector NewLocation = FMath::Lerp(ClosedLocation, OpenLocation, Alpha);
 	DoorMesh->SetWorldLocation(NewLocation);
 }
 
