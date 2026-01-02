@@ -10,8 +10,7 @@
 void ALevelTransitionDoor::BeginPlay()
 {
 	Super::BeginPlay();
-	//LevelStreamingManager = Cast<ALevelStreamingManager>(UGameplayStatics::GetActorOfClass(this, ALevelStreamingManager::StaticClass()));
-
+	
 	FarSideTrigger->SetCollisionProfileName("Trigger");
 	FarSideTrigger->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	FarSideTrigger->SetCollisionObjectType(ECollisionChannel::ECC_WorldDynamic);
