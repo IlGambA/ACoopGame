@@ -21,6 +21,7 @@ enum class EDoorType : uint8
 {
 	Door UMETA(DisplayName="Door"),
 	Gate UMETA(DisplayName="Blocking Gate"),
+	DoubleSlide UMETA(DisplayName="Double Slide"),
 };
 
 UCLASS()

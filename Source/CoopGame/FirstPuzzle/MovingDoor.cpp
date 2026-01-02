@@ -82,7 +82,7 @@ void AMovingDoor::BeginPlay()
 	}
 
 
-	if (DoorType == EDoorType::Gate && HasAuthority())
+	if ((DoorType == EDoorType::Gate || DoorType == EDoorType::DoubleSlide) && HasAuthority())
 	{
 		OpenDoor();
 	}
