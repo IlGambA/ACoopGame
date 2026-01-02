@@ -101,9 +101,12 @@ void AKeypad::Server_CheckCode_Implementation(const TArray<int8>& Array)
 			GenerateNewCode();
 		}
 
-		if (IsValid(TargetDoor) && TargetDoor->DoorType == EDoorType::Gate)
+		for (AMovingDoor* const& TargetDoor : TargetDoors)
 		{
-			Cast<ACoopGameState>(GetWorld()->GetGameState())->SetAlarm(false);
+			if (IsValid(TargetDoor))
+			{
+				Cast<ACoopGameState>(GetWorld()->GetGameState())->SetAlarm(false);
+			}
 		}
 	}
 }
@@ -164,17 +167,23 @@ void AKeypad::OpenDoor()
 {
 	if (!HasAuthority())
 		return;
+	
+	if (TargetDoors.Num() <= 0)
+		return;
 
-	if (TargetDoor)
+	for (AMovingDoor* const& TargetDoor : TargetDoors)
 	{
-		if (!TargetDoor->IsOpen())
+		if (TargetDoor)
 		{
-			TargetDoor->OpenDoor();
+			if (!TargetDoor->IsOpen())
+			{
+				TargetDoor->OpenDoor();
+			}
 		}
-	}
-	else
-	{
-		UE_LOG(LogTemp, Warning, TEXT("TargetDoor not assigned!"));
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("TargetDoor not assigned!"));
+		}
 	}
 }
 

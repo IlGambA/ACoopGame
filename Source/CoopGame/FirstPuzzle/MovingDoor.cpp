@@ -82,7 +82,7 @@ void AMovingDoor::BeginPlay()
 	}
 
 
-	if ((DoorType == EDoorType::Gate || DoorType == EDoorType::DoubleSlide) && HasAuthority())
+	if ((DoorType == EDoorType::Gate) && HasAuthority())
 	{
 		OpenDoor();
 	}
@@ -123,10 +123,8 @@ void AMovingDoor::CloseDoor()
 {
 	if (!HasAuthority() || !bIsOpen)
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, "HERE 5");
 		return;
 	}
-	GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, "HERE 6");
 	bIsOpen = false;
 	HandleDoorToggle();
 }
@@ -177,12 +175,10 @@ void AMovingDoor::HandleDoorToggle()
 	
 	if (bIsOpen)
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, "HERE 7");
 		DoorTimeline.PlayFromStart();
 	}
 	else
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, "HERE 8");
 		DoorTimeline.Reverse();
 	}
 }
@@ -190,7 +186,6 @@ void AMovingDoor::HandleDoorToggle()
 //Setting sound on Timeline end based on door type
 void AMovingDoor::PlayEndTimelineSound() const
 {
-	GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, "HERE 9");
 	if (AudioComponent)
 	{
 		if (DoorType == EDoorType::Gate)
@@ -199,7 +194,6 @@ void AMovingDoor::PlayEndTimelineSound() const
 		}
 		else if (DoorType == EDoorType::Door)
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Cyan, "HERE 10");
 			bIsOpen?AudioComponent->SetSound(nullptr) : AudioComponent->SetSound(CloseDoorSound);
 		}
 		AudioComponent->Play();
