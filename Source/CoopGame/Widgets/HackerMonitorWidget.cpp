@@ -28,7 +28,7 @@ void UHackerMonitorWidget::NativeConstruct()
 	}
 	if (ExitButton)
 	{
-		ExitButton->OnClicked.AddDynamic(this, &UHackerMonitorWidget::OnExitButtonClicked);
+		ExitButton->OnReleased.AddDynamic(this, &UHackerMonitorWidget::OnExitButtonReleased);
 		ExitButton->SetVisibility(ESlateVisibility::Collapsed);
 	}
 	
@@ -53,7 +53,7 @@ void UHackerMonitorWidget::OnPianoButtonPressed()
 	SwitchToWidget(2);
 }
 
-void UHackerMonitorWidget::OnExitButtonClicked()
+void UHackerMonitorWidget::OnExitButtonReleased()
 {
 	ExitButton->SetVisibility(ESlateVisibility::Collapsed);
 	WidgetSwitcher->SetVisibility(ESlateVisibility::Collapsed);

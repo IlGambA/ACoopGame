@@ -67,7 +67,7 @@ private:
 	void OnPianoButtonPressed();
 	
 	UFUNCTION()
-	void OnExitButtonClicked();
+	void OnExitButtonReleased();
 	
 	UFUNCTION()
 	void SwitchToWidget(int32 WidgetIndex);
