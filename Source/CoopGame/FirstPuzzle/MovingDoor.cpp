@@ -30,7 +30,7 @@ void AMovingDoor::BeginPlay()
 	{
 		GameStateRef->OnAlarmChanged.AddDynamic(this, &AMovingDoor::HandleAlarmChanged);
 	}
-	ClosedLocation = GetActorLocation();
+	ClosedLocation = DoorMesh->GetComponentLocation();
 	//Convert local space vector to world space vector so that the door can move correctly in the world
 	if (FixedOffsetMovement)
 	{
@@ -82,7 +82,7 @@ void AMovingDoor::BeginPlay()
 	}
 
 
-	if (DoorType == EDoorType::Gate && HasAuthority())
+	if ((DoorType == EDoorType::Gate) && HasAuthority())
 	{
 		OpenDoor();
 	}
@@ -138,7 +138,7 @@ bool AMovingDoor::IsOpen()
 void AMovingDoor::HandleProgress(float Value)
 {
 	FVector NewLocation = FMath::Lerp(ClosedLocation, OpenLocation, Value);
-	SetActorLocation(NewLocation);
+	DoorMesh->SetWorldLocation(NewLocation);
 }
 
 void AMovingDoor::HandleAlarmChanged(bool bNewState)
@@ -172,7 +172,7 @@ void AMovingDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifet
 
 void AMovingDoor::HandleDoorToggle()
 {
-
+	
 	if (bIsOpen)
 	{
 		DoorTimeline.PlayFromStart();

@@ -20,7 +20,10 @@ UCLASS()
 class COOPGAME_API UHackerLaserPuzzleWidget : public UGameWidgetParentClass
 {
 	GENERATED_BODY()
-		
+public:
+	UFUNCTION(BlueprintCallable)
+	void InitializeCameras();
+private:
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
 	
@@ -43,6 +46,7 @@ class COOPGAME_API UHackerLaserPuzzleWidget : public UGameWidgetParentClass
 	TArray<TObjectPtr<ASecurityCamera>> SecurityCameras;
 
 	int32 CameraFeedIndex;
+	bool bHasInitializedCameraFeed = false;
 
 	UFUNCTION(BlueprintCallable, Category="Security Feeds")
 	void SetFeed();

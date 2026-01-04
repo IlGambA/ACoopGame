@@ -45,6 +45,7 @@ void UHackerMonitorWidget::OnKeypadButtonPressed()
 
 void UHackerMonitorWidget::OnCameraButtonPressed()
 {
+	Cast<UHackerLaserPuzzleWidget>(HackerLaserPuzzleWidgetInstance)->InitializeCameras();
 	SwitchToWidget(1);
 }
 
