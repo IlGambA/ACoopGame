@@ -79,4 +79,7 @@ private:
 
 	UPROPERTY()
 	TEnumAsByte<ETimelineDirection::Type> TimelineDirection;
+	
+	UPROPERTY(EditDefaultsOnly,Category = "Sounds")
+	USoundBase* LeverSound;
 };

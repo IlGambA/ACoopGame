@@ -69,7 +69,7 @@ void UHackerLaserPuzzleWidget::SetFeed()
 		CameraFeedIndex = 0;
 	}
 
-	ShownCameraText->SetText(FText::FromString("Displaying Camera: " + FString::FromInt(CameraFeedIndex + 1)));
+	ShownCameraText->SetText(FText::FromString(FString::FromInt(CameraFeedIndex + 1)));
 
 	for (ASecurityCamera* Camera : SecurityCameras)
 	{

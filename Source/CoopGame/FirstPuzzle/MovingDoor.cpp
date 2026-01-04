@@ -4,7 +4,8 @@
 
 #include "CoopGame/Core/CoopGameState.h"
 #include "Net/UnrealNetwork.h"
-
+#include "Kismet/GameplayStatics.h"
+#include "Components/AudioComponent.h"
 // Sets default values
 AMovingDoor::AMovingDoor()
 {
@@ -14,6 +15,8 @@ AMovingDoor::AMovingDoor()
 	// Create the mesh component and set it as root coponent
 	DoorMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh Component"));
 	RootComponent = DoorMesh;
+	AudioComponent = CreateDefaultSubobject<UAudioComponent>(TEXT("Audio Component"));
+	AudioComponent->SetupAttachment(RootComponent);
 
 	// Initializate the status variables of the door. The initial staus of the door is closed and locked
 	bIsOpen = false;
@@ -79,10 +82,17 @@ void AMovingDoor::BeginPlay()
 	}
 
 
-	if (DoorType == EDoorType::Gate)
+	if (DoorType == EDoorType::Gate && HasAuthority())
 	{
 		OpenDoor();
 	}
+
+	//Binding timeline function
+	OnTimelineStarted.BindUFunction(this,FName("PlayBeginTimelineSound") );
+	OnTimelineFinished.BindUFunction(this,FName("PlayEndTimelineSound") );
+	
+	DoorTimeline.SetTimelineFinishedFunc(OnTimelineFinished);
+	DoorTimeline.AddEvent(0.f, OnTimelineStarted);
 	
 }
 
@@ -104,9 +114,8 @@ void AMovingDoor::OpenDoor()
 	{
 		return;
 	}
-	DoorTimeline.PlayFromStart();
-
 	bIsOpen = true;
+	HandleDoorToggle();
 }
 
 // Close door function
@@ -116,9 +125,8 @@ void AMovingDoor::CloseDoor()
 	{
 		return;
 	}
-	DoorTimeline.Reverse();
-
 	bIsOpen = false;
+	HandleDoorToggle();
 }
 
 // Check if the door is open
@@ -148,10 +156,58 @@ void AMovingDoor::HandleAlarmChanged(bool bNewState)
 		
 	}
 }
+void AMovingDoor::OnRep_IsOpen()
+{
+	HandleDoorToggle();
+}
+
 
 // Replicated variables
 void AMovingDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AMovingDoor, bIsOpen);
+}
+
+
+void AMovingDoor::HandleDoorToggle()
+{
+
+	if (bIsOpen)
+	{
+		DoorTimeline.PlayFromStart();
+	}
+	else
+	{
+		DoorTimeline.Reverse();
+	}
+}
+
+//Setting sound on Timeline end based on door type
+void AMovingDoor::PlayEndTimelineSound() const
+{
+	if (AudioComponent)
+	{
+		if (DoorType == EDoorType::Gate)
+		{
+			bIsOpen?AudioComponent->SetSound(OpenDoorSound) : AudioComponent->SetSound(CloseDoorSound);
+		}
+		else if (DoorType == EDoorType::Door)
+		{
+			bIsOpen?AudioComponent->SetSound(nullptr) : AudioComponent->SetSound(CloseDoorSound);
+		}
+		AudioComponent->Play();
+	}
+}
+//Setting sound on Timeline start based on door type
+void AMovingDoor::PlayBeginTimelineSound() const
+{
+
+	if (AudioComponent && DoorType == EDoorType::Door && bIsOpen)
+	{
+		AudioComponent->SetSound(OpenDoorSound);
+		AudioComponent->Play();
+		
+	}
+	
 }
