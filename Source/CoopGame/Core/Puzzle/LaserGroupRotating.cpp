@@ -47,8 +47,7 @@ void ALaserGroupRotating::OnConstruction(const FTransform& Transform)
 
     PreviewFakeISMC->SetStaticMesh(PreviewMesh);
     if (PreviewMaterialFake) PreviewFakeISMC->SetMaterial(0, PreviewMaterialFake);
-
-    // 3. Genera l'anteprima in base al layout
+	
     int32 TotalCount = LaserPattern.Num();
     
     for (int32 i = 0; i < TotalCount; i++)

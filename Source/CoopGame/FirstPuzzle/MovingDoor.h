@@ -21,6 +21,7 @@ enum class EDoorType : uint8
 {
 	Door UMETA(DisplayName="Door"),
 	Gate UMETA(DisplayName="Blocking Gate"),
+	DoubleSlide UMETA(DisplayName="Double Slide"),
 };
 
 UCLASS()
@@ -34,7 +35,7 @@ public:
 	
 	// Close and open door funtions
 	void CloseDoor();
-	void OpenDoor();
+	virtual void OpenDoor();
 
 	bool IsOpen();
 
@@ -43,6 +44,15 @@ public:
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+	void HandleDoorToggle();
+	UFUNCTION()
+	virtual void PlayEndTimelineSound () const;
+	UFUNCTION()
+	void PlayBeginTimelineSound () const;
+
+	UPROPERTY(Replicated, EditAnywhere, Category = "Door animation", ReplicatedUsing = OnRep_IsOpen)
+	bool bIsOpen;		// Open/Close door status
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
@@ -87,20 +97,11 @@ private:
 
 	UFUNCTION()
 	void HandleAlarmChanged(bool bNewState);
-
-	UPROPERTY(Replicated, EditAnywhere, Category = "Door animation", ReplicatedUsing = OnRep_IsOpen)
-	bool bIsOpen;		// Open/Close door status
 	UFUNCTION()
 	void OnRep_IsOpen();
 	// Door Locations
 	FVector ClosedLocation;
 	FVector OpenLocation;
-	
-	void HandleDoorToggle();
-	UFUNCTION()
-	void PlayEndTimelineSound () const;
-	UFUNCTION()
-	void PlayBeginTimelineSound () const;
 
 
 	UPROPERTY(EditDefaultsOnly)
