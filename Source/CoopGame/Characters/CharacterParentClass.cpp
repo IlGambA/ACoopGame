@@ -16,10 +16,11 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "InputAction.h"
+#include "AssetTypeActions/AssetDefinition_SoundBase.h"
 #include "Components/WidgetInteractionComponent.h"
 #include "CoopGame/Core/PlayerControllers/CoopPlayerController.h"
 #include "CoopGame/Widgets/GameMenuWidget.h"
-
+#include  "Kismet/GameplayStatics.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
@@ -186,6 +187,15 @@ void ACharacterParentClass::SetupPlayerInputComponent(UInputComponent* PlayerInp
 		UE_LOG(LogTemplateCharacter, Error, TEXT("'%s' Failed to find an Enhanced Input component! This template is built to use the Enhanced Input system. If you intend to use the legacy system, then you will need to update this C++ file."), *GetNameSafe(this));
 	}
 }
+void ACharacterParentClass::Jump()
+{
+	Super::Jump();
+	if (JumpSound && CanJump())
+	{
+		UGameplayStatics::PlaySound2D(this, JumpSound);
+	}
+}
+
 void ACharacterParentClass::OnLeftClickPressed()
 {
 	if (WidgetInteractionComp)

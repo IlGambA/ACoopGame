@@ -42,7 +42,7 @@ public:
 
 	// Target actor reference
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TARGET DOOR REFERENCE")
-	AMovingDoor* TargetDoor;
+	TArray<AMovingDoor*> TargetDoors;
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
