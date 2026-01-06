@@ -194,7 +194,7 @@ void AMovingDoor::PlayEndTimelineSound() const
 void AMovingDoor::PlayBeginTimelineSound() const
 {
 
-	if (AudioComponent && DoorType == EDoorType::Door)
+	if (AudioComponent && DoorType == EDoorType::Door || DoorType == EDoorType::DoubleSlide)
 	{
 		bIsOpen?AudioComponent->SetSound(OpenDoorSound) : AudioComponent->SetSound(CloseDoorSound);
 		AudioComponent->Play();
