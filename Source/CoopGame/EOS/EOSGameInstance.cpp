@@ -8,6 +8,7 @@
 #include "OnlineSessionSettings.h"
 #include "OnlineSubsystemUtils.h"
 #include "CoopGame/Widgets/InvitePopup.h"
+#include "Kismet/GameplayStatics.h"
 #include "Math/UnrealMathUtility.h"
 #include "UObject/SoftObjectPath.h"
 
@@ -158,6 +159,11 @@ void UEOSGameInstance::ReturnToMainMenu()
 {
     APlayerController* PC = GetFirstLocalPlayerController(GetWorld());
     if (!PC) return;
+    
+    UGameplayStatics::SetGamePaused(GetWorld(), false);
+    FInputModeGameOnly InputMode;
+    PC->SetInputMode(InputMode);
+    PC->bShowMouseCursor = false;
     
     if (bIsHost)
     {
