@@ -12,6 +12,24 @@ void UHackerPianoWidget::NativeConstruct()
 	Super::NativeConstruct();
 }
 
+void UHackerPianoWidget::NativePreConstruct()
+{
+	Super::NativePreConstruct();
+	//Only for Design in Editor
+	if (IsDesignTime() && bShowDebugScaleInEditor)
+	{
+		TArray<int8> DebugSequence;
+		const int32 StartIndex = static_cast<int32>(Notes::DO_1);
+		const int32 EndIndex   = static_cast<int32>(Notes::SI_2);
+
+		for (int32 i = StartIndex; i <= EndIndex; i++) 
+		{
+			DebugSequence.Add(static_cast<int8>(i));
+		}
+		SetNotes(DebugSequence);
+	}
+}
+
 void UHackerPianoWidget::SetNotes(const TArray<int8>& NoteSequence)
 {
 	if (!IsValid(NoteTexture) || !IsValid(FlatNoteTexture))
@@ -35,7 +53,7 @@ void UHackerPianoWidget::SetNotes(const TArray<int8>& NoteSequence)
 				NoteBoxes[i]->SetDesiredSizeOverride(V.bIsFlat ? FVector2D(128,128) : FVector2D(64,64));
 				NoteBoxes[i]->SetBrushFromTexture(V.bIsFlat ? FlatNoteTexture : NoteTexture);
 				NoteBoxes[i]->SetVisibility(ESlateVisibility::Visible);
-				HSlot->SetPadding(FMargin(0.f, V.StaffIndex * -42.5f, 0.f, 0.f));
+				HSlot->SetPadding(FMargin(0.f, V.StaffIndex * (-GlobalNoteVerticalOffset), 0.f, 0.f));
 			}
 			else
 			{
@@ -111,10 +129,9 @@ void UHackerPianoWidget::ResetTimer()
 
 float UHackerPianoWidget::GetNoteOffset(Notes Note)
 {
-	constexpr float SemitoneStep = 42.5f;
 	int32 CenterIndex = static_cast<int32>(Notes::SI_1);
 	int32 SemitoneOffset = static_cast<int32>(Note) - CenterIndex;
-	return SemitoneOffset * -SemitoneStep;
+	return SemitoneOffset * -GlobalNoteVerticalOffset;
 }
 
 TOptional<FNoteVisualInfo> UHackerPianoWidget::GetNoteVisualInfo(Notes Note)

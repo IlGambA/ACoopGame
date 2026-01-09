@@ -1,15 +1,10 @@
 #include "PullLever.h"
-
-#include "AssetTypeActions/AssetDefinition_SoundBase.h"
-#include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TimelineComponent.h"
-#include "CoopGame/Characters/Agent/AgentCharacter.h"
 #include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
 #include "CoopGame/SoundPuzzle/Piano.h"
 #include "Curves/CurveFloat.h"
 #include "Kismet/GameplayStatics.h"
-#include "CoopGame/Core/Puzzle/Utils.h"
 
 // Sets default values
 APullLever::APullLever()
@@ -32,7 +27,6 @@ APullLever::APullLever()
 	// Initialize animation properties
 	LeverPullAngle = 45.0f;
 	bIsAnimating = false;
-
 }
 
 void APullLever::ExecuteAction()
@@ -56,10 +50,12 @@ void APullLever::ExecuteAction()
 		const TArray<int8> PuzzleSolution = PianoReference->GetPuzzleSolution();
 		AgentPlayerControllerRef->SendArrayCode(PuzzleSolution, GameUserWidget::None);
 		
+#if !UE_BUILD_SHIPPING
 		if (GEngine)
 		{
 			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, TEXT("SendPuzzleSolution Piano"));
 		}
+#endif
 	}
 }
 
