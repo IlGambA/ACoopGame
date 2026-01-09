@@ -87,10 +87,6 @@ void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>
                 return;
             }
             HackerSoundDisplay->SetNotes(Array); //DA MODIFICARE
-            break;
-        }
-        case GameUserWidget::None:
-        {
             HackerMonitor->TriggerAudioSequenceForClient(this,Array);
             break;
         }

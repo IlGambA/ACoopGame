@@ -48,8 +48,8 @@ void APullLever::ExecuteAction()
 	if (AgentPlayerControllerRef && PianoReference)
 	{
 		const TArray<int8> PuzzleSolution = PianoReference->GetPuzzleSolution();
-		AgentPlayerControllerRef->SendArrayCode(PuzzleSolution, GameUserWidget::None);
-		
+		AgentPlayerControllerRef->SendArrayCode(PuzzleSolution, GameUserWidget::SoundPuzzleWidget);
+
 #if !UE_BUILD_SHIPPING
 		if (GEngine)
 		{
