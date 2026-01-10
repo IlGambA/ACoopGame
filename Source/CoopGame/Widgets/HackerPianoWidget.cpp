@@ -30,7 +30,7 @@ void UHackerPianoWidget::NativePreConstruct()
 	}
 }
 
-void UHackerPianoWidget::SetNotes(const TArray<int8>& NoteSequence)
+void UHackerPianoWidget::SetNotes(const TArray<int8>& NoteSequence, FLinearColor NoteColor)
 {
 	if (!IsValid(NoteTexture) || !IsValid(FlatNoteTexture))
 	{
@@ -38,7 +38,7 @@ void UHackerPianoWidget::SetNotes(const TArray<int8>& NoteSequence)
 		return;
 	}
 
-	CreateNotes(NoteSequence.Num());
+	CreateNotes(NoteSequence.Num(), NoteColor);
 
 	for (int32 i = 0; i < NoteSequence.Num(); i++)
 	{
@@ -66,7 +66,7 @@ void UHackerPianoWidget::SetNotes(const TArray<int8>& NoteSequence)
 
 
 
-void UHackerPianoWidget::CreateNotes(int Size)
+void UHackerPianoWidget::CreateNotes(int Size, FLinearColor NoteColor)
 {
 	NoteSequenceContainer->ClearChildren();
 	NoteBorders.Reset();
@@ -78,7 +78,7 @@ void UHackerPianoWidget::CreateNotes(int Size)
 		UImage* NoteImage = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
 		
 		NoteImage->SetBrushFromTexture(nullptr); 
-
+		NoteImage->SetColorAndOpacity(NoteColor);
 		Border->SetDesiredSizeScale(FVector2D(512.f, 512.f));
 		Border->SetBrushColor(FLinearColor::Transparent);
 		Border->SetHorizontalAlignment(HAlign_Center);

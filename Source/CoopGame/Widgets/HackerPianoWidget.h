@@ -52,9 +52,9 @@ public:
 	UTexture2D* FlatNoteTexture;
 	
 	UFUNCTION()
-	void SetNotes(const TArray<int8>& NoteSequence);
+	void SetNotes(const TArray<int8>& NoteSequence, FLinearColor NoteColor = FLinearColor::White);
 	UFUNCTION()
-	void CreateNotes(int Size);
+	void CreateNotes(int Size, FLinearColor NoteColor = FLinearColor::White);
 	UFUNCTION()
 	void UpdateFade();
 	UFUNCTION()
