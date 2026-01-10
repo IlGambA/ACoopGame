@@ -36,7 +36,11 @@ ALaserGroupRotating::ALaserGroupRotating()
 void ALaserGroupRotating::OnConstruction(const FTransform& Transform)
 {
     Super::OnConstruction(Transform);
-	
+#if !UE_BUILD_SHIPPING
+	if (!PreviewRealISMC || !PreviewFakeISMC)
+	{
+		return;
+	}
     PreviewRealISMC->ClearInstances();
     PreviewFakeISMC->ClearInstances();
 
@@ -64,6 +68,7 @@ void ALaserGroupRotating::OnConstruction(const FTransform& Transform)
             PreviewFakeISMC->AddInstance(InstanceTransform);
         }
     }
+#endif
 }
 
 void ALaserGroupRotating::BeginPlay()
