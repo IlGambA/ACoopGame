@@ -2,12 +2,13 @@
 
 #include "LevelStreamingManager.h"
 #include "Kismet/GameplayStatics.h"
+#include"Net/UnrealNetwork.h"
 
 // Sets default values
 ALevelStreamingManager::ALevelStreamingManager()
 {
 	PrimaryActorTick.bCanEverTick = false;
-
+	
 }
 
 void ALevelStreamingManager::RequestLoad(const TSoftObjectPtr<UWorld>& LevelToLoad) const
@@ -22,12 +23,17 @@ void ALevelStreamingManager::RequestLoad(const TSoftObjectPtr<UWorld>& LevelToLo
 	}
 }
 
-void ALevelStreamingManager::RequestUnload(const TSoftObjectPtr<UWorld>& LevelToUnload) const
+void ALevelStreamingManager::RequestUnload(const TSoftObjectPtr<UWorld>& LevelToUnload) 
 {
 	if (LevelToUnload.IsValid())
 	{
 		UGameplayStatics::UnloadStreamLevelBySoftObjectPtr(this, LevelToUnload, FLatentActionInfo(), false);
+		bHasInitializedCameraFeed = false;
 	}
 }
-
+void ALevelStreamingManager::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(ALevelStreamingManager, bHasInitializedCameraFeed);
+}
 
