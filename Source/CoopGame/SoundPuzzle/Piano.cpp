@@ -2,6 +2,8 @@
 
 
 #include "Piano.h"
+
+#include "CoopGame/Core/GameModes/GameplayGameMode.h"
 #include "CoopGame/Core/Puzzle/SoundPlatform.h"
 #include "CoopGame/Core/Puzzle/Utils.h"
 #include "CoopGame/FirstPuzzle/MovingDoor.h"
@@ -26,7 +28,7 @@ void APiano::BeginPlay()
 		NoteArray.Init(Notes::None, PuzzleSolution.Num());
 		TArray<int8> Temp = Utils::ConvertArrayToInt8(PuzzleSolution);
 		UE_LOG(LogTemp, Warning, TEXT("Size PuzzleSolution: %d"), PuzzleSolution.Num());
-
+		GameModeRef = Cast<AGameplayGameMode>(GetWorld()->GetAuthGameMode());
 		//Utils::DebugShowCode(Temp, "Piano Solution: ");
 	}
 }
@@ -56,7 +58,7 @@ void APiano::AddNote(Notes NoteID)
 			{
 				MovingDoor->OpenDoor();
 			}
-			
+			GetWorld()->GetTimerManager().ClearTimer(GameModeRef->CountdownTimerHandle);
 			GetWorld()->GetTimerManager().ClearTimer(TimerHandler); //Deleting timer to avoid array erasing
 		}
 }

@@ -8,6 +8,7 @@
 #include "Net/UnrealNetwork.h"
 #include "Piano.generated.h"
 
+class AGameplayGameMode;
 class AMovingDoor;
 class Utils;
 class UMelodiesDataTable;
@@ -23,7 +24,9 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
-
+	
+	UPROPERTY()
+	AGameplayGameMode* GameModeRef;
 public:	
 	void AddNote(Notes);
 

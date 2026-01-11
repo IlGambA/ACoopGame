@@ -18,6 +18,7 @@ public:
 	AGameplayGameMode();
 	void TickCountdown();
 	void OnTimerExpired();
+	FTimerHandle CountdownTimerHandle;
 	
 protected:
 	virtual void BeginPlay() override;
@@ -53,7 +54,7 @@ protected:
 private:
 	int32 DevelopmentPlayerCounter = 0;
 	TSubclassOf<APlayerController> GetPlayerControllerClassForIndex(int32 PlayerIndex);
-	FTimerHandle CountdownTimerHandle;
+	
 	
 	UPROPERTY(EditDefaultsOnly, Category = "DEBUG")
 	bool bIsHackerServer;
