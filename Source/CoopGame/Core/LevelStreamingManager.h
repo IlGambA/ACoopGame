@@ -14,8 +14,10 @@ class COOPGAME_API ALevelStreamingManager : public AActor
 public:	
 	ALevelStreamingManager();
 	void RequestLoad(const TSoftObjectPtr<UWorld>& LevelToLoad) const;
-	void RequestUnload(const TSoftObjectPtr<UWorld>& LevelToUnload) const;
-
+	void RequestUnload(const TSoftObjectPtr<UWorld>& LevelToUnload) ;
+	UPROPERTY(Replicated)
+	bool bHasInitializedCameraFeed = false;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 private:
 	TSet<FName> LoadedLevels;
 
