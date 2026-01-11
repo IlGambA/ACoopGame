@@ -13,7 +13,7 @@
 #include "CoopGame/Widgets/HackerMonitorWidget.h"
 #include "CoopGame/Core/Puzzle/HackerMonitor.h"
 #include "CoopGame/Widgets/DigitDisplayWidget.h"
-
+#include "CoopGame/Core/LevelStreamingManager.h"
 
 void AHackerPlayerController::BeginPlay()
 {
@@ -21,6 +21,7 @@ void AHackerPlayerController::BeginPlay()
 
     TArray<AActor*> FoundActors;
     UGameplayStatics::GetAllActorsOfClass(GetWorld(), AHackerMonitor::StaticClass(), FoundActors);
+    StreamingManager = Cast<ALevelStreamingManager>(UGameplayStatics::GetActorOfClass(this, ALevelStreamingManager::StaticClass()));
 
     if (FoundActors.Num() > 0)
     {
@@ -107,4 +108,9 @@ void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>
             break;
         }
     }
+    
+}
+void AHackerPlayerController::Server_UpdateFeed_Implementation()
+{
+    StreamingManager->bHasInitializedCameraFeed = true;
 }
