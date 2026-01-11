@@ -14,6 +14,7 @@ class ASecurityCamera;
 class UMaterialInstanceDynamic;
 class ACameraManager;
 class ALevelStreamingManager;
+class AHackerPlayerController;
 /**
  * 
  */
@@ -50,7 +51,7 @@ private:
 	UPROPERTY()
 	ACameraManager* CameraManager;
 	UPROPERTY()
-	ALevelStreamingManager* LevelStreamingManager;
+	AHackerPlayerController* HackerPlayerController;
 
 	UFUNCTION(BlueprintCallable, Category="Security Feeds")
 	void SetFeed();

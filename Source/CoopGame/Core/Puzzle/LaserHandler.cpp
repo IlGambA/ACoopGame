@@ -55,7 +55,9 @@ void ALaserHandler::HandleCollision(AActor* ActorHit, UPrimitiveComponent* Compo
 		if (ActorHit->IsA(AAgentCharacter::StaticClass()) && bIsReal && HasAuthority() && ComponentHit->IsA(UCapsuleComponent::StaticClass()))
 		{
 			//ActorHit->SetActorLocation(RespawnPointRef->RespawnPosition, false);
+#if !UE_BUILD_SHIPPING
 			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, "Hit");
+#endif
 			ACoopGameState* GameStateRef = Cast<ACoopGameState>(GetWorld()->GetGameState());
 			GameStateRef->SetAlarm(true);
 		}
