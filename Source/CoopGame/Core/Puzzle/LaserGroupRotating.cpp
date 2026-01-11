@@ -36,34 +36,36 @@ ALaserGroupRotating::ALaserGroupRotating()
 void ALaserGroupRotating::OnConstruction(const FTransform& Transform)
 {
     Super::OnConstruction(Transform);
+	#if !UE_BUILD_SHIPPING
+	    PreviewRealISMC->ClearInstances();
+	    PreviewFakeISMC->ClearInstances();
+	    
+	    if (LaserPattern.Num() == 0 || !PreviewMesh) return;
+		   
+	    PreviewRealISMC->SetStaticMesh(PreviewMesh);
+	    if (PreviewMaterialReal) PreviewRealISMC->SetMaterial(0, PreviewMaterialReal);
+	    
+	    PreviewFakeISMC->SetStaticMesh(PreviewMesh);
+	    if (PreviewMaterialFake) PreviewFakeISMC->SetMaterial(0, PreviewMaterialFake);
+		   
+	    int32 TotalCount = LaserPattern.Num();
+	    
+	    for (int32 i = 0; i < TotalCount; i++)
+	    {
+	        FVector Offset = CalculateLaserOffset(i, TotalCount, Radius);
+	        FTransform InstanceTransform;
+	        InstanceTransform.SetLocation(Offset);
+	        if (LaserPattern[i].Type == ELaserType::Real)
+	        {
+	            PreviewRealISMC->AddInstance(InstanceTransform);
+	        }
+	        else
+	        {
+	            PreviewFakeISMC->AddInstance(InstanceTransform);
+	        }
+	    }
+	#endif
 	
-    PreviewRealISMC->ClearInstances();
-    PreviewFakeISMC->ClearInstances();
-
-    if (LaserPattern.Num() == 0 || !PreviewMesh) return;
-	
-    PreviewRealISMC->SetStaticMesh(PreviewMesh);
-    if (PreviewMaterialReal) PreviewRealISMC->SetMaterial(0, PreviewMaterialReal);
-
-    PreviewFakeISMC->SetStaticMesh(PreviewMesh);
-    if (PreviewMaterialFake) PreviewFakeISMC->SetMaterial(0, PreviewMaterialFake);
-	
-    int32 TotalCount = LaserPattern.Num();
-    
-    for (int32 i = 0; i < TotalCount; i++)
-    {
-        FVector Offset = CalculateLaserOffset(i, TotalCount, Radius);
-        FTransform InstanceTransform;
-        InstanceTransform.SetLocation(Offset);
-        if (LaserPattern[i].Type == ELaserType::Real)
-        {
-            PreviewRealISMC->AddInstance(InstanceTransform);
-        }
-        else
-        {
-            PreviewFakeISMC->AddInstance(InstanceTransform);
-        }
-    }
 }
 
 void ALaserGroupRotating::BeginPlay()

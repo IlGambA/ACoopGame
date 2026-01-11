@@ -12,7 +12,8 @@ class UTextBlock;
 class UButton;
 class ASecurityCamera;
 class UMaterialInstanceDynamic;
-
+class ACameraManager;
+class ALevelStreamingManager;
 /**
  * 
  */
@@ -46,7 +47,10 @@ private:
 	TArray<TObjectPtr<ASecurityCamera>> SecurityCameras;
 
 	int32 CameraFeedIndex;
-	bool bHasInitializedCameraFeed = false;
+	UPROPERTY()
+	ACameraManager* CameraManager;
+	UPROPERTY()
+	ALevelStreamingManager* LevelStreamingManager;
 
 	UFUNCTION(BlueprintCallable, Category="Security Feeds")
 	void SetFeed();
