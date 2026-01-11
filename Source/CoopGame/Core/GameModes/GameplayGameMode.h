@@ -35,7 +35,7 @@ protected:
 
 
 	UPROPERTY(EditDefaultsOnly, Category = "Game Time", meta = (DisplayName = "Countdown"))
-	int32 GameDuration = 60 * 5; // 5 minutes
+	int32 GameDuration = 60 * 60; // 5 minutes
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Character Spawns", meta = (DisplayName = "Hacker Data Asset"))
 	class UCharacterDefinition* HackerCharacterDefinition;

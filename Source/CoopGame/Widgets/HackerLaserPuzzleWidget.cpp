@@ -12,11 +12,12 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "CoopGame/Core/CameraManager.h"
 #include "CoopGame/Core/LevelStreamingManager.h"
+#include "CoopGame/Core/PlayerControllers/HackerPlayerController.h"
 
 void UHackerLaserPuzzleWidget::InitializeCameras()
 {
 
-	if (!LevelStreamingManager->bHasInitializedCameraFeed)
+	if (!HackerPlayerController->StreamingManager->bHasInitializedCameraFeed)
 	{
 		CameraManager = Cast<ACameraManager>(UGameplayStatics::GetActorOfClass(this, ACameraManager::StaticClass()));
 		if (!CameraManager) return;
@@ -40,9 +41,8 @@ void UHackerLaserPuzzleWidget::InitializeCameras()
 		{
 			CameraFeedMaterial = CameraFeedImage->GetDynamicMaterial();
 		}
-	
+		HackerPlayerController->Server_UpdateFeed();
 		SetFeed();
-		LevelStreamingManager->bHasInitializedCameraFeed = true;
 	}
 }
 
@@ -52,7 +52,7 @@ void UHackerLaserPuzzleWidget::NativeConstruct()
 
 	PrevCameraButton->OnPressed.AddDynamic(this, &UHackerLaserPuzzleWidget::OnPrevCameraPressed);
 	NextCameraButton->OnPressed.AddDynamic(this, &UHackerLaserPuzzleWidget::OnNextCameraPressed);
-	LevelStreamingManager = Cast<ALevelStreamingManager>(UGameplayStatics::GetActorOfClass(this, ALevelStreamingManager::StaticClass()));
+	HackerPlayerController = Cast<AHackerPlayerController>(GetOwningPlayer());
 }
 
 void UHackerLaserPuzzleWidget::NativeDestruct()
@@ -129,6 +129,8 @@ void UHackerLaserPuzzleWidget::OnPrevCameraPressed()
 	SetFeed();
 	InitializeCameras();
 }
+
+
 
 
 
