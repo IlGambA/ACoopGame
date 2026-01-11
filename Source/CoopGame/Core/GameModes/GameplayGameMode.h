@@ -17,7 +17,8 @@ class COOPGAME_API AGameplayGameMode : public AGameModeBase
 public:
 	AGameplayGameMode();
 	void TickCountdown();
-
+	void OnTimerExpired();
+	
 protected:
 	virtual void BeginPlay() override;
 	virtual void PostLogin(APlayerController* NewPlayer) override;

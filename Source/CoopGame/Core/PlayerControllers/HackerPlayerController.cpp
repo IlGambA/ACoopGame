@@ -91,11 +91,17 @@ void AHackerPlayerController::ReceiveArrayCode_Implementation(const TArray<int8>
             break;
         }
         case GameUserWidget::None:
-        {
-            HackerMonitor->TriggerAudioSequenceForClient(this,Array);
-            break;
-        }
-
+            {
+                UHackerPianoWidget* HackerSoundDisplay = Cast<UHackerPianoWidget>(ActiveWidget);
+                if (!HackerSoundDisplay)
+                {
+                    UE_LOG(LogTemp, Error, TEXT("Active widget is not HackerSoundDisplay"));
+                    return;
+                }
+                HackerSoundDisplay->SetNotes(Array, FLinearColor::Red);
+                HackerMonitor->TriggerAudioSequenceForClient(this,Array);
+                break;
+            }
         default:
         {
             UE_LOG(LogTemp, Error, TEXT("DEFAULT"));
