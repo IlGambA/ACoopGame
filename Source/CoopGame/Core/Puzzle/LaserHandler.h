@@ -21,8 +21,14 @@ public:
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
-
-private:
+	UFUNCTION()
+	virtual void OnBeginOverlap(
+		UPrimitiveComponent* OverlappedComp,
+		AActor* OtherActor,
+		UPrimitiveComponent* OtherComp,
+		int32 OtherBodyIndex,
+		bool bFromSweep,
+		const FHitResult& SweepResult);
 	UPROPERTY(EditDefaultsOnly, Category="Laser")
 	TObjectPtr<UStaticMeshComponent> LaserMesh;
 	
@@ -35,14 +41,7 @@ private:
 	UPROPERTY(EditDefaultsOnly)
 	bool bIsReal;
 
-	UFUNCTION()
-	void OnBeginOverlap(
-		UPrimitiveComponent* OverlappedComp,
-		AActor* OtherActor,
-		UPrimitiveComponent* OtherComp,
-		int32 OtherBodyIndex,
-		bool bFromSweep,
-		const FHitResult& SweepResult);
+	
 
-	void HandleCollision(AActor*, UPrimitiveComponent*);
+	 void HandleCollision(AActor*, UPrimitiveComponent*);
 };
