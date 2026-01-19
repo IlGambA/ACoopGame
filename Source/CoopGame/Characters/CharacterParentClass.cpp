@@ -192,7 +192,7 @@ void ACharacterParentClass::Jump()
 	Super::Jump();
 	if (JumpSound && CanJump())
 	{
-		UGameplayStatics::PlaySound2D(this, JumpSound);
+		UGameplayStatics::PlaySoundAtLocation(this, JumpSound, GetActorLocation());
 	}
 }
 

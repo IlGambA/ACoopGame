@@ -9,7 +9,7 @@
 
 void AFloorLight::HandleAlarmChanged(const bool bNewState)
 {
-	if (HasAuthority())
+	if (SpotLight)
 	{
 		SpotLight->SetVisibility(!bNewState);
 	}

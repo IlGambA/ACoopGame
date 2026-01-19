@@ -58,7 +58,10 @@ void APiano::AddNote(Notes NoteID)
 			{
 				MovingDoor->OpenDoor();
 			}
-			GetWorld()->GetTimerManager().ClearTimer(GameModeRef->CountdownTimerHandle);
+			if (GameModeRef)
+			{
+				GetWorld()->GetTimerManager().ClearTimer(GameModeRef->CountdownTimerHandle);
+			}
 			GetWorld()->GetTimerManager().ClearTimer(TimerHandler); //Deleting timer to avoid array erasing
 		}
 }
