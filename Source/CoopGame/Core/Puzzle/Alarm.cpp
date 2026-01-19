@@ -45,7 +45,7 @@ void AAlarm::Tick(float DeltaTime)
 
 void AAlarm::HandleAlarmChanged(bool bNewState)
 {
-	if (HasAuthority())
+	if (RectLight)
 	{
 		//GEngine-> AddOnScreenDebugMessage(-1, 5.f, FColor::Red, FString::Printf(TEXT("Alarm state changed: %s"), bNewState ? TEXT("ON") : TEXT("OFF")));
 		RectLight->SetVisibility(bNewState);
