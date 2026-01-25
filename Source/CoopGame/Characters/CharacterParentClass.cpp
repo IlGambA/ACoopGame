@@ -16,7 +16,6 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "InputAction.h"
-#include "AssetTypeActions/AssetDefinition_SoundBase.h"
 #include "Components/WidgetInteractionComponent.h"
 #include "CoopGame/Core/PlayerControllers/CoopPlayerController.h"
 #include "CoopGame/Widgets/GameMenuWidget.h"
