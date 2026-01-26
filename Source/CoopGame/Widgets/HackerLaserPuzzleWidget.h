@@ -4,13 +4,17 @@
 
 #include "CoreMinimal.h"
 #include "GameWidgetParentClass.h"
-#include "Components/Button.h"
-#include "Engine/CanvasRenderTarget2D.h"
-#include "Components/Image.h"
-#include "Components/TextBlock.h"
-#include "CoopGame/Core/Puzzle/SecurityCamera.h"
 #include "HackerLaserPuzzleWidget.generated.h"
 
+
+class UImage;
+class UTextBlock;
+class UButton;
+class ASecurityCamera;
+class UMaterialInstanceDynamic;
+class ACameraManager;
+class ALevelStreamingManager;
+class AHackerPlayerController;
 /**
  * 
  */
@@ -18,45 +22,45 @@ UCLASS()
 class COOPGAME_API UHackerLaserPuzzleWidget : public UGameWidgetParentClass
 {
 	GENERATED_BODY()
-
+public:
+	UFUNCTION(BlueprintCallable)
+	void InitializeCameras();
 private:
-	
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
-
-	UPROPERTY(meta = (BindWidget))
-	UImage* CameraFeedImage;
-
-	UPROPERTY(meta=(BindWidget))
-	UTextBlock* ShownCameraText;
-
-	UPROPERTY(meta=(BindWidget))
-	UButton* NextCameraButton;
-
-	UPROPERTY(meta=(BindWidget))
-	UButton* PrevCameraButton;
 	
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UImage> CameraFeedImage;
+
+	UPROPERTY(meta=(BindWidget))
+	TObjectPtr<UTextBlock> ShownCameraText;
+
+	UPROPERTY(meta=(BindWidget))
+	TObjectPtr<UButton> NextCameraButton;
+
+	UPROPERTY(meta=(BindWidget))
+	TObjectPtr<UButton> PrevCameraButton;
+
+	UPROPERTY()
+	TObjectPtr<UMaterialInstanceDynamic> CameraFeedMaterial;
+	
+	UPROPERTY()
+	TArray<TObjectPtr<ASecurityCamera>> SecurityCameras;
+
 	int32 CameraFeedIndex;
+	UPROPERTY()
+	ACameraManager* CameraManager;
+	UPROPERTY()
+	AHackerPlayerController* HackerPlayerController;
 
 	UFUNCTION(BlueprintCallable, Category="Security Feeds")
 	void SetFeed();
-
-	//virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
 	
 	virtual void OnLeftKeyPressed() override;
 	virtual void OnRightKeyPressed() override;
 	
 	UFUNCTION()
-	void OnNextCameraClicked();
+	void OnNextCameraPressed();
 	UFUNCTION()
-	void OnPrevCameraClicked();
-	
-public:
-	
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Security Feeds", meta=(BindWidget))
-    TArray<UCanvasRenderTarget2D*> CameraRenderTarget;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Security Feeds", meta=(BindWidget))
-	TArray<AActor*> SecurityCameras;
-	
+	void OnPrevCameraPressed();
 };

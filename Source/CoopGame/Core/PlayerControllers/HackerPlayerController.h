@@ -4,9 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "CoopPlayerController.h"
-#include "CoopGame/Characters/Hacker/HackerCharacter.h"
 #include "HackerPlayerController.generated.h"
 
+class AHackerMonitor;
+class ALevelStreamingManager;
 /**
  * 
  */
@@ -15,14 +16,17 @@ class COOPGAME_API AHackerPlayerController : public ACoopPlayerController
 {
 	GENERATED_BODY()
 
-	AHackerPlayerController();
-
+protected:
 	virtual void BeginPlay() override;
 	
+	UPROPERTY()
+	TObjectPtr<AHackerMonitor> HackerMonitor;
+
 public:
 	UFUNCTION(Client, Reliable)
-	void ReceiveKeypadCode(const TArray<int32>& KeypadCode);
-
-protected:
-
+	void ReceiveArrayCode(const TArray<int8>& Array, const GameUserWidget Widget);
+	UFUNCTION(Server, Reliable)
+	void Server_UpdateFeed();
+	UPROPERTY()
+	ALevelStreamingManager* StreamingManager;
 };

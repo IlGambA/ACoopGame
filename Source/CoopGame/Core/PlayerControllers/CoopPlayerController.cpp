@@ -2,9 +2,10 @@
 
 
 #include "CoopPlayerController.h"
+
+#include "Blueprint/UserWidget.h"
 #include "Engine/Engine.h"
-#include "../CoopGameState.h"
-#include "CoopGame/Characters/CharacterParentClass.h"
+#include "GameFramework/PlayerState.h"
 
 
 void ACoopPlayerController::Say(const FString& Message)
@@ -15,9 +16,44 @@ void ACoopPlayerController::Say(const FString& Message)
 	}
 	Server_SendMessage(Message);
 }
+
+void ACoopPlayerController::Client_GameOver_Implementation()
+{
+	if (GameOverWidgetClass)
+	{
+		GameOverWidgetInstance = CreateWidget<UUserWidget>(this, GameOverWidgetClass);
+		if (GameOverWidgetInstance)
+		{
+			GameOverWidgetInstance->AddToViewport(100);
+		}
+	}
+	
+	FInputModeUIOnly InputMode;
+	if (GameOverWidgetInstance)
+	{
+		InputMode.SetWidgetToFocus(GameOverWidgetInstance->TakeWidget());
+	}
+	else
+	{
+		InputMode.SetWidgetToFocus(nullptr);
+	}
+	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+    
+	SetInputMode(InputMode);
+	bShowMouseCursor = true;
+	SetPause(true);
+}
+
 void ACoopPlayerController::OnRep_PlayerState()
 {
 	BP_OnRep_PlayerState();
+}
+
+void ACoopPlayerController::BeginPlay()
+{
+	Super::BeginPlay();
+	FInputModeGameOnly InputMode;
+	SetInputMode(InputMode);
 }
 
 void ACoopPlayerController::Server_SendMessage_Implementation(const FString& Message)
@@ -65,75 +101,3 @@ void ACoopPlayerController::Multicast_ShowDebugMessage_Implementation(const FStr
 	}
 }
 
-void ACoopPlayerController::HandleLeft(const FInputActionValue& Value)
-{
-	if (ActiveUIWidget && ActiveUIWidget->IsInViewport())
-	{
-		ActiveUIWidget->OnLeftKeyPressed();
-	}
-}
-
-void ACoopPlayerController::HandleRight(const FInputActionValue& Value)
-{
-	if (ActiveUIWidget && ActiveUIWidget->IsInViewport())
-	{
-		ActiveUIWidget->OnRightKeyPressed();
-	}
-}
-
-void ACoopPlayerController::HandleOpenWidget(const FInputActionValue& Value, const GameUserWidget& WidgetName)
-{
-
-	ULocalPlayer* LocalPlayer = GetLocalPlayer();
-	if (!LocalPlayer)return;
-
-	if (ActiveUIWidget && ActiveUIWidget->IsInViewport())
-	{
-		HandleCloseWidget(Value);
-	}
-
-	switch (WidgetName)
-	{
-	case GameUserWidget::HackerLaserMonitor:
-		ActiveUIWidget = CreateWidget<UHackerLaserPuzzleWidget>(this, LaserPuzzleWidgetClass);
-		break;
-	case GameUserWidget::DigitDisplay:
-		ActiveUIWidget = CreateWidget<UDigitDisplayWidget>(this, DigitDisplayWidgetClass);
-		break;
-	default:
-		ActiveUIWidget = nullptr;
-	}
-	
-	// Add the widget to the viewport
-	//ActiveUIWidget = CreateWidget<UHackerLaserPuzzleWidget>(this, WidgetClass);
-	if (!ActiveUIWidget)return;
-	UE_LOG(LogTemp, Warning, TEXT("ActiveWidget: %s"), *ActiveUIWidget->GetName());
-	ActiveUIWidget->AddToViewport();
-
-	// Load UI Navigation Mapping Context
-	UEnhancedInputLocalPlayerSubsystem* Subsystem = LocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>();
-	if (!Subsystem)return;
-
-	// Add the UI mapping context with a higher priority
-	if (ACharacterParentClass* CurrentCharacter = Cast<ACharacterParentClass>(GetPawn()); CurrentCharacter && CurrentCharacter->IMC_UI)
-	{
-		Subsystem->AddMappingContext(CurrentCharacter->IMC_UI, 1);
-	}
-}
-
-void ACoopPlayerController::HandleCloseWidget(const FInputActionValue& Value)
-{
-	UE_LOG(LogTemp, Warning, TEXT("HandleCloseWidget"));
-	ULocalPlayer* LocalPlayer = GetLocalPlayer();
-	if (ActiveUIWidget && ActiveUIWidget->IsInViewport())
-	{
-		ActiveUIWidget->RemoveFromParent();
-		ActiveUIWidget = nullptr;
-		UEnhancedInputLocalPlayerSubsystem* Subsystem = LocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>();
-		if (!Subsystem)return;
-		if (ACharacterParentClass* CharacterClass = Cast<ACharacterParentClass>(GetPawn()); CharacterClass && CharacterClass->IMC_UI)
-		{
-			Subsystem->RemoveMappingContext(CharacterClass->IMC_UI);
-		}
-	}
-}

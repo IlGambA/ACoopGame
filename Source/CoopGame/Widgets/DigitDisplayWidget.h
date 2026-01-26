@@ -5,8 +5,6 @@
 #include "CoreMinimal.h"
 #include "GameWidgetParentClass.h"
 #include "Components/Border.h"
-#include "Components/HorizontalBoxSlot.h"
-#include "Components/CanvasPanel.h"
 #include "Components/HorizontalBox.h"
 #include "Components/TextBlock.h"
 #include "DigitDisplayWidget.generated.h"
@@ -15,14 +13,18 @@
  * 
  */
 
+class UFont;
+
 UCLASS()
 class COOPGAME_API UDigitDisplayWidget : public UGameWidgetParentClass
 {
 	GENERATED_BODY()
 
 public:
-	UFUNCTION(BlueprintCallable)
-	void SetDigits(const TArray<int32>& Guess, const TArray<int32>& Secret);
+	UFUNCTION()
+	void SetDigits(const TArray<int8>& Guess, const TArray<int8>& Secret);
+	void CreateDigits(int Size);
+
 protected:
 	virtual void NativeConstruct() override;
 
@@ -40,4 +42,8 @@ protected:
 	FString LastGuess;
 	FString PreviousGuess;
 	
+	UPROPERTY(EditDefaultsOnly, Category = "Font Setup")
+	TObjectPtr<UFont> Font;
+	UPROPERTY(EditDefaultsOnly, Category = "Font Setup")
+	int32 FontSize = 72;
 };

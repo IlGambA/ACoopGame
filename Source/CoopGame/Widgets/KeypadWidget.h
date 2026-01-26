@@ -4,22 +4,27 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
-#include "CoopGame/Core/PlayerControllers/AgentPlayerController.h"
+#include "Delegates/Delegate.h"
 #include "KeypadWidget.generated.h"
 
-/**
- * 
- */
+
 class UTextBlock;
 class UButton;
-class ACoopPlayerController;
+
+
+// Create a delegate function to execute somewhere when SendCode() function is called
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCodeEntered, const TArray<int8>&, EnteredCode);
 
 UCLASS(Blueprintable)
 class COOPGAME_API UKeypadWidget : public UUserWidget
 {
 	GENERATED_BODY()
+
+public:
+	FOnCodeEntered OnCodeEntered;	// Delegate event variable
+
 protected:
-	virtual bool Initialize() override;
+	virtual void NativeConstruct() override;
 
 private:
 	UPROPERTY(meta = (BindWidget))
@@ -57,10 +62,7 @@ private:
 	UButton* KeyButtonEnter;
 
 	int MaxCodeNumbers;
-	TArray <int32> InputCode;
-
-	UPROPERTY()
-	AAgentPlayerController* PcRef;
+	TArray <int8> InputCode;
 
 
 	void ButtonClickedHandler(const int32);
@@ -71,32 +73,27 @@ private:
 
 
 	UFUNCTION()
-	void OnButton0Clicked();
+	void OnButton0Pressed();
 	UFUNCTION()
-	void OnButton1Clicked();
+	void OnButton1Pressed();
 	UFUNCTION()
-	void OnButton2Clicked();
+	void OnButton2Pressed();
 	UFUNCTION()
-	void OnButton3Clicked();
+	void OnButton3Pressed();
 	UFUNCTION()
-	void OnButton4Clicked();
+	void OnButton4Pressed();
 	UFUNCTION()
-	void OnButton5Clicked();
+	void OnButton5Pressed();
 	UFUNCTION()
-	void OnButton6Clicked();
+	void OnButton6Pressed();
 	UFUNCTION()
-	void OnButton7Clicked();
+	void OnButton7Pressed();
 	UFUNCTION()
-	void OnButton8Clicked();
+	void OnButton8Pressed();
 	UFUNCTION()
-	void OnButton9Clicked();
+	void OnButton9Pressed();
 	UFUNCTION()
-	void OnButtonEnterClicked();
+	void OnButtonEnterPressed();
 	UFUNCTION()
-	void OnButtonCancelClicked();
-
-	
-
-	
-
+	void OnButtonCancelPressed();
 };

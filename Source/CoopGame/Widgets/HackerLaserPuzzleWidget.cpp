@@ -2,77 +2,107 @@
 
 
 #include "HackerLaserPuzzleWidget.h"
-
+#include "Components/Button.h"
+#include "Components/Image.h"
 #include "Components/TextBlock.h"
+#include "CoopGame/Core/Puzzle/SecurityCamera.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Engine/TextureRenderTarget2D.h"
 #include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "CoopGame/Core/CameraManager.h"
+#include "CoopGame/Core/LevelStreamingManager.h"
+#include "CoopGame/Core/PlayerControllers/HackerPlayerController.h"
+
+void UHackerLaserPuzzleWidget::InitializeCameras()
+{
+
+	if (!HackerPlayerController->StreamingManager->bHasInitializedCameraFeed)
+	{
+		CameraManager = Cast<ACameraManager>(UGameplayStatics::GetActorOfClass(this, ACameraManager::StaticClass()));
+		if (!CameraManager) return;
+		SecurityCameras.Empty();
+
+		for (ASecurityCamera* SecurityCamera : CameraManager->CurrentLevelCameras)
+		{
+			if (SecurityCamera)
+			{
+				SecurityCameras.Add(SecurityCamera);
+			}
+		}	
+		SecurityCameras.Sort([](const ASecurityCamera& A, const  ASecurityCamera& B)
+		{
+			return A.SortingOrder < B.SortingOrder;
+		});
+	
+		CameraFeedIndex = 0;
+
+		if (CameraFeedImage)
+		{
+			CameraFeedMaterial = CameraFeedImage->GetDynamicMaterial();
+		}
+		HackerPlayerController->Server_UpdateFeed();
+		SetFeed();
+	}
+}
 
 void UHackerLaserPuzzleWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
 
-	PrevCameraButton->OnClicked.AddDynamic(this, &UHackerLaserPuzzleWidget::OnPrevCameraClicked);
-	NextCameraButton->OnClicked.AddDynamic(this, &UHackerLaserPuzzleWidget::OnNextCameraClicked);
-
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ASecurityCamera::StaticClass(), SecurityCameras);
-	UE_LOG(LogTemp, Display, TEXT("Cameras: %d"), SecurityCameras.Num());
-
-	if (IsValid(CameraRenderTarget[0]))
-	{
-		FSlateBrush Brush;
-		Brush.SetResourceObject(CameraRenderTarget[0]);
-		CameraFeedImage->SetBrush(Brush);
-	}
-	
-	CameraFeedIndex = 0;
-	SetFeed();
+	PrevCameraButton->OnPressed.AddDynamic(this, &UHackerLaserPuzzleWidget::OnPrevCameraPressed);
+	NextCameraButton->OnPressed.AddDynamic(this, &UHackerLaserPuzzleWidget::OnNextCameraPressed);
+	HackerPlayerController = Cast<AHackerPlayerController>(GetOwningPlayer());
 }
 
 void UHackerLaserPuzzleWidget::NativeDestruct()
 {
 	Super::NativeDestruct();
-
-	for (int i = 0; i < SecurityCameras.Num(); i++)
+	for (ASecurityCamera* Camera : SecurityCameras)
 	{
-		if (ASecurityCamera* sc = Cast<ASecurityCamera>(SecurityCameras[i]))
+		if (Camera)
 		{
-			sc->SetActive(false);
+			Camera->SetActive(false);
 		}
 	}
+	UE_LOG(LogTemp, Warning, TEXT("HackerLaserPuzzleWidget DESTRUCTED!"));
 	
 }
 
 void UHackerLaserPuzzleWidget::SetFeed()
 {
-
+	if (SecurityCameras.Num() == 0 || !CameraFeedMaterial) return;
+	
 	if (CameraFeedIndex < 0)
 	{
-		CameraFeedIndex = SecurityCameras.Num() -1;
+		CameraFeedIndex = SecurityCameras.Num() - 1;
 	}
 	else if (CameraFeedIndex >= SecurityCameras.Num())
 	{
 		CameraFeedIndex = 0;
 	}
 
-	ShownCameraText->SetText(FText::FromString("Displaying Camera: " + FString::FromInt(CameraFeedIndex + 1)));
+	ShownCameraText->SetText(FText::FromString(FString::FromInt(CameraFeedIndex + 1)));
 
-	//Deactivate all cameras
-	for (int32 i = 0; i < SecurityCameras.Num(); i++)
+	for (ASecurityCamera* Camera : SecurityCameras)
 	{
-		if (SecurityCameras[i])
+		if (Camera)
 		{
-			if (ASecurityCamera* camera = Cast<ASecurityCamera>(SecurityCameras[i]))
-			{
-				camera->SetActive(i == CameraFeedIndex);
-				//UE_LOG(LogTemp, Display, TEXT("Camera Activated"));
-			}
-			else
-			{
-				UE_LOG(LogTemp, Error, TEXT("Security Cameras is NULL"));
-			}
+			Camera->SetActive(false);
+		}
+		else
+		{
+			return;
 		}
 	}
-}
+	SecurityCameras[CameraFeedIndex]->SetActive(true);
+	if (SecurityCameras[CameraFeedIndex]->CameraCaptureComponent && SecurityCameras[CameraFeedIndex]->CameraCaptureComponent->TextureTarget)
+	{
+		CameraFeedMaterial->SetTextureParameterValue(TEXT("CameraTexture"), SecurityCameras[CameraFeedIndex]->CameraCaptureComponent->TextureTarget);
+	}
 
+	UE_LOG(LogTemp, Display, TEXT("SetFeed to Camera Index: %i, using Dynamic Material"), CameraFeedIndex);
+}
 
 void UHackerLaserPuzzleWidget::OnLeftKeyPressed()
 {
@@ -86,15 +116,21 @@ void UHackerLaserPuzzleWidget::OnRightKeyPressed()
 	SetFeed();
 }
 
-void UHackerLaserPuzzleWidget::OnNextCameraClicked()
+void UHackerLaserPuzzleWidget::OnNextCameraPressed()
 {
 	CameraFeedIndex++;
 	SetFeed();
+	InitializeCameras();
 }
 
-void UHackerLaserPuzzleWidget::OnPrevCameraClicked()
+void UHackerLaserPuzzleWidget::OnPrevCameraPressed()
 {
 	CameraFeedIndex--;
 	SetFeed();
+	InitializeCameras();
 }
+
+
+
+
 
